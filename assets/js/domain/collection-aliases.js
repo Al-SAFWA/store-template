@@ -22,3 +22,30 @@ export function resolveCollectionHandle(handle) {
   if (raw === "all") return "all";
   return COLLECTION_ALIASES[raw] || raw;
 }
+
+/** True when the product belongs to `handle`, including legacy Restore slugs. */
+export function productInCollection(product, handle) {
+  const want = resolveCollectionHandle(handle);
+  if (!want || want === "all") return true;
+  return (product?.collections || []).some((entry) => resolveCollectionHandle(entry) === want);
+}
+
+/** Collection handle from a storefront href, or "" when the link is not a collection page. */
+export function collectionHandleFromHref(href) {
+  const raw = String(href || "");
+  const match = raw.match(/collection\.html\?[^#]*handle=([^&]+)/i);
+  if (!match) return "";
+  try {
+    return resolveCollectionHandle(decodeURIComponent(match[1]));
+  } catch {
+    return resolveCollectionHandle(match[1]);
+  }
+}
+
+/** Storefront may show a collection when it is missing (custom nav) or `visible !== false`. */
+export function isCollectionVisible(collections, handle) {
+  const want = resolveCollectionHandle(handle);
+  if (!want || want === "all") return true;
+  const row = (collections || []).find((item) => resolveCollectionHandle(item.handle) === want);
+  return !row || row.visible !== false;
+}
