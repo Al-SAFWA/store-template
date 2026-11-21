@@ -2,7 +2,8 @@
 /* app.js → Home sections
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see app.js). */
 
-import { resolveCollectionHandle } from "../../domain/collection-aliases.js";
+import { productInCollection, resolveCollectionHandle } from "../../domain/collection-aliases.js";
+import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
 import { applyReturnDays, isNoRiskVisible, isReturnEnabled, returnLabel } from "../../domain/store-policies.js";
 
 /** @param {StorefrontCtx} ctx */
@@ -73,17 +74,29 @@ export function install(ctx) {
     return applyReturnDays(text, ctx.SET.returnDays);
   }
 
+  const TRUST_SETTING = { truck: "free_delivery", shield: "warranty_label", badgeCheck: "checked_experts" };
+
+  function trustItemLabel(item) {
+    if (item.icon === "return") {
+      if (!isReturnEnabled(ctx.SET)) return "";
+      return returnLabel(ctx.SET, ctx.R.lang) || policy(ctx.L(item.label));
+    }
+    const key = TRUST_SETTING[item.icon];
+    if (key) {
+      if (!siteSettingVisible(ctx.SET, key)) return "";
+      return siteText(ctx.SET, key, ctx.R.lang) || policy(ctx.L(item.label));
+    }
+    return policy(ctx.L(item.label));
+  }
+
   function trustBarHTML() {
-    const items = (ctx.SET.trustBar || []).filter((item) => item.icon !== "return" || isReturnEnabled(ctx.SET));
+    const items = (ctx.SET.trustBar || []).filter((item) => trustItemLabel(item));
     return `<div class="trust-bar home-trust reveal">
       <div class="container trust-inner">
         <ul class="trust-list">
           ${items
             .map((item) => {
-              const label =
-                item.icon === "return"
-                  ? returnLabel(ctx.SET, ctx.R.lang) || policy(ctx.L(item.label))
-                  : policy(ctx.L(item.label));
+              const label = trustItemLabel(item);
               return `<li><span class="trust-ico" data-icon="${ctx.esc(item.icon)}"></span>${ctx.esc(label)}</li>`;
             })
             .join("")}
@@ -94,23 +107,36 @@ export function install(ctx) {
   }
 
   function renewedHTML() {
+    if (!siteSettingVisible(ctx.SET, "refurbished_label")) return "";
+    const word = siteText(ctx.SET, "refurbished_label", ctx.R.lang);
+    const text = word ? ctx.L(ctx.SET.renewalText) : ctx.L(ctx.SET.renewalText);
     return `<a class="renewed reveal" href="page.html?slug=renewed">
       <span class="info">i</span>
-      ${ctx.esc(ctx.L(ctx.SET.renewalText))}
+      ${ctx.esc(text)}
       <span data-icon="chevronRight" aria-hidden="true"></span>
     </a>`;
   }
 
   function categoryCount(handle) {
-    return ctx.PRODUCTS.filter((product) => (product.collections || []).includes(handle)).length;
+    return ctx.PRODUCTS.filter((product) => productInCollection(product, handle)).length;
   }
 
-  function visibleCategoryCards() {
-    const hidden = new Set(
+  function hiddenHandles() {
+    return new Set(
       (ctx.S.collections || [])
         .filter((collection) => collection.visible === false)
         .map((collection) => resolveCollectionHandle(collection.handle))
     );
+  }
+
+  function categoryLabel(handle, collection, entry) {
+    if (handle === "special-offers")
+      return siteText(ctx.SET, "offers_label", ctx.R.lang) || collection?.title || entry.label;
+    return collection?.title || entry.label;
+  }
+
+  function visibleCategoryCards() {
+    const hidden = hiddenHandles();
     const seen = new Set();
     const cards = [];
     for (const entry of ctx.S.theme?.categories || []) {
@@ -120,7 +146,7 @@ export function install(ctx) {
       const collection = (ctx.S.collections || []).find((item) => item.handle === handle);
       cards.push({
         handle,
-        label: collection?.title || entry.label,
+        label: categoryLabel(handle, collection, entry),
         image: entry.image || collection?.image || "assets/img/category-iphone.svg",
         count: categoryCount(handle)
       });
@@ -131,9 +157,12 @@ export function install(ctx) {
   function categoriesHTML() {
     const cards = visibleCategoryCards();
     if (!cards.length) return "";
-    return `<section class="categories reveal" aria-labelledby="cat-heading">
+    const heading = siteSettingVisible(ctx.SET, "categories_title")
+      ? siteText(ctx.SET, "categories_title", ctx.R.lang) || ctx.L(ctx.SET.categoriesTitle)
+      : "";
+    return `<section class="categories reveal"${heading ? ` aria-labelledby="cat-heading"` : ""}>
       <div class="container">
-        <h2 id="cat-heading">${ctx.esc(ctx.L(ctx.SET.categoriesTitle))}</h2>
+        ${heading ? `<h2 id="cat-heading">${ctx.esc(heading)}</h2>` : ""}
         <div class="cat-wrap">
           <div class="cat-track" id="cat-track">
             ${cards
@@ -185,7 +214,7 @@ export function install(ctx) {
     const colHandle = resolveCollectionHandle(section.collection || "all");
     let items = (section.handles || []).map((h) => ctx.BY_HANDLE.get(h)).filter((p) => p && ctx.PRODUCTS.includes(p));
     if (!items.length) {
-      items = ctx.PRODUCTS.filter((p) => (p.collections || []).includes(colHandle)).slice(0, 10);
+      items = ctx.PRODUCTS.filter((p) => productInCollection(p, colHandle)).slice(0, 10);
     }
     if (!items.length) return "";
     const cards = items.slice(0, 12).map(ctx.cardHTML).join("");
@@ -287,7 +316,11 @@ export function install(ctx) {
     </div>`;
     return `<div class="container">
       <section class="service reveal" aria-labelledby="service-heading">
-        <h2 id="service-heading">${ctx.esc(ctx.L(ctx.SET.serviceTitle))}</h2>
+        ${
+          siteSettingVisible(ctx.SET, "service_title")
+            ? `<h2 id="service-heading">${ctx.esc(siteText(ctx.SET, "service_title", ctx.R.lang) || ctx.L(ctx.SET.serviceTitle))}</h2>`
+            : ""
+        }
         <div class="service-grid">
           <div>${items.slice(0, 2).map(feature).join("")}</div>
           <img class="service-img" src="assets/img/service-phones.svg" alt="${ctx.esc(ctx.L(ctx.SET.storeName))}" width="150" height="150" loading="lazy" decoding="async">
@@ -313,7 +346,7 @@ export function install(ctx) {
     ];
     return `<section class="video-section reveal" aria-labelledby="video-heading">
       <div class="container">
-        <h2 id="video-heading">${ctx.esc(ctx.L(ctx.SET.trustTitle))}</h2>
+        ${siteSettingVisible(ctx.SET, "trusted_by") ? `<h2 id="video-heading">${ctx.esc(siteText(ctx.SET, "trusted_by", ctx.R.lang) || ctx.L(ctx.SET.trustTitle))}</h2>` : ""}
         <div class="video-panel">
           <div class="community">
             <h3>${ctx.esc(ctx.L(ctx.SET.communityTitle))}</h3>
@@ -345,8 +378,7 @@ export function install(ctx) {
         <div class="reviews-head">
           <h2 id="reviews-heading">${ctx.esc(ctx.L(ctx.SET.reviewsTitle))}</h2>
           <div class="reviews-meta">
-            <span>${ctx.esc(ctx.L(ctx.SET.trustTitle))}</span>
-            <span class="sep">|</span>
+            ${siteSettingVisible(ctx.SET, "trusted_by") ? `<span>${ctx.esc(siteText(ctx.SET, "trusted_by", ctx.R.lang) || ctx.L(ctx.SET.trustTitle))}</span><span class="sep">|</span>` : ""}
             <span>${ctx.esc(ctx.t("excellent"))}</span>
             <span class="tp-stars" aria-label="5 / 5">${[1, 2, 3, 4, 5].map(() => `<span class="tp-star" data-icon="star"></span>`).join("")}</span>
             <span class="tp-logo"><span class="mark" data-icon="star"></span>${ctx.esc(ctx.L(ctx.SET.storeName))}</span>
@@ -392,24 +424,28 @@ export function install(ctx) {
 
   const COL = { handle: "all", q: "", brand: "all", sale: false, sort: "featured", shown: 10, items: [] };
 
+  function collectionProducts(col) {
+    if (col && col.visible === false) return [];
+    if (COL.handle === "all") return ctx.PRODUCTS.slice();
+    return ctx.PRODUCTS.filter((p) => productInCollection(p, COL.handle));
+  }
+
+  function collectionTitle(col) {
+    if (COL.q) return `${ctx.t("searchResults")}: “${COL.q}”`;
+    const offersTitle = COL.handle === "special-offers" ? siteText(ctx.SET, "offers_label", ctx.R.lang) : "";
+    if (offersTitle) return offersTitle;
+    if (col) return ctx.L(col.title);
+    return COL.handle === "all" ? ctx.t("allProducts") : ctx.t("collection");
+  }
+
   function renderCollection() {
     const params = new URLSearchParams(location.search);
     COL.handle = resolveCollectionHandle(params.get("handle") || "all");
     COL.q = (params.get("q") || "").trim();
-    const col = ctx.S.collections.find((c) => c.handle === COL.handle);
-    const list =
-      COL.handle === "all"
-        ? ctx.PRODUCTS.slice()
-        : ctx.PRODUCTS.filter((p) => (p.collections || []).includes(COL.handle));
+    const col = ctx.S.collections.find((c) => resolveCollectionHandle(c.handle) === COL.handle);
+    const list = collectionProducts(col);
     COL.items = COL.q ? list.filter((p) => ctx.R.matchesQuery(p, COL.q)) : list;
-
-    const title = COL.q
-      ? `${ctx.t("searchResults")}: “${COL.q}”`
-      : col
-        ? ctx.L(col.title)
-        : COL.handle === "all"
-          ? ctx.t("allProducts")
-          : ctx.t("collection");
+    const title = collectionTitle(col);
     document.title = `${title} | ${ctx.L(ctx.SET.storeName)}`;
     document.getElementById("col-title").textContent = title;
     document.getElementById("col-count").textContent =
