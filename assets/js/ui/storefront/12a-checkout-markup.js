@@ -2,6 +2,7 @@
 /* app.js → Checkout markup builders (extracted verbatim from 12-checkout.js)
    Pure functions of the passed data: no DOM access, no event wiring, no side effects. Keeping the templates
    here lets 12-checkout.js stay under the complexity and size budgets, and lets tests render the markup in jsdom. */
+import { whatsappDigits } from "../../domain/channels.js";
 
 /** @param {any} ctx @param {any} data */
 export function checkoutPageHTML(ctx, data) {
@@ -85,7 +86,11 @@ export function checkoutPageHTML(ctx, data) {
             <button class="btn btn-primary btn-block btn-whatsapp" type="button" id="place-order" ${!open ? "disabled" : ""}>${ctx.ICON.whatsapp} ${ctx.esc(!open ? ctx.t("closedTitle") : ctx.t("placeOrder"))}</button>
             <p class="checkout-redirect-note">${ctx.esc(ctx.t("redirecting"))}</p>
             <div class="accepted-pay">${payments.map((payment) => `<span class="u-pay-rail" data-sv="pay:${ctx.esc(payment.color)}">${ctx.esc(ctx.L(payment.name))}</span>`).join("")}</div>
-            <div class="summary-help">${ctx.ICON.whatsapp}<span>${ctx.esc(ctx.t("contactUs"))}: <a class="phone-ltr" href="https://wa.me/${ctx.esc(ctx.SET.whatsapp)}" target="_blank" rel="noopener">${ctx.esc(ctx.SET.phoneDisplay)}</a></span></div>
+            ${
+              whatsappDigits(ctx.SET)
+                ? `<div class="summary-help">${ctx.ICON.whatsapp}<span>${ctx.esc(ctx.t("contactUs"))}: <a class="phone-ltr" href="https://wa.me/${ctx.esc(whatsappDigits(ctx.SET))}" target="_blank" rel="noopener">${ctx.esc(ctx.SET.phoneDisplay || whatsappDigits(ctx.SET))}</a></span></div>`
+                : ""
+            }
           </aside>
         </div>
       </div>`;

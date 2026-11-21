@@ -3,6 +3,8 @@
    Pure builders: no DOM access, no storage. `hydrate` in 01-default-content.js merges saved data over these. */
 
 import { createProductBuilders } from "./01b-default-products.js";
+import { defaultSiteSettings } from "../domain/site-settings.js";
+import { defaultChannels } from "../domain/channels.js";
 
 /**
  * Builds the default state builders for one `ctx`.
@@ -195,7 +197,8 @@ export function createDefaultState(ctx) {
       freeShippingOver: 20000,
       cities: DEFAULT_CITIES,
       payments: DEFAULT_PAYMENTS,
-      navigation: DEFAULT_NAV
+      navigation: DEFAULT_NAV,
+      siteSettings: defaultSiteSettings()
     };
   }
 
@@ -233,7 +236,21 @@ export function createDefaultState(ctx) {
         { id: "facebook", href: "https://www.facebook.com/", icon: "facebook" },
         { id: "instagram", href: "https://www.instagram.com/", icon: "instagram" },
         { id: "tiktok", href: "https://www.tiktok.com/", icon: "tiktok" }
-      ]
+      ],
+      channels: defaultChannels(
+        {
+          whatsapp: B.whatsapp || "",
+          phoneDisplay: B.phoneDisplay || B.phone || "",
+          email: B.email || "",
+          address: B.address || { ar: "", fr: "" },
+          social: [
+            { id: "facebook", href: "https://www.facebook.com/" },
+            { id: "instagram", href: "https://www.instagram.com/" },
+            { id: "tiktok", href: "https://www.tiktok.com/" }
+          ]
+        },
+        B
+      )
     };
   }
 
