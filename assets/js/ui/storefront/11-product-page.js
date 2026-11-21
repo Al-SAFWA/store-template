@@ -2,6 +2,7 @@
 /* app.js → Product page
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see app.js). */
 import { createProductsRepo } from "../../data/repositories/products.repo.js";
+import { whatsappDigits } from "../../domain/channels.js";
 import { isReturnEnabled, returnLabel } from "../../domain/store-policies.js";
 import { mapRepoProduct } from "./11a-product-mappers.js";
 import { galleryHTML, productExtraHTML, productNotFoundHTML, relatedHTML } from "./11b-product-blocks.js";
@@ -239,8 +240,8 @@ export function install(ctx) {
     const label = soldOut ? ctx.esc(ctx.t("soldOut")) : ctx.esc(ctx.t("addToCart"));
     const disabled = soldOut ? "disabled" : "";
     return `<div class="product-actions">
-          <button class="btn btn-primary" type="button" data-add-cart ${disabled}>${label}</button>
-          <button class="btn btn-dark" type="button" data-buy-now ${disabled}>${ctx.esc(ctx.t("buyNow"))}</button>
+          <button class="btn btn-primary btn-block" type="button" data-add-cart ${disabled}>${label}</button>
+          <button class="btn btn-dark btn-block" type="button" data-buy-now ${disabled}>${ctx.esc(ctx.t("buyNow"))}</button>
         </div>`;
   }
 
@@ -334,7 +335,11 @@ export function install(ctx) {
           <button type="button" data-qty="1" aria-label="+">+</button>
         </div>
         ${pdpActionsHTML(soldOut)}
-        <a class="whatsapp-order" href="https://wa.me/${ctx.esc(ctx.SET.whatsapp)}?text=${encodeURIComponent(whatsappQuestion(p, v))}" target="_blank" rel="noopener">${ctx.ICON.whatsapp} ${ctx.esc(ctx.t("orderWhatsApp"))}</a>
+        ${
+          whatsappDigits(ctx.SET)
+            ? `<a class="whatsapp-order" href="https://wa.me/${ctx.esc(whatsappDigits(ctx.SET))}?text=${encodeURIComponent(whatsappQuestion(p, v))}" target="_blank" rel="noopener">${ctx.ICON.whatsapp} ${ctx.esc(ctx.t("orderWhatsApp"))}</a>`
+            : ""
+        }
         ${pdpTrustHTML(p)}
         ${pdpIncludedHTML(p)}
         ${pdpAccordionHTML(p)}
