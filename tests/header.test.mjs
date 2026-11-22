@@ -46,6 +46,11 @@ test("renderHeader: announcement interpolation closes once before header-top", (
   assert.match(tpl, /: \"\"\s*\}\s*<div class="container header-top">/);
 });
 
+test("renderHeader: anniversary nav uses offers_label", () => {
+  assert.ok(src.includes("offers_label"));
+  assert.ok(src.includes("navLabel"));
+});
+
 test("renderHeader: announcement is a single span (no duplicated marquee)", () => {
   assert.equal(tpl.includes("announce-track"), false);
   assert.doesNotMatch(tpl, /announcement"[^`]{0,500}<span[^>]*>[^<]*<\/span>\s*<span/);

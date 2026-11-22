@@ -15,8 +15,8 @@ export const SITE_SETTING_DEFS = [
     defaultVisible: true,
     ar: "مدة الإرجاع (أيام)",
     fr: "Délai de retour (jours)",
-    hintAr: "الافتراضي 10. كل موضع يذكر الإرجاع يقرأ هذه القيمة.",
-    hintFr: "Défaut 10. Tous les textes de retour lisent cette valeur."
+    hintAr: "الافتراضي 10. غيّر الرقم ثم احفظ المسودة واضغط نشر. يظهر في شريط الثقة، صفحة المنتج، والدفع.",
+    hintFr: "Défaut 10. Enregistrez puis publiez. Lu sur la barre de confiance, la fiche produit et le paiement."
   },
   {
     key: "no_risk",

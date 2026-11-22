@@ -13,3 +13,10 @@ test("checkout form is closed before the order summary (no duplicated layout)", 
   assert.ok(formClose > 0 && aside > formClose, "summary sits after the form, not inside it");
   assert.equal(tpl.includes("</section>\n          </div>\n          <aside"), false);
 });
+
+test("checkout has one form, no Restore coupon, no premature redirect note", () => {
+  assert.equal((tpl.match(/id="checkout-form"/g) || []).length, 1);
+  assert.equal(tpl.includes("RESTORE10"), false);
+  assert.equal(tpl.includes("checkout-redirect-note"), false);
+  assert.equal(tpl.includes("accepted-pay"), false);
+});

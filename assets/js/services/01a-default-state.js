@@ -233,10 +233,10 @@ export function createDefaultState(ctx) {
         }
       ],
       social: [
-        { id: "facebook", href: "https://www.facebook.com/", icon: "facebook" },
-        { id: "instagram", href: "https://www.instagram.com/", icon: "instagram" },
-        { id: "tiktok", href: "https://www.tiktok.com/", icon: "tiktok" }
-      ],
+        { id: "facebook", href: B.social?.facebook || "", icon: "facebook" },
+        { id: "instagram", href: B.social?.instagram || "", icon: "instagram" },
+        { id: "tiktok", href: B.social?.tiktok || "", icon: "tiktok" }
+      ].filter((row) => row.href),
       channels: defaultChannels(
         {
           whatsapp: B.whatsapp || "",
@@ -244,10 +244,10 @@ export function createDefaultState(ctx) {
           email: B.email || "",
           address: B.address || { ar: "", fr: "" },
           social: [
-            { id: "facebook", href: "https://www.facebook.com/" },
-            { id: "instagram", href: "https://www.instagram.com/" },
-            { id: "tiktok", href: "https://www.tiktok.com/" }
-          ]
+            { id: "facebook", href: B.social?.facebook || "" },
+            { id: "instagram", href: B.social?.instagram || "" },
+            { id: "tiktok", href: B.social?.tiktok || "" }
+          ].filter((row) => row.href)
         },
         B
       )

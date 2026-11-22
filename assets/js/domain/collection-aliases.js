@@ -72,5 +72,16 @@ export function visibleBarEntries(themeCategories, collections) {
     seen.add(handle);
     out.push({ handle, entry, collection });
   }
+  if (out.length) return out;
+  for (const collection of collections || []) {
+    const handle = resolveCollectionHandle(collection.handle);
+    if (!handle || handle === "all" || seen.has(handle) || collection.visible === false) continue;
+    seen.add(handle);
+    out.push({
+      handle,
+      entry: { handle, label: collection.title, image: collection.image },
+      collection
+    });
+  }
   return out;
 }

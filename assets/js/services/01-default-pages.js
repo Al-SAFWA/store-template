@@ -140,7 +140,7 @@ export function install(ctx) {
     slug,
     title: ctx.name(ar, fr),
     body: ctx.txt(bodyAr, bodyFr),
-    visible: true,
+    visible: slug !== "renewed",
     seoTitle: ctx.name(ar, fr)
   }));
 

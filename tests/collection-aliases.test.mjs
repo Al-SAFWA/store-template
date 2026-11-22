@@ -72,3 +72,19 @@ test("visibleBarEntries: hidden or missing collections stay off the bar", () => 
     "special-offers"
   );
 });
+
+test("visibleBarEntries: empty theme falls back to live collections", () => {
+  const collections = [
+    { handle: "phones", title: { ar: "هواتف" }, visible: true },
+    { handle: "android", title: { ar: "أندرويد" }, visible: true },
+    { handle: "laptops", title: { ar: "حواسيب" }, visible: false }
+  ];
+  assert.deepEqual(
+    visibleBarEntries([], collections).map((c) => c.handle),
+    ["phones", "android"]
+  );
+  assert.deepEqual(
+    visibleBarEntries(null, collections).map((c) => c.handle),
+    ["phones", "android"]
+  );
+});

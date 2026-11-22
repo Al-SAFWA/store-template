@@ -116,14 +116,7 @@ export function install(ctx) {
   }
 
   function renewedHTML() {
-    if (!siteSettingVisible(ctx.SET, "refurbished_label")) return "";
-    const word = siteText(ctx.SET, "refurbished_label", ctx.R.lang);
-    const text = word ? ctx.L(ctx.SET.renewalText) : ctx.L(ctx.SET.renewalText);
-    return `<a class="renewed reveal" href="page.html?slug=renewed">
-      <span class="info">i</span>
-      ${ctx.esc(text)}
-      <span data-icon="chevronRight" aria-hidden="true"></span>
-    </a>`;
+    return "";
   }
 
   function categoryCount(handle) {
@@ -151,7 +144,7 @@ export function install(ctx) {
     const heading = siteSettingVisible(ctx.SET, "categories_title")
       ? siteText(ctx.SET, "categories_title", ctx.R.lang) || ctx.L(ctx.SET.categoriesTitle)
       : "";
-    return `<section class="categories reveal"${heading ? ` aria-labelledby="cat-heading"` : ""}>
+    return `<section class="categories"${heading ? ` aria-labelledby="cat-heading"` : ""}>
       <div class="container">
         ${heading ? `<h2 id="cat-heading">${ctx.esc(heading)}</h2>` : ""}
         <div class="cat-wrap">
@@ -204,9 +197,21 @@ export function install(ctx) {
 
   function productSectionHTML(section) {
     const colHandle = resolveCollectionHandle(section.collection || "all");
-    let items = (section.handles || []).map((h) => ctx.BY_HANDLE.get(h)).filter((p) => p && ctx.PRODUCTS.includes(p));
-    if (!items.length) {
-      items = ctx.PRODUCTS.filter((p) => productInCollection(p, colHandle)).slice(0, 10);
+    const seen = new Set();
+    const items = [];
+    for (const handle of section.handles || []) {
+      const product = ctx.BY_HANDLE.get(handle);
+      if (!product || !ctx.PRODUCTS.includes(product) || seen.has(product.handle)) continue;
+      seen.add(product.handle);
+      items.push(product);
+    }
+    if (items.length < 5) {
+      for (const product of ctx.PRODUCTS) {
+        if (items.length >= 5) break;
+        if (seen.has(product.handle) || !productInCollection(product, colHandle)) continue;
+        seen.add(product.handle);
+        items.push(product);
+      }
     }
     if (!items.length) return "";
     const cards = items.slice(0, 12).map(ctx.cardHTML).join("");
