@@ -374,6 +374,7 @@ export function createDefaultTexts(ctx) {
         id: "bankily",
         name: ctx.txt("بنكيلي", "Bankily"),
         color: "#00a651",
+        image: "assets/img/payments/bankily.svg",
         active: true,
         discount: 0,
         account: "",
@@ -383,6 +384,7 @@ export function createDefaultTexts(ctx) {
         id: "masrvi",
         name: ctx.txt("مصرفي", "Masrvi"),
         color: "#0b6fb8",
+        image: "assets/img/payments/masrvi.svg",
         active: true,
         discount: 0,
         note: ctx.txt("تحويل فوري عبر مصرفي", "Paiement instantané via Masrvi")
@@ -391,6 +393,7 @@ export function createDefaultTexts(ctx) {
         id: "sedad",
         name: ctx.txt("سداد", "Sedad"),
         color: "#6f42c1",
+        image: "assets/img/payments/sedad.svg",
         active: true,
         discount: 0,
         note: ctx.txt("الدفع عبر تطبيق سداد", "Paiement avec l’application Sedad")
@@ -399,6 +402,7 @@ export function createDefaultTexts(ctx) {
         id: "click",
         name: ctx.txt("كليك", "Click"),
         color: "#e67e22",
+        image: "assets/img/payments/click.svg",
         active: true,
         discount: 0,
         note: ctx.txt("الدفع عبر كليك", "Paiement avec Click")
@@ -407,6 +411,7 @@ export function createDefaultTexts(ctx) {
         id: "cod",
         name: ctx.txt("الدفع عند الاستلام", "Paiement à la livraison"),
         color: "#2d3436",
+        image: "assets/img/payments/cod.svg",
         active: true,
         discount: 0,
         note: ctx.txt("ادفع نقدًا عند استلام طلبك", "Payez en espèces à la réception")

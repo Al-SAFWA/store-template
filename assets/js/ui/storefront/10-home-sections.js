@@ -41,16 +41,16 @@ export function install(ctx) {
           const light = slide.dark === false;
           return `<div class="hero-slide hero-banner ${light ? "hero-light" : "hero-dark"}${i === 0 ? " active" : ""} u-tint" data-sv="bg:${ctx.esc(slide.bg || "linear-gradient(135deg,#1e3a8a,#2563eb)")}">
           <div class="container hero-inner">
+            <div class="hero-visual">
+              <div class="hero-glow"></div>
+              <img class="${slide.imageStyle === "card" ? "hero-img-card" : ""}" src="${ctx.esc(image)}" alt="${ctx.esc(ctx.L(slide.title))}" width="514" height="300" loading="${i === 0 ? "eager" : "lazy"}" decoding="async">
+            </div>
             <div class="hero-copy">
               <span class="hero-eyebrow">${ctx.esc(ctx.L(ctx.SET.storeName))} · ${ctx.esc(ctx.L(ctx.SET.city))}</span>
               <h1>${ctx.esc(ctx.L(slide.title))}</h1>
               <p>${ctx.esc(ctx.L(slide.subtitle))}</p>
               <a class="btn ${light ? "btn-dark" : "btn-primary"}" href="${ctx.esc(ctx.R.safeHref(slide.href || "collection.html?handle=all"))}">${ctx.esc(ctx.L(slide.cta) || ctx.t("shopNow"))} ${ctx.ICON.arrowRight}</a>
               ${heroPillsHTML()}
-            </div>
-            <div class="hero-visual">
-              <div class="hero-glow"></div>
-              <img class="${slide.imageStyle === "card" ? "hero-img-card" : ""}" src="${ctx.esc(image)}" alt="${ctx.esc(ctx.L(slide.title))}" width="514" height="300" loading="${i === 0 ? "eager" : "lazy"}" decoding="async">
             </div>
           </div>
         </div>`;

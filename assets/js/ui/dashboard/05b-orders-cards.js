@@ -17,8 +17,7 @@ export function install(ctx) {
 
   /** Tab → statuses it contains. */
   const GROUPS = {
-    new: ["new"],
-    active: ["confirmed", "preparing", "shipped"],
+    new: ["new", "confirmed", "preparing", "shipped"],
     done: ["delivered", "cancelled", "returned"]
   };
   /** Status → the one action a merchant takes from there. */
@@ -41,8 +40,7 @@ export function install(ctx) {
     const orders = ctx.orderList();
     const count = (ids) => orders.filter((o) => ids.includes(o.status)).length;
     return [
-      { id: "new", label: ctx.dt("جديد", "Nouvelles"), count: count(GROUPS.new), urgent: true },
-      { id: "active", label: ctx.dt("جارٍ", "En cours"), count: count(GROUPS.active) },
+      { id: "new", label: ctx.dt("الطلبات", "Commandes"), count: count(GROUPS.new), urgent: count(["new"]) > 0 },
       { id: "done", label: ctx.dt("منتهٍ", "Terminées"), count: count(GROUPS.done) }
     ];
   }

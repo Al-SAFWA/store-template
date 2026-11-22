@@ -130,7 +130,7 @@ export function createDefaultState(ctx) {
         "توصيل مجاني داخل نواكشوط • الدفع عند الاستلام أو عبر بنكيلي",
         "Livraison gratuite à Nouakchott • Paiement à la livraison ou Bankily"
       ),
-      renewalText: bt("جودة مفحوصة من {brand}", "Qualité contrôlée chez {brand}"),
+      renewalText: ctx.txt("", ""),
       categoriesTitle: ctx.txt("تسوق الإلكترونيات", "Électronique"),
       serviceTitle: ctx.txt(
         "كل أجهزتنا أصلية ومفحوصة من طرف خبراء",

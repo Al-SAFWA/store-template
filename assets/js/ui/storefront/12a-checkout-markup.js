@@ -3,6 +3,7 @@
    Pure functions of the passed data: no DOM access, no event wiring, no side effects. Keeping the templates
    here lets 12-checkout.js stay under the complexity and size budgets, and lets tests render the markup in jsdom. */
 import { whatsappDigits } from "../../domain/channels.js";
+import { paymentIcon } from "../../domain/payments.js";
 
 function couponPlaceholder() {
   const brand = globalThis.window && globalThis.window.BRAND;
@@ -51,7 +52,7 @@ export function checkoutPageHTML(ctx, data) {
                       i
                     ) => `<label class="payment-card ${i === 0 ? "active" : ""} u-pay-rail" data-sv="pay:${ctx.esc(payment.color)}">
                   <input type="radio" name="co-payment" value="${ctx.esc(payment.id)}" ${i === 0 ? "checked" : ""}>
-                  <span class="payment-mark">${payment.image || payment.logo ? `<img src="${ctx.esc(payment.image || payment.logo)}" alt="${ctx.esc(ctx.L(payment.name))}" width="48" height="32" decoding="async">` : ctx.esc(ctx.L(payment.name).slice(0, 2))}</span>
+                  <span class="payment-mark">${paymentIcon(payment) ? `<img src="${ctx.esc(paymentIcon(payment))}" alt="${ctx.esc(ctx.L(payment.name))}" width="40" height="40" decoding="async">` : ctx.esc(ctx.L(payment.name).slice(0, 2))}</span>
                   <span class="payment-copy"><strong>${ctx.esc(ctx.L(payment.name))}</strong><small>${ctx.esc(ctx.paymentNote(payment))}</small></span>
                   ${payment.discount ? `<span class="payment-discount">-${payment.discount}%</span>` : ""}
                 </label>`
