@@ -63,14 +63,14 @@ export function checkoutPageHTML(ctx, data) {
               </div>
               <p class="field-note">${ctx.ICON.info} ${ctx.esc(ctx.R.lang === "ar" ? "الدفع يتم تأكيده عبر واتساب. لا يتم سحب أي مبلغ من هذا الموقع." : "Le paiement est confirmé sur WhatsApp. Aucun paiement n’est débité sur ce site.")}</p>
             </section>
-          </div>
+          </form>
           <aside class="order-summary">
             <h2>${ctx.esc(ctx.t("orderSummary"))}</h2>
             <div class="sum-items">
               ${items
                 .map(
                   (it) => `<div class="sum-item">
-                <img src="${it.product.image}" alt="${ctx.esc(it.product.title)}" width="64" height="64" decoding="async">
+                <img src="${it.product.image}" alt="${ctx.esc(ctx.L(it.product.title))}" width="64" height="64" decoding="async">
                 <div><div class="t">${ctx.esc(ctx.L(it.product.title))}</div><div class="p">${ctx.esc(ctx.variantLabel(it.variant))}${it.specs && Object.keys(it.specs).length ? ` · ${ctx.esc(ctx.specsText(it.specs))}` : ""} × ${it.qty}</div><strong>${ctx.money(it.line)}</strong></div>
               </div>`
                 )

@@ -74,7 +74,6 @@ export function install(ctx) {
             ? `<div class="announcement" aria-label="${ctx.esc(siteText(ctx.SET, "announcement", ctx.R.lang) || ctx.L(ctx.SET.announcement))}"><div class="announce-track"><span>${ctx.esc(siteText(ctx.SET, "announcement", ctx.R.lang) || ctx.L(ctx.SET.announcement))}</span><span aria-hidden="true">${ctx.esc(siteText(ctx.SET, "announcement", ctx.R.lang) || ctx.L(ctx.SET.announcement))}</span></div></div>`
             : ""
       }
-      }
       <div class="container header-top">
         <button class="menu-btn" type="button" data-open-menu aria-label="${ctx.esc(ctx.t("menu"))}">${ctx.ICON.menu}</button>
         <a class="logo" href="index.html" aria-label="${ctx.esc(ctx.L(ctx.SET.storeName))}"><img src="${ctx.SET.logo}" alt="${ctx.esc(ctx.L(ctx.SET.storeName))}" width="420" height="96" decoding="async"></a>
@@ -275,7 +274,13 @@ export function install(ctx) {
           <div class="footer-bottom-links">
             <a href="dashboard.html">${ctx.R.lang === "ar" ? "لوحة التحكم" : "Tableau de bord"}</a>
             <div class="socials">
-              ${(ctx.SET.social || []).map((s) => `<a href="${ctx.esc(ctx.R.safeHref(s.href, ""))}" target="_blank" rel="noopener" aria-label="${ctx.esc(s.id)}">${ctx.ICON[s.icon] || ctx.ICON.instagram}</a>`).join("")}
+              ${(ctx.SET.social || [])
+                .filter((s) => s.href)
+                .map(
+                  (s) =>
+                    `<a href="${ctx.esc(ctx.R.safeHref(s.href, ""))}" target="_blank" rel="noopener noreferrer" aria-label="${ctx.esc(s.id)}">${ctx.ICON[s.icon] || ctx.ICON.instagram}</a>`
+                )
+                .join("")}
             </div>
           </div>
         </div>

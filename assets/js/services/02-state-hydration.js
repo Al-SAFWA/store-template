@@ -5,7 +5,7 @@
 export function install(ctx) {
   Object.assign(ctx, { applyDocument });
   const FONT_STACKS = {
-    Montserrat: '"Montserrat", "Noto Sans Arabic", system-ui, sans-serif',
+    Montserrat: '"Cairo", "Montserrat", "Noto Sans Arabic", system-ui, sans-serif',
     Inter: '"Inter", "Noto Sans Arabic", system-ui, sans-serif',
     Roboto: '"Roboto", "Noto Sans Arabic", system-ui, sans-serif',
     "Open Sans": '"Open Sans", "Noto Sans Arabic", system-ui, sans-serif',

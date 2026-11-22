@@ -42,6 +42,10 @@ test("renderHeader: .header-actions keeps its 6 children (no stray </div>)", () 
   assert.ok(!inner.includes("<nav"), "nav must not be inside header-actions");
 });
 
+test("renderHeader: announcement interpolation closes once before header-top", () => {
+  assert.match(tpl, /: \"\"\s*\}\s*<div class="container header-top">/);
+});
+
 test("renderHeader: balanced <div> tags in the whole template", () => {
   const opens = (tpl.match(/<div\b/g) || []).length;
   const closes = (tpl.match(/<\/div>/g) || []).length;

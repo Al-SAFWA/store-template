@@ -12,7 +12,7 @@ window.BRAND = {
   logoWhite: "assets/img/brand-logo-white.svg",
   favicon: "assets/img/favicon.svg",
   colors: { primary: "#2563eb", ink: "#0f172a", purple: "#7c3aed", lavender: "#eef2ff" },
-  font: "Montserrat",
+  font: "Cairo",
   country: {
     code: "MR",
     name: { ar: "موريتانيا", fr: "Mauritanie" },

@@ -250,10 +250,14 @@ export function install(ctx) {
       p.type === "Macbook"
         ? `<div>${ctx.ICON.badgeCheck}<span>${ctx.esc(ctx.t("macos"))}<small>${ctx.esc(ctx.t("checkedSub"))}</small></span></div>`
         : `<div>${ctx.ICON.badgeCheck}<span>${ctx.esc(ctx.t("checked"))}<small>${ctx.esc(ctx.t("checkedSub"))}</small></span></div>`;
+    const returnsOn = isReturnEnabled(ctx.SET);
+    const returnsBit = returnsOn
+      ? `<div>${ctx.ICON.return}<span>${ctx.esc(returnLabel(ctx.SET, ctx.R.lang) || ctx.t("returns"))}<small>${ctx.esc(ctx.t("returnsSub"))}</small></span></div>`
+      : "";
     return `<div class="trust-mini">
           <div>${ctx.ICON.truck}<span>${ctx.esc(ctx.t("freeDelivery"))}<small>${ctx.esc(ctx.t("freeDeliverySub"))}</small></span></div>
           <div>${ctx.ICON.shield}<span>${ctx.esc(ctx.t("warranty"))}<small>${ctx.esc(ctx.t("warrantySub"))}</small></span></div>
-          <div>${ctx.ICON.return}<span>${ctx.esc(ctx.t("returns"))}<small>${ctx.esc(ctx.t("returnsSub"))}</small></span></div>
+          ${returnsBit}
           ${last}
         </div>`;
   }
@@ -300,10 +304,14 @@ export function install(ctx) {
   }
 
   function whatsappQuestion(p, v) {
-    const hello = ctx.R.lang === "ar" ? "مرحباً" : "Bonjour";
-    const intent = ctx.R.lang === "ar" ? "أريد الاستفسار عن" : "je voudrais des informations sur";
+    const title = ctx.L(p.title);
     const variantTitle = ctx.L(v?.title) || (v ? ctx.variantLabel(v) : "");
-    return `${hello} ${ctx.L(ctx.SET.storeName)}، ${intent} ${ctx.L(p.title)}${variantTitle ? ` (${variantTitle})` : ""}.`;
+    const qty = Number(PDP.qty) || 1;
+    const price = ctx.money(Number(v?.price ?? p.price) * qty);
+    const named = `${title}${variantTitle ? ` (${variantTitle})` : ""}`;
+    return ctx.R.lang === "ar"
+      ? `مرحباً، أريد طلب: ${named} × ${qty} — ${price}`
+      : `Bonjour, je souhaite commander : ${named} × ${qty} — ${price}`;
   }
 
   function pdpInfoHTML() {
@@ -321,7 +329,7 @@ export function install(ctx) {
     return `
       <div class="product-info" id="product-info">
         <div class="vendor">${ctx.esc(p.vendor || ctx.L(ctx.SET.storeName))}</div>
-        <h1>${ctx.esc(p.title)}</h1>
+        <h1>${ctx.esc(ctx.L(p.title))}</h1>
         <div class="rating">${[1, 2, 3, 4, 5].map((n) => `<span class="tp-star${n > Math.round(Number(rating)) ? " off" : ""}" data-icon="star"></span>`).join("")}<span>${rating} · ${productReviews(p).length} ${ctx.esc(ctx.t("reviews"))}</span></div>
         ${pdpBadges(p, currentConditionLabel(p))}
         ${pdpPriceRow(price, compare, ctx.discountFor(price, compare))}
