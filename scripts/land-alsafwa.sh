@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.6, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.7, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -42,7 +42,8 @@ for f in \
   assets/js/ui/storefront/11b-product-blocks.js \
   assets/js/ui/storefront/12a-checkout-markup.js \
   assets/js/ui/storefront/14-static-pages.js \
-  tests/store-tour.test.mjs
+  tests/store-tour.test.mjs \
+  e2e/09-orders-phone.spec.mjs
 do
   cp "$ROOT/$f" "$f"
 done
@@ -52,19 +53,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.6" not in text:
+if "## 1.18.7" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.6 — 2026-11-22\n\n"
-        + "- Typecheck: image 404 fallback no longer writes a missing Window property (CI green).\n\n"
+        + "## 1.18.7 — 2026-11-22\n\n"
+        + "- E2E: orders phone spec follows the two-tab list (open / done) after dropping the in-progress tab.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
     p = Path(path)
-    p.write_text(p.read_text().replace("1.18.5", "1.18.6"))
+    p.write_text(p.read_text().replace("1.18.6", "1.18.7"))
 PY
 
 if command -v node >/dev/null 2>&1; then
@@ -73,9 +74,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.6: typecheck image fallback without a Window flag."
-git tag -a v1.18.6 -m "v1.18.6"
+git commit -m "1.18.7: e2e orders spec matches the two-tab list."
+git tag -a v1.18.7 -m "v1.18.7"
 git push origin main
-git push origin v1.18.6
-echo "landed $(git rev-parse --short HEAD) v1.18.6"
+git push origin v1.18.7
+echo "landed $(git rev-parse --short HEAD) v1.18.7"
 echo "https://github.com/Al-SAFWA/store-template"
