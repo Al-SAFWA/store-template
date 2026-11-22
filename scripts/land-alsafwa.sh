@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.7, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.8, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -53,19 +53,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.7" not in text:
+if "## 1.18.8" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.7 — 2026-11-22\n\n"
-        + "- E2E: orders phone spec follows the two-tab list (open / done) after dropping the in-progress tab.\n\n"
+        + "## 1.18.8 — 2026-11-22\n\n"
+        + "- Client update gate: store-tour tests no longer require the template demo brand name (so store-demo1 can receive the release).\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
     p = Path(path)
-    p.write_text(p.read_text().replace("1.18.6", "1.18.7"))
+    p.write_text(p.read_text().replace("1.18.7", "1.18.8"))
 PY
 
 if command -v node >/dev/null 2>&1; then
@@ -74,9 +74,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.7: e2e orders spec matches the two-tab list."
-git tag -a v1.18.7 -m "v1.18.7"
+git commit -m "1.18.8: client update gate no longer requires the demo brand name."
+git tag -a v1.18.8 -m "v1.18.8"
 git push origin main
-git push origin v1.18.7
-echo "landed $(git rev-parse --short HEAD) v1.18.7"
+git push origin v1.18.8
+echo "landed $(git rev-parse --short HEAD) v1.18.8"
 echo "https://github.com/Al-SAFWA/store-template"
