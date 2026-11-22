@@ -144,29 +144,37 @@ export function install(ctx) {
     return SPEC_KEYS[p.type] || DEFAULT_SPEC_KEYS;
   }
 
+  function optionCoversSpec(p, key) {
+    const needle = String(key).toLowerCase();
+    return (p.options || []).some((o) => {
+      const n = String(o.name).toLowerCase();
+      return n === needle || n.includes(needle) || needle.includes(n);
+    });
+  }
+
   function pdpSpecsHTML(p) {
     const specs = p.specs || {};
-    const keys = specKeysFor(p).filter((key) => specs[key]);
+    const keys = specKeysFor(p).filter((key) => {
+      const spec = specs[key];
+      if (!spec || key === "battery") return false;
+      if (optionCoversSpec(p, key)) return false;
+      return [...new Set((spec.choices || []).filter(Boolean))].length > 0;
+    });
     if (!keys.length) return "";
-    return `<div class="specs-section">
-      <div class="specs-head"><span>${ctx.esc(ctx.t("personalization"))}</span><small>${ctx.esc(ctx.t("chooseSpecs"))}</small></div>
-      <div class="specs-grid">
-        ${keys
-          .map((key) => {
-            const spec = specs[key];
-            const value = PDP.specs[key] ?? spec.value;
-            const choices = [...new Set((spec.choices || []).filter(Boolean))];
-            const isBattery = key === "battery";
-            if (!choices.length || isBattery) {
-              return `<div class="spec-field static"><span>${ctx.esc(ctx.L(spec.label))}</span><strong dir="auto">${ctx.esc(value)}</strong>${isBattery ? `<em class="battery-pill">${ctx.ICON.bolt}${p.battery ? `${p.battery}%` : value}</em>` : ""}</div>`;
-            }
-            return `<div class="spec-field"><label>${ctx.esc(ctx.L(spec.label))}</label>
-            <select dir="ltr" data-spec="${ctx.esc(key)}">${choices.map((choice) => `<option value="${ctx.esc(choice)}" ${String(choice) === String(value) ? "selected" : ""}>${ctx.esc(choice)}</option>`).join("")}</select>
-          </div>`;
+    return keys
+      .map((key) => {
+        const spec = specs[key];
+        const value = PDP.specs[key] ?? spec.value;
+        const choices = [...new Set((spec.choices || []).filter(Boolean))];
+        const buttons = choices
+          .map((choice) => {
+            const active = String(choice) === String(value);
+            return `<button class="opt-btn ${active ? "active" : ""}" type="button" dir="auto" data-spec="${ctx.esc(key)}" data-value="${ctx.esc(choice)}">${ctx.esc(choice)}</button>`;
           })
-          .join("")}
-      </div>
-    </div>`;
+          .join("");
+        return `<div class="opt-label">${ctx.esc(ctx.L(spec.label))} <span dir="auto">${ctx.esc(value || "")}</span></div><div class="opt-values">${buttons}</div>`;
+      })
+      .join("");
   }
 
   /** Variants saved by the dashboard carry {color, storage}; the page matches the shopper's picks on o1/o2 — fill

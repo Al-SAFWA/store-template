@@ -65,59 +65,44 @@ html[data-theme="dark"] .see-all,
 html[data-theme="dark"] .cat-arrow { background: var(--surface); border-color: var(--border); color: var(--text); }
 
 .announcement {
-  display: block;
-  background: linear-gradient(90deg, var(--purple), var(--orange));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, var(--purple), var(--orange), var(--purple));
+  background-size: 200% 100%;
+  animation: announce-shift 10s ease-in-out infinite;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .04em;
   height: 32px;
   line-height: 32px;
-  padding: 0;
+  padding: 0 12px;
   overflow: hidden;
 }
-.announcement.is-closed { background: linear-gradient(90deg, #333, #555); }
-.announcement.is-closed span {
+@keyframes announce-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.announcement.is-closed {
+  background: linear-gradient(90deg, #333, #555);
+  animation: none;
+}
+.announcement span {
   display: block;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 12px;
+  padding: 0;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.announcement .announce-track {
-  display: flex;
-  width: max-content;
-  animation: announce-marquee 28s linear infinite;
-  will-change: transform;
-}
-.announcement .announce-track span {
-  display: inline-block;
-  padding: 0 3rem;
-  white-space: nowrap;
   animation: none;
 }
-@keyframes announce-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-html[dir="rtl"] .announcement .announce-track {
-  animation-name: announce-marquee-rtl;
-}
-@keyframes announce-marquee-rtl {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .announcement .announce-track {
-    animation: none;
-    width: 100%;
-    justify-content: center;
-  }
-  .announcement .announce-track span[aria-hidden="true"] { display: none; }
-  .announcement .announce-track span { padding: 0 12px; }
+  .announcement,
+  .main-nav .nav-item,
+  .nav-item .flame { animation: none; }
 }
 
 .header-top { grid-template-columns: 190px minmax(0, 1fr) auto; gap: 22px; }
@@ -179,6 +164,57 @@ html[data-theme="dark"] .icon-btn svg { stroke: var(--text); }
 [dir="rtl"] .nav-drop { left: auto; right: -18px; }
 [dir="rtl"] .nav-item .flame { margin-left: 0; margin-right: 4px; }
 .nav-scroll { background: var(--surface); border-color: var(--border); }
+
+.main-nav .nav-item {
+  animation: nav-in .42s cubic-bezier(.22, .7, .2, 1) both;
+}
+.main-nav .nav-item:nth-child(1) { animation-delay: .02s; }
+.main-nav .nav-item:nth-child(2) { animation-delay: .05s; }
+.main-nav .nav-item:nth-child(3) { animation-delay: .08s; }
+.main-nav .nav-item:nth-child(4) { animation-delay: .11s; }
+.main-nav .nav-item:nth-child(5) { animation-delay: .14s; }
+.main-nav .nav-item:nth-child(6) { animation-delay: .17s; }
+.main-nav .nav-item:nth-child(7) { animation-delay: .2s; }
+.main-nav .nav-item:nth-child(8) { animation-delay: .23s; }
+.main-nav .nav-item:nth-child(9) { animation-delay: .26s; }
+.main-nav .nav-item:nth-child(10) { animation-delay: .29s; }
+.main-nav .nav-item:nth-child(11) { animation-delay: .32s; }
+.main-nav .nav-item:nth-child(n + 12) { animation-delay: .35s; }
+@keyframes nav-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.main-nav .nav-item > a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 0;
+}
+.main-nav .nav-item > a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transition: transform .22s ease;
+}
+.main-nav .nav-item:hover > a::after,
+.main-nav .nav-item:focus-within > a::after {
+  transform: scaleX(1);
+}
+.nav-item .flame {
+  animation: flame-flicker 1.5s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+@keyframes flame-flicker {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-1px) scale(1.12); }
+  70% { transform: translateY(0) scale(.96); }
+}
 
 /* --------------------------------------------------------------------------
    Hero
@@ -837,7 +873,6 @@ html[data-theme="dark"] .store-closed-banner { background: #352516; border-color
 }
 
 @media (max-width: 900px) {
-  .announcement .announce-track { animation-duration: 22s; }
   .lang-current span { display: none; } /* flag only on phones — keeps the centre free for the logo */
   .lang-current { padding: 0 6px; min-width: 36px; }
   .header-top { grid-template-columns: auto 1fr auto; }

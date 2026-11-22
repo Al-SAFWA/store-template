@@ -65,13 +65,14 @@ export function install(ctx) {
     const otherLabel = otherLangLabel(lang);
     const currentFlag = flagFor(lang);
     const closed = !ctx.R.isStoreOpen();
+    const announceText = siteText(ctx.SET, "announcement", ctx.R.lang) || ctx.L(ctx.SET.announcement);
     el.className = "site-header";
     el.innerHTML = `
       ${
         closed
           ? `<div class="announcement is-closed"><span>${ctx.esc(ctx.t("storeClosed"))}</span></div>`
-          : siteSettingVisible(ctx.SET, "announcement")
-            ? `<div class="announcement" aria-label="${ctx.esc(siteText(ctx.SET, "announcement", ctx.R.lang) || ctx.L(ctx.SET.announcement))}"><div class="announce-track"><span>${ctx.esc(siteText(ctx.SET, "announcement", ctx.R.lang) || ctx.L(ctx.SET.announcement))}</span><span aria-hidden="true">${ctx.esc(siteText(ctx.SET, "announcement", ctx.R.lang) || ctx.L(ctx.SET.announcement))}</span></div></div>`
+          : siteSettingVisible(ctx.SET, "announcement") && announceText
+            ? `<div class="announcement" aria-label="${ctx.esc(announceText)}"><span>${ctx.esc(announceText)}</span></div>`
             : ""
       }
       <div class="container header-top">
