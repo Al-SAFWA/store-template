@@ -3,6 +3,7 @@
    Pure builders: no DOM access, no storage. `hydrate` in 01-default-content.js merges saved data over these. */
 
 import { createProductBuilders } from "./01b-default-products.js";
+import { categoryPhoto } from "../domain/category-images.js";
 import { defaultSiteSettings } from "../domain/site-settings.js";
 import { defaultChannels } from "../domain/channels.js";
 
@@ -420,7 +421,8 @@ export function createDefaultState(ctx) {
     return ctx.RAW.collections.map((c) => ({
       handle: c.handle,
       title: COLLECTION_TITLES[c.handle] || ctx.txt(c.title, c.title),
-      visible: true
+      visible: true,
+      image: categoryPhoto(c.handle) || c.image || ""
     }));
   }
 

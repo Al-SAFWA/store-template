@@ -6,8 +6,9 @@
    never edits three lists. Products are never deleted with a category. Shared state lives on `ctx`. */
 
 import { productInCollection, resolveCollectionHandle } from "../../domain/collection-aliases.js";
+import { categoryPhoto, pickCategoryImage } from "../../domain/category-images.js";
 
-const PLACEHOLDER = "assets/img/category-iphone.svg";
+const PLACEHOLDER = "assets/img/cats/phones.jpg";
 
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
@@ -35,11 +36,13 @@ export function install(ctx) {
   const onMenu = (handle) => navList().some((item) => item.href === navHref(handle));
 
   function categoryImage(collection) {
-    if (collection.image) return collection.image;
-    const home = homeList().find((item) => item.handle === collection.handle);
-    if (home?.image) return home.image;
-    const first = membersOf(collection.handle).find((product) => product.image || product.images?.[0]);
-    return first ? first.image || first.images[0] : PLACEHOLDER;
+    const handle = resolveCollectionHandle(collection.handle);
+    const home = homeList().find((item) => item.handle === handle);
+    const first = membersOf(handle).find((product) => product.image || product.images?.[0]);
+    return (
+      pickCategoryImage(collection.image, home?.image, first?.image, first?.images?.[0], categoryPhoto(handle)) ||
+      PLACEHOLDER
+    );
   }
 
   /* ---------- list ---------- */

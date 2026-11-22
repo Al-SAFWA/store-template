@@ -3,6 +3,7 @@
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see app.js). */
 
 import { productInCollection, resolveCollectionHandle, visibleBarEntries } from "../../domain/collection-aliases.js";
+import { categoryPhoto, pickCategoryImage } from "../../domain/category-images.js";
 import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
 import { applyReturnDays, isNoRiskVisible, isReturnEnabled, returnLabel } from "../../domain/store-policies.js";
 
@@ -133,7 +134,7 @@ export function install(ctx) {
     return visibleBarEntries(ctx.S.theme?.categories, ctx.S.collections).map(({ handle, entry, collection }) => ({
       handle,
       label: categoryLabel(handle, collection, entry),
-      image: entry.image || collection?.image || "assets/img/category-iphone.svg",
+      image: pickCategoryImage(entry.image, collection?.image, categoryPhoto(handle)) || "assets/img/cats/phones.jpg",
       count: categoryCount(handle)
     }));
   }

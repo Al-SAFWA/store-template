@@ -589,16 +589,16 @@ html[data-theme="dark"] .card-battery { color: #4ade80; }
 .footer-contact .row span:first-child { min-width: 0; }
 .footer-pay { margin-top: 18px; gap: 10px; align-items: center; }
 .pay-badge.pay-image {
-  height: 40px;
-  width: 40px;
-  min-width: 40px;
-  padding: 0;
+  height: 44px;
+  width: auto;
+  min-width: 44px;
+  padding: 5px 7px;
   border-radius: 12px;
-  background: transparent;
+  background: #fff;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
 }
-.pay-badge.pay-image img { height: 40px; width: 40px; max-width: none; object-fit: cover; display: block; }
+.pay-badge.pay-image img { height: 34px; width: auto; max-width: 92px; object-fit: contain; display: block; }
 .pay-badge.pay-text { background: #fff; color: #111; font-size: 9px; letter-spacing: 0; padding: 0 8px; font-weight: 700; border-inline-start: 3px solid var(--pay, #ff6400); }
 .newsletter { margin-top: 18px; }
 .newsletter label { display: block; font-size: 11px; color: #b9b9b9; margin-bottom: 7px; }

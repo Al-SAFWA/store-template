@@ -54,6 +54,17 @@ test("hero photo sits on the left and footer uses payment app icons", () => {
   assert.match(checkout, /paymentIcon/);
 });
 
+test("category cards and payment methods use real image files", () => {
+  const payments = readFileSync(new URL("../assets/js/domain/payments.js", import.meta.url), "utf8");
+  assert.match(payments, /bankily\.png/);
+  assert.match(payments, /masrvi\.jpg/);
+  assert.match(payments, /sedad\.png/);
+  assert.match(payments, /click\.png/);
+  const cats = readFileSync(new URL("../assets/js/domain/category-images.js", import.meta.url), "utf8");
+  assert.match(cats, /assets\/img\/cats\/phones\.jpg/);
+  assert.match(sections, /categoryPhoto/);
+});
+
 test("dashboard drops bulk prices and the in-progress orders tab", () => {
   assert.equal(products.includes("bulk-price"), false);
   assert.equal(products.includes("تعديل أسعار جماعي"), false);
