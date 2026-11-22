@@ -3,6 +3,7 @@
    Pure functions of the passed data: no DOM access, no event wiring, no side effects. Keeping the templates
    here lets 12-checkout.js stay under the complexity and size budgets, and lets tests render the markup in jsdom. */
 import { whatsappDigits } from "../../domain/channels.js";
+import { displayImage, FALLBACK_PHOTO } from "../../domain/category-images.js";
 import { paymentIcon } from "../../domain/payments.js";
 
 function couponPlaceholder() {
@@ -77,7 +78,7 @@ export function checkoutPageHTML(ctx, data) {
               ${items
                 .map(
                   (it) => `<div class="sum-item">
-                <img src="${it.product.image}" alt="${ctx.esc(ctx.L(it.product.title))}" width="64" height="64" decoding="async">
+                <img src="${displayImage(it.product)}" alt="${ctx.esc(ctx.L(it.product.title))}" width="64" height="64" decoding="async" data-fb="${FALLBACK_PHOTO}">
                 <div><div class="t">${ctx.esc(ctx.L(it.product.title))}</div><div class="p">${ctx.esc(ctx.variantLabel(it.variant))}${it.specs && Object.keys(it.specs).length ? ` · ${ctx.esc(ctx.specsText(it.specs))}` : ""} × ${it.qty}</div><strong>${ctx.money(it.line)}</strong></div>
               </div>`
                 )

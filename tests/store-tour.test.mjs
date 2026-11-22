@@ -60,9 +60,13 @@ test("category cards and payment methods use real image files", () => {
   assert.match(payments, /masrvi\.jpg/);
   assert.match(payments, /sedad\.png/);
   assert.match(payments, /click\.png/);
-  const cats = readFileSync(new URL("../assets/js/domain/category-images.js", import.meta.url), "utf8");
-  assert.match(cats, /assets\/img\/cats\/phones\.jpg/);
+  const photos = readFileSync(new URL("../assets/js/domain/category-images.js", import.meta.url), "utf8");
+  assert.match(photos, /assets\/img\/cats\/phones\.jpg/);
+  assert.match(photos, /restore-anniversary/);
+  assert.match(photos, /stampCatalogImages/);
   assert.match(sections, /categoryPhoto/);
+  const dash = readFileSync(new URL("../assets/js/dashboard.js", import.meta.url), "utf8");
+  assert.match(dash, /bindBrokenImages/);
 });
 
 test("dashboard drops bulk prices and the in-progress orders tab", () => {

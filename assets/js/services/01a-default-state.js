@@ -277,7 +277,7 @@ export function createDefaultState(ctx) {
           collection: "phones",
           handles: ctx.RAW.home.iphones,
           layout: "left",
-          promo: "assets/img/restore/promo-iphone.svg",
+          promo: "assets/img/cats/phones.jpg",
           flame: false
         },
         {
@@ -288,7 +288,7 @@ export function createDefaultState(ctx) {
           collection: "android",
           handles: ctx.RAW.home.samsung,
           layout: "right",
-          promo: "assets/img/restore/promo-samsung.svg",
+          promo: "assets/img/cats/android.jpg",
           flame: false
         },
         {
@@ -299,7 +299,7 @@ export function createDefaultState(ctx) {
           collection: "laptops",
           handles: ctx.RAW.home.laptops,
           layout: "left",
-          promo: "assets/img/restore/promo-laptops.svg",
+          promo: "assets/img/cats/laptops.jpg",
           flame: false
         }
       ],

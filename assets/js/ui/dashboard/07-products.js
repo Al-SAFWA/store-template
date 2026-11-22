@@ -2,6 +2,8 @@
 /* dashboard.js → Products
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { displayImage, FALLBACK_PHOTO } from "../../domain/category-images.js";
+
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
   Object.assign(ctx, {
@@ -131,7 +133,7 @@ export function install(ctx) {
     const productIndex = ctx.model.products.indexOf(product);
     const isLow = Number(product.stock) <= Number(ctx.model.settings.lowStockThreshold || 2);
     return `<tr>
-              <td><div class="cell-main"><img src="${ctx.esc(product.image)}" alt=""><div><strong>${ctx.esc(ctx.lng(product.title))}</strong><small>${ctx.esc(product.type || "")} · ${ctx.esc(product.condition || "")}</small></div></div></td>
+              <td><div class="cell-main"><img src="${ctx.esc(displayImage(product))}" alt="" data-fb="${FALLBACK_PHOTO}"><div><strong>${ctx.esc(ctx.lng(product.title))}</strong><small>${ctx.esc(product.type || "")} · ${ctx.esc(product.condition || "")}</small></div></div></td>
               <td>${ctx.esc(productCategoryLabel(product))}</td>
               <td class="price">${ctx.money(product.price)}${productCompareLabel(product)}</td>
               <td><div class="u-flex u-col u-gap-3"><strong class="u-fs-9 u-tint-text" data-sv="fg:${ctx.esc(stockColor(product, isLow))}">${product.stock}</strong><div class="mini-bar" data-sv="bar:${isLow ? "#e67e22" : "#25a55f"};min-width:50px"><i class="u-w-pct" data-sv="w:${stockBarPercent(product)}"></i></div></div></td>

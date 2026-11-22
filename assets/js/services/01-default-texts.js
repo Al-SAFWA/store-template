@@ -393,7 +393,7 @@ export function createDefaultTexts(ctx) {
         id: "sedad",
         name: ctx.txt("سداد", "Sedad"),
         color: "#6f42c1",
-        image: "assets/img/payments/sedad.svg",
+        image: "assets/img/payments/sedad.png",
         active: true,
         discount: 0,
         note: ctx.txt("الدفع عبر تطبيق سداد", "Paiement avec l’application Sedad")

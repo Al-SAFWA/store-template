@@ -3,7 +3,7 @@
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see app.js). */
 
 import { productInCollection, resolveCollectionHandle, visibleBarEntries } from "../../domain/collection-aliases.js";
-import { categoryPhoto, pickCategoryImage } from "../../domain/category-images.js";
+import { categoryPhoto, FALLBACK_PHOTO, pickCategoryImage } from "../../domain/category-images.js";
 import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
 import { applyReturnDays, isNoRiskVisible, isReturnEnabled, returnLabel } from "../../domain/store-policies.js";
 
@@ -134,7 +134,7 @@ export function install(ctx) {
     return visibleBarEntries(ctx.S.theme?.categories, ctx.S.collections).map(({ handle, entry, collection }) => ({
       handle,
       label: categoryLabel(handle, collection, entry),
-      image: pickCategoryImage(entry.image, collection?.image, categoryPhoto(handle)) || "assets/img/cats/phones.jpg",
+      image: pickCategoryImage(entry.image, collection?.image, categoryPhoto(handle)) || FALLBACK_PHOTO,
       count: categoryCount(handle)
     }));
   }
@@ -154,7 +154,7 @@ export function install(ctx) {
               .map(
                 (card) => `
               <a class="cat-card" href="collection.html?handle=${encodeURIComponent(card.handle)}">
-                <img src="${ctx.esc(card.image)}" alt="${ctx.esc(ctx.L(card.label))}" width="150" height="150" loading="lazy" decoding="async"><span>${ctx.esc(ctx.L(card.label))}</span><small class="cat-count">${card.count} ${ctx.esc(card.count === 1 ? ctx.t("product") : ctx.t("products"))}</small>
+                <img src="${ctx.esc(card.image)}" alt="${ctx.esc(ctx.L(card.label))}" width="150" height="150" loading="lazy" decoding="async" data-fb="${ctx.esc(categoryPhoto(card.handle) || FALLBACK_PHOTO)}"><span>${ctx.esc(ctx.L(card.label))}</span><small class="cat-count">${card.count} ${ctx.esc(card.count === 1 ? ctx.t("product") : ctx.t("products"))}</small>
               </a>`
               )
               .join("")}
