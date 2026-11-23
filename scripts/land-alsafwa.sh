@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.8, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.9, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -7,7 +7,7 @@ rm -rf "$TPL"
 git clone https://github.com/Al-SAFWA/store-template.git "$TPL"
 cd "$TPL"
 
-mkdir -p assets/img/cats assets/img/payments assets/js/domain assets/js/ui
+mkdir -p assets/img/cats assets/img/payments assets/js/domain assets/js/ui assets/js/i18n assets/js/services
 cp -a "$ROOT"/assets/img/cats/. assets/img/cats/
 cp -a "$ROOT"/assets/img/payments/. assets/img/payments/
 cp "$ROOT/assets/js/domain/category-images.js" assets/js/domain/category-images.js
@@ -22,9 +22,14 @@ for f in \
   assets/js/app.js \
   assets/js/dashboard.js \
   assets/js/domain/site-settings.js \
+  assets/js/domain/store-policies.js \
+  assets/js/i18n/ar.js \
+  assets/js/i18n/fr.js \
   assets/js/services/01-default-content.js \
+  assets/js/services/01-default-pages.js \
   assets/js/services/01-default-texts.js \
   assets/js/services/01a-default-state.js \
+  assets/js/services/01b-default-products.js \
   assets/js/services/13-store-utils.js \
   assets/js/ui/dashboard/05-orders.js \
   assets/js/ui/dashboard/05b-orders-cards.js \
@@ -53,19 +58,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.8" not in text:
+if "## 1.18.9" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.8 — 2026-11-22\n\n"
-        + "- Client update gate: store-tour tests no longer require the template demo brand name (so store-demo1 can receive the release).\n\n"
+        + "## 1.18.9 — 2026-11-23\n\n"
+        + "- Storefront polish: collapsed order tracking, no newsletter, opt-in warranty, two-tab orders, no Demo chips, tighter collection toolbar.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
     p = Path(path)
-    p.write_text(p.read_text().replace("1.18.7", "1.18.8"))
+    p.write_text(p.read_text().replace("1.18.8", "1.18.9"))
 PY
 
 if command -v node >/dev/null 2>&1; then
@@ -74,9 +79,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.8: client update gate no longer requires the demo brand name."
-git tag -a v1.18.8 -m "v1.18.8"
+git commit -m "1.18.9: account track, warranty opt-in, drop newsletter and Demo chips."
+git tag -a v1.18.9 -m "v1.18.9"
 git push origin main
-git push origin v1.18.8
-echo "landed $(git rev-parse --short HEAD) v1.18.8"
+git push origin v1.18.9
+echo "landed $(git rev-parse --short HEAD) v1.18.9"
 echo "https://github.com/Al-SAFWA/store-template"
