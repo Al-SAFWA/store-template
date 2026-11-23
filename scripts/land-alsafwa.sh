@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.9, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.10, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -14,6 +14,9 @@ cp "$ROOT/assets/js/domain/category-images.js" assets/js/domain/category-images.
 cp "$ROOT/assets/js/domain/payments.js" assets/js/domain/payments.js
 cp "$ROOT/assets/js/ui/media-fallback.js" assets/js/ui/media-fallback.js
 cp "$ROOT/assets/js/brand.config.js" assets/js/brand.config.js
+cp "$ROOT/assets/img/brand-logo.svg" assets/img/brand-logo.svg
+cp "$ROOT/assets/img/brand-logo-white.svg" assets/img/brand-logo-white.svg
+cp "$ROOT/assets/img/favicon.svg" assets/img/favicon.svg
 
 for f in \
   assets/css/dashboard.css \
@@ -38,6 +41,7 @@ for f in \
   assets/js/ui/dashboard/10-homepage.js \
   assets/js/ui/dashboard/15-payments-cities.js \
   assets/js/ui/dashboard/22c-actions-forms.js \
+  assets/js/ui/dashboard/23-events-misc.js \
   assets/js/ui/storefront/04-header-footer.js \
   assets/js/ui/storefront/05-cart-drawer.js \
   assets/js/ui/storefront/07-mobile-menu.js \
@@ -58,19 +62,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.9" not in text:
+if "## 1.18.10" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.9 — 2026-11-23\n\n"
-        + "- Storefront polish: collapsed order tracking, no newsletter, opt-in warranty, two-tab orders, no Demo chips, tighter collection toolbar.\n\n"
+        + "## 1.18.10 — 2026-11-23\n\n"
+        + "- Header: AR next to the flag, bag mark instead of phone collage, five-item chip menu, working category switches, store name المتجر.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
     p = Path(path)
-    p.write_text(p.read_text().replace("1.18.8", "1.18.9"))
+    p.write_text(p.read_text().replace("1.18.9", "1.18.10"))
 PY
 
 if command -v node >/dev/null 2>&1; then
@@ -79,9 +83,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.9: account track, warranty opt-in, drop newsletter and Demo chips."
-git tag -a v1.18.9 -m "v1.18.9"
+git commit -m "1.18.10: AR label, bag logo, five-item menu, working category toggles."
+git tag -a v1.18.10 -m "v1.18.10"
 git push origin main
-git push origin v1.18.9
-echo "landed $(git rev-parse --short HEAD) v1.18.9"
+git push origin v1.18.10
+echo "landed $(git rev-parse --short HEAD) v1.18.10"
 echo "https://github.com/Al-SAFWA/store-template"
