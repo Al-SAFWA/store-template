@@ -85,8 +85,10 @@ cp "$ROOT/assets/img/brand-logo.svg" assets/img/brand-logo.svg
 cp "$ROOT/assets/img/brand-logo-white.svg" assets/img/brand-logo-white.svg
 cp "$ROOT/assets/img/favicon.svg" assets/img/favicon.svg
 
-git config user.name "$(git -C "$ROOT" config user.name)"
-git config user.email "$(git -C "$ROOT" config user.email)"
+if name="$(git -C "$ROOT" config user.name 2>/dev/null)" && [ -n "$name" ]; then
+  git config user.name "$name"
+  git config user.email "$(git -C "$ROOT" config user.email)"
+fi
 
 git add -A
 git status --short
