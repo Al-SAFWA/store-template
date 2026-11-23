@@ -80,6 +80,13 @@ PY
 if command -v node >/dev/null 2>&1; then
   node "$ROOT/scripts/apply-brand.mjs"
 fi
+# apply-brand rewrites text-letter logos; put the bag mark back.
+cp "$ROOT/assets/img/brand-logo.svg" assets/img/brand-logo.svg
+cp "$ROOT/assets/img/brand-logo-white.svg" assets/img/brand-logo-white.svg
+cp "$ROOT/assets/img/favicon.svg" assets/img/favicon.svg
+
+git config user.name "$(git -C "$ROOT" config user.name)"
+git config user.email "$(git -C "$ROOT" config user.email)"
 
 git add -A
 git status --short
