@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.11, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.12, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -24,6 +24,7 @@ for f in \
   assets/css/styles.css \
   assets/js/app.js \
   assets/js/dashboard.js \
+  assets/js/domain/catalog-mappers.js \
   assets/js/domain/site-settings.js \
   assets/js/domain/store-policies.js \
   assets/js/i18n/ar.js \
@@ -49,9 +50,12 @@ for f in \
   assets/js/ui/storefront/10-home-sections.js \
   assets/js/ui/storefront/11-product-page.js \
   assets/js/ui/storefront/11b-product-blocks.js \
+  assets/js/ui/storefront/12-checkout.js \
   assets/js/ui/storefront/12a-checkout-markup.js \
   assets/js/ui/storefront/14-static-pages.js \
   scripts/apply-brand.mjs \
+  tests/catalog-mappers.test.mjs \
+  tests/mappers-roundtrip.test.mjs \
   tests/store-tour.test.mjs \
   e2e/09-orders-phone.spec.mjs
 do
@@ -63,19 +67,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.11" not in text:
+if "## 1.18.12" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.11 — 2026-11-24\n\n"
-        + "- Checkout 2×2 payment tiles, drop demo name and مجددة copy, phone-first order track, no hamburger drawer, category switches as buttons.\n\n"
+        + "## 1.18.12 — 2026-11-24\n\n"
+        + "- Hide category stays in the dashboard, tighter bag logo, checkout drops email/country, larger payment app icons in smaller tiles.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
     p = Path(path)
-    p.write_text(p.read_text().replace("1.18.10", "1.18.11"))
+    p.write_text(p.read_text().replace("1.18.11", "1.18.12"))
 PY
 
 if command -v node >/dev/null 2>&1; then
@@ -93,9 +97,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.11: payment tiles, drop demo name, phone-first track, no drawer, working toggles."
-git tag -a v1.18.11 -m "v1.18.11"
+git commit -m "1.18.12: keep hidden categories, fix logo offset, drop email/country, bigger pay icons."
+git tag -a v1.18.12 -m "v1.18.12"
 git push origin main
-git push origin v1.18.11
-echo "landed $(git rev-parse --short HEAD) v1.18.11"
+git push origin v1.18.12
+echo "landed $(git rev-parse --short HEAD) v1.18.12"
 echo "https://github.com/Al-SAFWA/store-template"
