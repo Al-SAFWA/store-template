@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.12, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.13, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -63,23 +63,31 @@ do
 done
 
 python3 - <<'PY'
+import json
 from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.12" not in text:
+if "## 1.18.13" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.12 — 2026-11-24\n\n"
-        + "- Hide category stays in the dashboard, tighter bag logo, checkout drops email/country, larger payment app icons in smaller tiles.\n\n"
+        + "## 1.18.13 — 2026-11-24\n\n"
+        + "- Logo flush right, five-item nav bar, compact checkout title, tighter product editor on phones.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
-for path in ("package.json", "package-lock.json", "assets/js/version.js"):
-    p = Path(path)
-    p.write_text(p.read_text().replace("1.18.11", "1.18.12"))
+pkg = json.loads(Path("package.json").read_text())
+old = str(pkg.get("version") or "")
+new = "1.18.13"
+if old != new:
+    for path in ("package.json", "package-lock.json", "assets/js/version.js"):
+        p = Path(path)
+        data = p.read_text()
+        if old:
+            data = data.replace(old, new)
+        p.write_text(data)
 PY
 
 if command -v node >/dev/null 2>&1; then
@@ -97,9 +105,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.12: keep hidden categories, fix logo offset, drop email/country, bigger pay icons."
-git tag -a v1.18.12 -m "v1.18.12"
+git commit -m "1.18.13: logo to the right, five nav chips, compact checkout and product editor."
+git tag -a v1.18.13 -m "v1.18.13"
 git push origin main
-git push origin v1.18.12
-echo "landed $(git rev-parse --short HEAD) v1.18.12"
+git push origin v1.18.13
+echo "landed $(git rev-parse --short HEAD) v1.18.13"
 echo "https://github.com/Al-SAFWA/store-template"
