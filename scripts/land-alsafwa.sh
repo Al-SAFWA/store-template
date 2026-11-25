@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.13, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.14, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -53,6 +53,7 @@ for f in \
   assets/js/ui/storefront/12-checkout.js \
   assets/js/ui/storefront/12a-checkout-markup.js \
   assets/js/ui/storefront/14-static-pages.js \
+  sw.js \
   scripts/apply-brand.mjs \
   tests/catalog-mappers.test.mjs \
   tests/mappers-roundtrip.test.mjs \
@@ -68,19 +69,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.13" not in text:
+if "## 1.18.14" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.13 — 2026-11-24\n\n"
-        + "- Logo flush right, five-item nav bar, compact checkout title, tighter product editor on phones.\n\n"
+        + "## 1.18.14 — 2026-11-25\n\n"
+        + "- Account login hides search/nav, four payment squares in one row, drop the payment heading.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 pkg = json.loads(Path("package.json").read_text())
 old = str(pkg.get("version") or "")
-new = "1.18.13"
+new = "1.18.14"
 if old != new:
     for path in ("package.json", "package-lock.json", "assets/js/version.js"):
         p = Path(path)
@@ -105,9 +106,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.13: logo to the right, five nav chips, compact checkout and product editor."
-git tag -a v1.18.13 -m "v1.18.13"
+git commit -m "1.18.14: hide account chrome, four payment squares, drop payment heading."
+git tag -a v1.18.14 -m "v1.18.14"
 git push origin main
-git push origin v1.18.13
-echo "landed $(git rev-parse --short HEAD) v1.18.13"
+git push origin v1.18.14
+echo "landed $(git rev-parse --short HEAD) v1.18.14"
 echo "https://github.com/Al-SAFWA/store-template"
