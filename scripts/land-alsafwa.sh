@@ -79,7 +79,7 @@ if "## 1.18.16" not in text:
     insert = (
         needle
         + "## 1.18.16 — 2026-11-26\n\n"
-        + "- Same phone layout on laptop: 5-col nav, square pay tiles, editor two-up, account without search/nav, track in cart.\n\n"
+        + "- Track in cart only after first order; checkout fields in one card with notes; editor fills empty photo space.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 pkg = json.loads(Path("package.json").read_text())
@@ -113,7 +113,7 @@ if git diff --cached --quiet; then
   echo "ERROR: nothing to commit — Al-SAFWA already matches these files (or git pull never brought 1.18.16)."
   exit 1
 fi
-git commit -m "1.18.16: match the marked phone drawings on mobile and laptop."
+git commit -m "1.18.16: hide track until first order, join checkout fields, fill the editor."
 git tag -a v1.18.16 -m "v1.18.16"
 git push origin main
 git push origin v1.18.16
