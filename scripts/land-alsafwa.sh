@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.15, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.16, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -70,19 +70,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.15" not in text:
+if "## 1.18.16" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.15 — 2026-11-25\n\n"
-        + "- Product editor: category beside title, colors beside photos; order tracking lives in the cart.\n\n"
+        + "## 1.18.16 — 2026-11-26\n\n"
+        + "- Same phone layout on laptop: 5-col nav, square pay tiles, editor two-up, account without search/nav, track in cart.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 pkg = json.loads(Path("package.json").read_text())
 old = str(pkg.get("version") or "")
-new = "1.18.15"
+new = "1.18.16"
 if old != new:
     for path in ("package.json", "package-lock.json", "assets/js/version.js"):
         p = Path(path)
@@ -107,9 +107,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.15: editor name+category and photos+colors side by side; track order in the cart."
-git tag -a v1.18.15 -m "v1.18.15"
+git commit -m "1.18.16: match the marked phone drawings on mobile and laptop."
+git tag -a v1.18.16 -m "v1.18.16"
 git push origin main
-git push origin v1.18.15
-echo "landed $(git rev-parse --short HEAD) v1.18.15"
+git push origin v1.18.16
+echo "landed $(git rev-parse --short HEAD) v1.18.16"
 echo "https://github.com/Al-SAFWA/store-template"
