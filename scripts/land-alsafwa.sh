@@ -2,6 +2,8 @@
 # Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.16, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SRC="$(git -C "$ROOT" log -1 --format='%h %s')"
+echo "landing v1.18.16 from $ROOT ($SRC)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
 rm -rf "$TPL"
 git clone https://github.com/Al-SAFWA/store-template.git "$TPL"
@@ -107,6 +109,10 @@ fi
 
 git add -A
 git status --short
+if git diff --cached --quiet; then
+  echo "ERROR: nothing to commit — Al-SAFWA already matches these files (or git pull never brought 1.18.16)."
+  exit 1
+fi
 git commit -m "1.18.16: match the marked phone drawings on mobile and laptop."
 git tag -a v1.18.16 -m "v1.18.16"
 git push origin main
