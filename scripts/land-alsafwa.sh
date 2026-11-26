@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.16, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.17, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$(git -C "$ROOT" log -1 --format='%h %s')"
-echo "landing v1.18.16 from $ROOT ($SRC)"
+echo "landing v1.18.17 from $ROOT ($SRC)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
 rm -rf "$TPL"
 git clone https://github.com/Al-SAFWA/store-template.git "$TPL"
@@ -72,19 +72,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.16" not in text:
+if "## 1.18.17" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.16 — 2026-11-26\n\n"
+        + "## 1.18.17 — 2026-11-26\n\n"
         + "- Track in cart only after first order; checkout fields in one card with notes; editor fills empty photo space.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 pkg = json.loads(Path("package.json").read_text())
 old = str(pkg.get("version") or "")
-new = "1.18.16"
+new = "1.18.17"
 if old != new:
     for path in ("package.json", "package-lock.json", "assets/js/version.js"):
         p = Path(path)
@@ -110,12 +110,12 @@ fi
 git add -A
 git status --short
 if git diff --cached --quiet; then
-  echo "ERROR: nothing to commit — Al-SAFWA already matches these files (or git pull never brought 1.18.16)."
+  echo "ERROR: nothing to commit — Al-SAFWA already matches these files (or git pull never brought 1.18.17)."
   exit 1
 fi
-git commit -m "1.18.16: hide track until first order, join checkout fields, fill the editor."
-git tag -a v1.18.16 -m "v1.18.16"
+git commit -m "1.18.17: hide track until first order, join checkout fields, fill the editor."
+git tag -a v1.18.17 -m "v1.18.17"
 git push origin main
-git push origin v1.18.16
-echo "landed $(git rev-parse --short HEAD) v1.18.16"
+git push origin v1.18.17
+echo "landed $(git rev-parse --short HEAD) v1.18.17"
 echo "https://github.com/Al-SAFWA/store-template"
