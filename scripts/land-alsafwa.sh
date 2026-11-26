@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.14, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.15, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
@@ -38,6 +38,7 @@ for f in \
   assets/js/ui/dashboard/05-orders.js \
   assets/js/ui/dashboard/05b-orders-cards.js \
   assets/js/ui/dashboard/07-products.js \
+  assets/js/ui/dashboard/07b-product-editor.js \
   assets/js/ui/dashboard/08-categories.js \
   assets/js/ui/dashboard/10-homepage.js \
   assets/js/ui/dashboard/15-payments-cities.js \
@@ -69,19 +70,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.14" not in text:
+if "## 1.18.15" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.14 — 2026-11-25\n\n"
-        + "- Account login hides search/nav, four payment squares in one row, drop the payment heading.\n\n"
+        + "## 1.18.15 — 2026-11-25\n\n"
+        + "- Product editor: category beside title, colors beside photos; order tracking lives in the cart.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 pkg = json.loads(Path("package.json").read_text())
 old = str(pkg.get("version") or "")
-new = "1.18.14"
+new = "1.18.15"
 if old != new:
     for path in ("package.json", "package-lock.json", "assets/js/version.js"):
         p = Path(path)
@@ -106,9 +107,9 @@ fi
 
 git add -A
 git status --short
-git commit -m "1.18.14: hide account chrome, four payment squares, drop payment heading."
-git tag -a v1.18.14 -m "v1.18.14"
+git commit -m "1.18.15: editor name+category and photos+colors side by side; track order in the cart."
+git tag -a v1.18.15 -m "v1.18.15"
 git push origin main
-git push origin v1.18.14
-echo "landed $(git rev-parse --short HEAD) v1.18.14"
+git push origin v1.18.15
+echo "landed $(git rev-parse --short HEAD) v1.18.15"
 echo "https://github.com/Al-SAFWA/store-template"
