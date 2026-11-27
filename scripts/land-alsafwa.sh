@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.17, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.18, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$(git -C "$ROOT" log -1 --format='%h %s')"
-echo "landing v1.18.17 from $ROOT ($SRC)"
+echo "landing v1.18.18 from $ROOT ($SRC)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
 rm -rf "$TPL"
 git clone https://github.com/Al-SAFWA/store-template.git "$TPL"
@@ -36,6 +36,7 @@ for f in \
   assets/js/services/01-default-texts.js \
   assets/js/services/01a-default-state.js \
   assets/js/services/01b-default-products.js \
+  assets/js/services/08-catalog.js \
   assets/js/services/13-store-utils.js \
   assets/js/ui/dashboard/05-orders.js \
   assets/js/ui/dashboard/05b-orders-cards.js \
@@ -46,6 +47,7 @@ for f in \
   assets/js/ui/dashboard/15-payments-cities.js \
   assets/js/ui/dashboard/22c-actions-forms.js \
   assets/js/ui/dashboard/23-events-misc.js \
+  assets/js/ui/storefront/02-cart.js \
   assets/js/ui/storefront/04-header-footer.js \
   assets/js/ui/storefront/05-cart-drawer.js \
   assets/js/ui/storefront/07-mobile-menu.js \
@@ -56,6 +58,7 @@ for f in \
   assets/js/ui/storefront/12-checkout.js \
   assets/js/ui/storefront/12a-checkout-markup.js \
   assets/js/ui/storefront/14-static-pages.js \
+  assets/js/ui/storefront/15a-click-handlers.js \
   sw.js \
   scripts/apply-brand.mjs \
   tests/catalog-mappers.test.mjs \
@@ -72,19 +75,19 @@ from pathlib import Path
 
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.17" not in text:
+if "## 1.18.18" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.17 — 2026-11-26\n\n"
-        + "- Track in cart only after first order; checkout fields in one card with notes; editor fills empty photo space.\n\n"
+        + "## 1.18.18 — 2026-11-26\n\n"
+        + "- Drop qty-0 cart lines; track is a closed button under the cart; coupon apply no longer reloads; notes field is usable.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 pkg = json.loads(Path("package.json").read_text())
 old = str(pkg.get("version") or "")
-new = "1.18.17"
+new = "1.18.18"
 if old != new:
     for path in ("package.json", "package-lock.json", "assets/js/version.js"):
         p = Path(path)
@@ -110,12 +113,12 @@ fi
 git add -A
 git status --short
 if git diff --cached --quiet; then
-  echo "ERROR: nothing to commit — Al-SAFWA already matches these files (or git pull never brought 1.18.17)."
+  echo "ERROR: nothing to commit — Al-SAFWA already matches these files (or git pull never brought 1.18.18)."
   exit 1
 fi
-git commit -m "1.18.17: hide track until first order, join checkout fields, fill the editor."
-git tag -a v1.18.17 -m "v1.18.17"
+git commit -m "1.18.18: drop empty cart lines, closed track button, working coupon and notes."
+git tag -a v1.18.18 -m "v1.18.18"
 git push origin main
-git push origin v1.18.17
-echo "landed $(git rev-parse --short HEAD) v1.18.17"
+git push origin v1.18.18
+echo "landed $(git rev-parse --short HEAD) v1.18.18"
 echo "https://github.com/Al-SAFWA/store-template"
