@@ -701,3 +701,9 @@ html[data-theme="dark"] .field input::placeholder,
 html[data-theme="dark"] .field textarea::placeholder { color: var(--soft-muted); }
 html[data-theme="dark"] select { color: var(--text); background-color: var(--surface); }
 html[data-theme="dark"] select option { color: var(--text); background: var(--surface); }
+
+/* Product editor on a phone: native <input> min-width (~20ch) was stretching
+   `.pe-two { 1fr 1fr }` past the viewport. Force both columns and every field to shrink. */
+.pe-two, .pe-media { width: 100%; max-width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+.pe-two > *, .pe-media > *, .pe-field, .pe-step, .pe { min-width: 0; max-width: 100%; }
+.pe input, .pe select, .pe textarea { width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
