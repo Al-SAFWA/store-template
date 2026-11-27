@@ -36,6 +36,7 @@ for f in \
   assets/js/services/01-default-texts.js \
   assets/js/services/01a-default-state.js \
   assets/js/services/01b-default-products.js \
+  assets/js/services/07-publish.js \
   assets/js/services/08-catalog.js \
   assets/js/services/13-store-utils.js \
   assets/js/ui/dashboard/04-modal-helpers.js \
@@ -45,8 +46,11 @@ for f in \
   assets/js/ui/dashboard/07b-product-editor.js \
   assets/js/ui/dashboard/08-categories.js \
   assets/js/ui/dashboard/10-homepage.js \
+  assets/js/ui/dashboard/10b-hero-editor.js \
+  assets/js/ui/dashboard/12-marketing.js \
   assets/js/ui/dashboard/15-payments-cities.js \
   assets/js/ui/dashboard/22c-actions-forms.js \
+  assets/js/ui/dashboard/22d-actions-settings.js \
   assets/js/ui/dashboard/23-events-misc.js \
   assets/js/ui/storefront/02-cart.js \
   assets/js/ui/storefront/04-header-footer.js \
@@ -91,7 +95,7 @@ if f"## {new}" not in text:
     insert = (
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
-        + "- Product editor modal fits the phone; bag mark follows the theme.\n\n"
+        + "- Keep banner, coupon and offer edits after save.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
@@ -124,7 +128,7 @@ if git diff --cached --quiet; then
   echo "ERROR: nothing to commit — Al-SAFWA already matches these files."
   exit 1
 fi
-git commit -m "$NEW: fit the product editor on a phone screen."
+git commit -m "$NEW: keep banner, coupon and offer edits after save."
 git tag -a "v$NEW" -m "v$NEW"
 git push origin main
 git push origin "v$NEW"
