@@ -76,7 +76,8 @@ for f in \
   tests/site-settings.test.mjs \
   tests/mappers-roundtrip.test.mjs \
   tests/store-tour.test.mjs \
-  e2e/09-orders-phone.spec.mjs
+  e2e/09-orders-phone.spec.mjs \
+  e2e/10-hero-editor.spec.mjs
 do
   cp "$ROOT/$f" "$f"
 done
@@ -101,7 +102,7 @@ if f"## {new}" not in text:
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
         + "- Keep typed banner, coupon and offer copy after save and remote overlay.\n"
-        + "- Match store colors to the purple product-card backgrounds.\n\n"
+        + "- Match store colors to the purple product-card backgrounds.\n- Point the hero editor e2e at the violet night preset.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
