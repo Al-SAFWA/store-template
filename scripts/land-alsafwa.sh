@@ -37,6 +37,7 @@ for f in \
   assets/js/services/01-default-texts.js \
   assets/js/services/01a-default-state.js \
   assets/js/services/01b-default-products.js \
+  assets/js/services/02-state-hydration.js \
   assets/js/services/07-publish.js \
   assets/js/services/08-catalog.js \
   assets/js/services/13-store-utils.js \
@@ -102,7 +103,7 @@ if f"## {new}" not in text:
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
         + "- Keep typed banner, coupon and offer copy after save and remote overlay.\n"
-        + "- Match store colors to the purple product-card backgrounds.\n- Do not rewrite a merchant-picked sky hero during hydrate.\n\n"
+        + "- Match store colors to the purple product-card backgrounds.\n- Paint the storefront in the channel violet (page, buttons, cards, footer).\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
