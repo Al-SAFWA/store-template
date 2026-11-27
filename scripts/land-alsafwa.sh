@@ -22,6 +22,7 @@ cp "$ROOT/assets/img/favicon.svg" assets/img/favicon.svg
 
 for f in \
   assets/css/dashboard.css \
+  assets/css/print.css \
   assets/css/restore.css \
   assets/css/styles.css \
   assets/js/app.js \
@@ -50,6 +51,7 @@ for f in \
   assets/js/ui/dashboard/12-marketing.js \
   assets/js/ui/dashboard/15-payments-cities.js \
   assets/js/ui/dashboard/15c-site-texts.js \
+  assets/js/ui/dashboard/16-team.js \
   assets/js/ui/dashboard/22c-actions-forms.js \
   assets/js/ui/dashboard/22d-actions-settings.js \
   assets/js/ui/dashboard/23-events-misc.js \
@@ -98,7 +100,8 @@ if f"## {new}" not in text:
     insert = (
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
-        + "- Keep typed banner, coupon and offer copy after save and remote overlay.\n\n"
+        + "- Keep typed banner, coupon and offer copy after save and remote overlay.\n"
+        + "- Match store colors to the purple product-card backgrounds.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
