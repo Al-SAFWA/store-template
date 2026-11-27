@@ -57,7 +57,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body.no-scroll { overflow: hidden; }
+html.no-scroll, body.no-scroll { overflow: hidden; overscroll-behavior: none; }
 
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }

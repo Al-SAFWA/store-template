@@ -1124,7 +1124,7 @@ body[data-page="account"] .main-nav { display: none !important; }
   .account-card { padding: 18px; }
 }
 
-body.no-scroll { overflow: hidden; }
+html.no-scroll, body.no-scroll { overflow: hidden; overscroll-behavior: none; }
 
 .tp-star, .tp-logo .mark { background: #f5a623; }
 .tp-star.off { background: #dcdce6; }
@@ -1153,7 +1153,7 @@ html[data-theme="dark"] .nav-drop a:hover { background: var(--surface-2); }
    Customer accounts, customer reviews and account dropdown
    -------------------------------------------------------------------------- */
 .grow { flex: 1 1 auto; min-width: 0; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .form-grid .span-2 { grid-column: span 2; }
 @media (max-width: 640px) {
   .form-grid { grid-template-columns: 1fr; }

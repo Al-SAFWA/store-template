@@ -38,6 +38,7 @@ for f in \
   assets/js/services/01b-default-products.js \
   assets/js/services/08-catalog.js \
   assets/js/services/13-store-utils.js \
+  assets/js/ui/dashboard/04-modal-helpers.js \
   assets/js/ui/dashboard/05-orders.js \
   assets/js/ui/dashboard/05b-orders-cards.js \
   assets/js/ui/dashboard/07-products.js \
@@ -62,6 +63,7 @@ for f in \
   sw.js \
   scripts/apply-brand.mjs \
   tests/catalog-mappers.test.mjs \
+  tests/dashboard-modal.test.mjs \
   tests/default-state.test.mjs \
   tests/mappers-roundtrip.test.mjs \
   tests/store-tour.test.mjs \
@@ -89,7 +91,7 @@ if f"## {new}" not in text:
     insert = (
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
-        + "- Bag mark follows the theme primary; header logo is inline so it cannot stay stale.\n\n"
+        + "- Product editor modal fits the phone; bag mark follows the theme.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
@@ -122,7 +124,7 @@ if git diff --cached --quiet; then
   echo "ERROR: nothing to commit — Al-SAFWA already matches these files."
   exit 1
 fi
-git commit -m "$NEW: theme-colored bag mark in the header and footer."
+git commit -m "$NEW: fit the product editor on a phone screen."
 git tag -a "v$NEW" -m "v$NEW"
 git push origin main
 git push origin "v$NEW"
