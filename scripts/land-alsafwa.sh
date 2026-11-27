@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Copy this session's store polish onto Al-SAFWA/store-template, tag v1.18.18, and push.
+# Copy this session's store polish onto Al-SAFWA/store-template, bump the patch, tag, and push.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$(git -C "$ROOT" log -1 --format='%h %s')"
-echo "landing v1.18.18 from $ROOT ($SRC)"
+echo "landing from $ROOT ($SRC)"
 TPL="${TMPDIR:-/tmp}/store-template-land"
 rm -rf "$TPL"
 git clone https://github.com/Al-SAFWA/store-template.git "$TPL"
@@ -69,33 +69,38 @@ do
   cp "$ROOT/$f" "$f"
 done
 
-python3 - <<'PY'
+NEW="$(python3 - <<'PY'
 import json
+from datetime import date
 from pathlib import Path
 
+pkg = json.loads(Path("package.json").read_text())
+old = str(pkg.get("version") or "0.0.0")
+parts = old.split(".")
+parts[-1] = str(int(parts[-1]) + 1)
+new = ".".join(parts)
 changelog = Path("CHANGELOG.md")
 text = changelog.read_text()
-if "## 1.18.18" not in text:
+if f"## {new}" not in text:
     needle = "# Changelog\n\n"
     if not text.startswith(needle):
         raise SystemExit("unexpected changelog header")
     insert = (
         needle
-        + "## 1.18.18 — 2026-11-26\n\n"
-        + "- Drop qty-0 cart lines; track is a closed button under the cart; coupon apply no longer reloads; notes field is usable.\n\n"
+        + f"## {new} — {date.today().isoformat()}\n\n"
+        + "- Two-handle shopping bag mark on solid #2563eb.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
-pkg = json.loads(Path("package.json").read_text())
-old = str(pkg.get("version") or "")
-new = "1.18.18"
-if old != new:
-    for path in ("package.json", "package-lock.json", "assets/js/version.js"):
-        p = Path(path)
-        data = p.read_text()
-        if old:
-            data = data.replace(old, new)
-        p.write_text(data)
+for path in ("package.json", "package-lock.json", "assets/js/version.js"):
+    p = Path(path)
+    data = p.read_text()
+    if old:
+        data = data.replace(old, new)
+    p.write_text(data)
+print(new)
 PY
+)"
+echo "landing v$NEW"
 
 if command -v node >/dev/null 2>&1; then
   node "$ROOT/scripts/apply-brand.mjs"
@@ -113,12 +118,12 @@ fi
 git add -A
 git status --short
 if git diff --cached --quiet; then
-  echo "ERROR: nothing to commit — Al-SAFWA already matches these files (or git pull never brought 1.18.18)."
+  echo "ERROR: nothing to commit — Al-SAFWA already matches these files."
   exit 1
 fi
-git commit -m "1.18.18: drop empty cart lines, closed track button, working coupon and notes."
-git tag -a v1.18.18 -m "v1.18.18"
+git commit -m "$NEW: two-handle shopping bag mark on solid brand blue."
+git tag -a "v$NEW" -m "v$NEW"
 git push origin main
-git push origin v1.18.18
-echo "landed $(git rev-parse --short HEAD) v1.18.18"
+git push origin "v$NEW"
+echo "landed $(git rev-parse --short HEAD) v$NEW"
 echo "https://github.com/Al-SAFWA/store-template"
