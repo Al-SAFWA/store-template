@@ -49,9 +49,11 @@ for f in \
   assets/js/ui/dashboard/10b-hero-editor.js \
   assets/js/ui/dashboard/12-marketing.js \
   assets/js/ui/dashboard/15-payments-cities.js \
+  assets/js/ui/dashboard/15c-site-texts.js \
   assets/js/ui/dashboard/22c-actions-forms.js \
   assets/js/ui/dashboard/22d-actions-settings.js \
   assets/js/ui/dashboard/23-events-misc.js \
+  assets/js/ui/dashboard/24-boot.js \
   assets/js/ui/storefront/02-cart.js \
   assets/js/ui/storefront/04-header-footer.js \
   assets/js/ui/storefront/05-cart-drawer.js \
@@ -69,6 +71,7 @@ for f in \
   tests/catalog-mappers.test.mjs \
   tests/dashboard-modal.test.mjs \
   tests/default-state.test.mjs \
+  tests/site-settings.test.mjs \
   tests/mappers-roundtrip.test.mjs \
   tests/store-tour.test.mjs \
   e2e/09-orders-phone.spec.mjs
@@ -95,7 +98,7 @@ if f"## {new}" not in text:
     insert = (
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
-        + "- Keep banner, coupon and offer edits after save.\n\n"
+        + "- Keep typed banner, coupon and offer copy after save and remote overlay.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
@@ -128,7 +131,7 @@ if git diff --cached --quiet; then
   echo "ERROR: nothing to commit — Al-SAFWA already matches these files."
   exit 1
 fi
-git commit -m "$NEW: keep banner, coupon and offer edits after save."
+git commit -m "$NEW: keep typed banner, coupon and offer copy after save."
 git tag -a "v$NEW" -m "v$NEW"
 git push origin main
 git push origin "v$NEW"
