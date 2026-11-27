@@ -9,7 +9,7 @@ rm -rf "$TPL"
 git clone https://github.com/Al-SAFWA/store-template.git "$TPL"
 cd "$TPL"
 
-mkdir -p assets/img/cats assets/img/payments assets/js/domain assets/js/ui assets/js/i18n assets/js/services
+mkdir -p assets/img/cats assets/img/payments assets/js/domain assets/js/ui assets/js/i18n assets/js/services types
 cp -a "$ROOT"/assets/img/cats/. assets/img/cats/
 cp -a "$ROOT"/assets/img/payments/. assets/img/payments/
 cp "$ROOT/assets/js/domain/category-images.js" assets/js/domain/category-images.js
@@ -38,6 +38,7 @@ for f in \
   assets/js/services/01a-default-state.js \
   assets/js/services/01b-default-products.js \
   assets/js/services/02-state-hydration.js \
+  types/global.d.ts \
   assets/js/services/07-publish.js \
   assets/js/services/08-catalog.js \
   assets/js/services/13-store-utils.js \
@@ -103,7 +104,7 @@ if f"## {new}" not in text:
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
         + "- Keep typed banner, coupon and offer copy after save and remote overlay.\n"
-        + "- Match store colors to the purple product-card backgrounds.\n- Paint the storefront in the channel violet (page, buttons, cards, footer).\n\n"
+        + "- Match store colors to the purple product-card backgrounds.\n- Repaint the whole storefront chrome in channel violet (page, header, search, buttons, cards, footer).\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
