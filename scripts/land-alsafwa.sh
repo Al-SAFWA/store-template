@@ -62,6 +62,7 @@ for f in \
   sw.js \
   scripts/apply-brand.mjs \
   tests/catalog-mappers.test.mjs \
+  tests/default-state.test.mjs \
   tests/mappers-roundtrip.test.mjs \
   tests/store-tour.test.mjs \
   e2e/09-orders-phone.spec.mjs
@@ -88,7 +89,7 @@ if f"## {new}" not in text:
     insert = (
         needle
         + f"## {new} — {date.today().isoformat()}\n\n"
-        + "- Two-handle shopping bag mark on solid #2563eb.\n\n"
+        + "- Bag mark follows the theme primary; header logo is inline so it cannot stay stale.\n\n"
     )
     changelog.write_text(insert + text[len(needle) :])
 for path in ("package.json", "package-lock.json", "assets/js/version.js"):
@@ -121,7 +122,7 @@ if git diff --cached --quiet; then
   echo "ERROR: nothing to commit — Al-SAFWA already matches these files."
   exit 1
 fi
-git commit -m "$NEW: two-handle shopping bag mark on solid brand blue."
+git commit -m "$NEW: theme-colored bag mark in the header and footer."
 git tag -a "v$NEW" -m "v$NEW"
 git push origin main
 git push origin "v$NEW"
