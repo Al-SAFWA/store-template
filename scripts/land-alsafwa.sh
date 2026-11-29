@@ -56,6 +56,7 @@ for f in \
   assets/js/services/07-publish.js \
   assets/js/services/08-catalog.js \
   assets/js/services/13-store-utils.js \
+  assets/js/services/16-error-log.js \
   assets/js/ui/dashboard/03-overview.js \
   assets/js/ui/dashboard/04-modal-helpers.js \
   assets/js/ui/dashboard/05-orders.js \

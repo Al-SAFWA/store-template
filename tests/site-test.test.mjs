@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { inspectState, collectAssetUrls } from "../assets/js/domain/site-test.js";
+import { inspectState, collectAssetUrls, isStoreError } from "../assets/js/domain/site-test.js";
 
 const overview = readFileSync(new URL("../assets/js/ui/dashboard/03-overview.js", import.meta.url), "utf8");
 const actions = readFileSync(new URL("../assets/js/ui/dashboard/22c-actions-forms.js", import.meta.url), "utf8");
@@ -30,7 +30,8 @@ function sample(over = {}) {
       coupons: [],
       heroSlides: [{ id: "h1", visible: true, image: "assets/img/hero-1.svg" }],
       social: [],
-      fakeData: false
+      fakeData: false,
+      autoHideOutOfStock: true
     },
     ...over
   };
@@ -75,10 +76,74 @@ test("inspectState: empty catalog fails and sold-out listings are lies", () => {
         image: "assets/img/cats/phones.jpg",
         collections: ["phones"]
       }
-    ]
+    ],
+    settings: { ...sample().settings, autoHideOutOfStock: false }
   });
   const rows = inspectState(ghost);
   assert.ok(rows.some((row) => row.id === "sold-out-listed" && row.status === "lie"));
+});
+
+test("inspectState: auto-hide means sold-out products are not a storefront lie", () => {
+  const rows = inspectState(
+    sample({
+      products: [
+        {
+          handle: "phone-1",
+          title: "Phone",
+          price: 100,
+          stock: 3,
+          available: true,
+          image: "assets/img/cats/phones.jpg",
+          collections: ["phones"]
+        },
+        {
+          handle: "android-flagship-256",
+          title: "Android Flagship 256 GB",
+          vendor: "Demo Android",
+          price: 100,
+          stock: 0,
+          available: true,
+          image: "assets/img/cats/phones.jpg",
+          collections: ["phones"]
+        }
+      ]
+    })
+  );
+  assert.ok(!rows.some((row) => row.id === "sold-out-listed"));
+  assert.ok(rows.some((row) => row.id === "sellable" && row.status === "pass"));
+});
+
+test("inspectState: remote seed catalog is a lie; custom catalog is not", () => {
+  const seed = inspectState(
+    sample({
+      products: [
+        {
+          handle: "android-flagship-256",
+          title: "Android Flagship 256 GB",
+          vendor: "Demo Android",
+          price: 9000,
+          stock: 4,
+          available: true,
+          image: "assets/img/cats/phones.jpg",
+          collections: ["phones"]
+        }
+      ]
+    }),
+    { remote: true }
+  );
+  assert.ok(seed.some((row) => row.id === "fake-data" && row.status === "lie"));
+  const custom = inspectState(sample({ settings: { ...sample().settings, fakeData: true } }), { remote: true });
+  assert.ok(!custom.some((row) => row.id === "fake-data"));
+});
+
+test("isStoreError ignores extension executors and keeps first-party scripts", () => {
+  assert.equal(
+    isStoreError({ source: "200.js:1", message: "Cannot read properties of undefined (reading 'M_ID')" }),
+    false
+  );
+  assert.equal(isStoreError({ source: "chrome-extension://abc/executors/200.js:1" }), false);
+  assert.equal(isStoreError({ source: "25-site-test.js:12" }), true);
+  assert.equal(isStoreError({ source: "" }), false);
 });
 
 test("inspectState: missing WhatsApp while products exist is a lie", () => {

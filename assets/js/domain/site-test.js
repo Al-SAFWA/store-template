@@ -14,14 +14,33 @@ import { productInCollection } from "./collection-aliases.js";
  * @typedef {{ status: "pass"|"lie"|"fail", id: string, ar: string, fr: string, detail?: string }} Finding
  */
 
-function listed(product) {
-  return Boolean(product) && product.active !== false && product.available !== false;
-}
-
 function productStock(product) {
   const variants = Array.isArray(product?.variants) ? product.variants : [];
-  if (variants.length) return variants.reduce((sum, row) => sum + Math.max(0, Number(row.stock || 0)), 0);
-  return Math.max(0, Number(product?.stock || 0));
+  if (!variants.length) return Math.max(0, Number(product?.stock || 0));
+  const stocks = variants.map((row) => row?.stock).filter((value) => value != null);
+  if (!stocks.length) return Math.max(0, Number(product?.stock || 0));
+  return stocks.reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
+}
+
+function listed(product, settings) {
+  if (!product || product.active === false || product.available === false) return false;
+  if (settings?.autoHideOutOfStock !== false && productStock(product) <= 0) return false;
+  return true;
+}
+
+function isSeedDemo(product) {
+  const vendor = String(product?.vendor || product?.brand || "").trim();
+  if (/^demo\b/i.test(vendor)) return true;
+  return /^(android-flagship-256|smartphone-pro-128|smartphone-lite-64)$/.test(String(product?.handle || ""));
+}
+
+/** First-party script errors only. Extension executors (200.js) and chrome-extension:// are noise. */
+export function isStoreError(row) {
+  const src = String(row?.source || "");
+  if (/^(chrome|moz|safari|edge)-extension:/i.test(src)) return false;
+  const file = src.split(":")[0].split("/").pop();
+  if (!file || /^\d+\.js$/i.test(file)) return false;
+  return /\.js$/i.test(file);
 }
 
 function titleOf(product) {
@@ -34,18 +53,19 @@ function add(findings, status, id, ar, fr, detail = "") {
   findings.push({ status, id, ar, fr, detail: String(detail || "") });
 }
 
-function scanProduct(product, seen) {
+function scanProduct(product, seen, settings) {
   const handle = String(product?.handle || "");
   const errors = validateProduct(product);
   const dup = Boolean(handle && seen.has(handle));
   if (handle) seen.add(handle);
+  const on = listed(product, settings);
   return {
     handle,
     errors,
     dup,
-    ghost: listed(product) && productStock(product) <= 0,
-    noImage: listed(product) && isBrokenProductImage(displayImage(product)),
-    sellable: listed(product) && productStock(product) > 0,
+    ghost: on && productStock(product) <= 0,
+    noImage: on && isBrokenProductImage(displayImage(product)),
+    sellable: on && productStock(product) > 0,
     label: titleOf(product) || handle
   };
 }
@@ -65,7 +85,7 @@ function inspectProducts(state, findings) {
     String(products.length)
   );
   const seen = new Set();
-  const scanned = products.map((product) => scanProduct(product, seen));
+  const scanned = products.map((product) => scanProduct(product, seen, state.settings));
   const bad = scanned.filter((row) => row.errors.length).map((row) => `${row.handle || "?"}:${row.errors.join(",")}`);
   const dup = scanned.filter((row) => row.dup).map((row) => row.handle);
   const ghost = scanned.filter((row) => row.ghost).map((row) => row.label);
@@ -127,7 +147,9 @@ function inspectCollections(state, products, findings) {
   const empty = collections
     .map((collection) => collection.handle)
     .filter((handle) => handle && handle !== "all" && handle !== "special-offers")
-    .filter((handle) => !products.some((product) => listed(product) && productInCollection(product, handle)));
+    .filter(
+      (handle) => !products.some((product) => listed(product, state.settings) && productInCollection(product, handle))
+    );
   if (empty.length) {
     add(
       findings,
@@ -184,7 +206,7 @@ function inspectCheckoutSetup(state, findings) {
     add(findings, "lie", "cities", "لا توجد مدينة توصيل مفعّلة — نموذج الطلب ناقص", "Aucune ville de livraison active");
   else add(findings, "pass", "cities", `${cities.length} مدينة توصيل`, `${cities.length} villes de livraison`);
   inspectWhatsapp(settings, findings);
-  const product = (state.products || []).find((row) => listed(row) && productStock(row) > 0);
+  const product = (state.products || []).find((row) => listed(row, state.settings) && productStock(row) > 0);
   if (!product) return;
   const price = Math.max(0, Number(product.price || 0));
   const totals = computeTotals({
@@ -255,15 +277,6 @@ function inspectTheme(settings, extras, findings) {
   else if (!issues.textOk)
     add(findings, "lie", "theme-text", issues.textMsg, issues.textMsg, issues.textFail.join(","));
   else add(findings, "pass", "theme", `الثيم ${theme.id} مقروء`, `Thème ${theme.id} lisible`, theme.id);
-  if (extras.remote && settings.fakeData !== false) {
-    add(
-      findings,
-      "lie",
-      "fake-data",
-      "متجر مربوط بقاعدة بيانات وما زال يعرض بيانات تجريبية",
-      "Boutique distante encore en données démo"
-    );
-  }
   if (extras.remote && extras.sessionMode === "local") {
     add(
       findings,
@@ -312,6 +325,22 @@ function inspectChrome(state, extras, findings) {
   inspectTheme(settings, extras, findings);
 }
 
+function inspectFakeData(state, extras, findings) {
+  if (!extras.remote) return;
+  const demo = (state.products || [])
+    .filter((product) => listed(product, state.settings) && isSeedDemo(product))
+    .map((product) => titleOf(product) || product.handle);
+  if (!demo.length) return;
+  add(
+    findings,
+    "lie",
+    "fake-data",
+    "متجر مربوط بقاعدة بيانات وما زال يعرض بيانات تجريبية",
+    "Boutique distante encore en données démo",
+    demo.slice(0, 8).join(" · ")
+  );
+}
+
 function pushUrls(urls, values) {
   for (const value of values) {
     const url = String(value || "").trim();
@@ -339,5 +368,6 @@ export function inspectState(state = {}, extras = {}) {
   inspectCheckoutSetup(state, findings);
   inspectCoupons(state, findings);
   inspectChrome(state, extras, findings);
+  inspectFakeData(state, extras, findings);
   return findings;
 }
