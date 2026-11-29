@@ -40,6 +40,7 @@ for f in \
   assets/js/theme-init.js \
   assets/js/domain/catalog-mappers.js \
   assets/js/domain/site-test.js \
+  assets/js/domain/site-test-report.js \
   assets/js/domain/site-settings.js \
   assets/js/domain/store-policies.js \
   assets/js/domain/themes.js \

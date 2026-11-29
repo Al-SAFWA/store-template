@@ -815,3 +815,11 @@ input, select, textarea { width: 100%; }
 .site-test-row.is-pass { border-color: #bbf7d0; }
 .site-test-wait { text-align: center; padding: 24px 8px; color: var(--muted); }
 .site-test-clip { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+.site-test-verdict { margin: 0 0 12px; font-weight: 800; font-size: 14px; }
+.site-test-verdict.is-ready { color: #15803d; }
+.site-test-verdict.is-lying { color: #b45309; }
+.site-test-verdict.is-broken { color: #b91c1c; }
+.site-test-n { font-weight: 800; margin-inline-end: 4px; }
+.site-test-do { display: block; margin-top: 4px; font-size: 12px; color: var(--text); }
+.site-test-ok { margin: 12px 0 0; }
+.site-test-ok summary { cursor: pointer; font-weight: 700; font-size: 13px; }
