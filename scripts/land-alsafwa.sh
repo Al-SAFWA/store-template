@@ -37,6 +37,7 @@ for f in \
   assets/js/dashboard.js \
   assets/js/theme-init.js \
   assets/js/domain/catalog-mappers.js \
+  assets/js/domain/site-test.js \
   assets/js/domain/site-settings.js \
   assets/js/domain/store-policies.js \
   assets/js/domain/themes.js \
@@ -53,6 +54,7 @@ for f in \
   assets/js/services/07-publish.js \
   assets/js/services/08-catalog.js \
   assets/js/services/13-store-utils.js \
+  assets/js/ui/dashboard/03-overview.js \
   assets/js/ui/dashboard/04-modal-helpers.js \
   assets/js/ui/dashboard/05-orders.js \
   assets/js/ui/dashboard/05b-orders-cards.js \
@@ -74,6 +76,7 @@ for f in \
   assets/js/ui/dashboard/22d-actions-settings.js \
   assets/js/ui/dashboard/23-events-misc.js \
   assets/js/ui/dashboard/24-boot.js \
+  assets/js/ui/dashboard/25-site-test.js \
   assets/js/ui/storefront/02-cart.js \
   assets/js/ui/storefront/04-header-footer.js \
   assets/js/ui/storefront/05-cart-drawer.js \
@@ -84,6 +87,7 @@ for f in \
   assets/js/ui/storefront/11b-product-blocks.js \
   assets/js/ui/storefront/12-checkout.js \
   assets/js/ui/storefront/12a-checkout-markup.js \
+  assets/js/ui/storefront/12b-checkout-flow.js \
   assets/js/ui/storefront/14-static-pages.js \
   assets/js/ui/storefront/15a-click-handlers.js \
   assets/js/ui/storefront/15b-seo.js \

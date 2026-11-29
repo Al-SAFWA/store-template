@@ -1,0 +1,105 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { inspectState, collectAssetUrls } from "../assets/js/domain/site-test.js";
+
+const overview = readFileSync(new URL("../assets/js/ui/dashboard/03-overview.js", import.meta.url), "utf8");
+const actions = readFileSync(new URL("../assets/js/ui/dashboard/22c-actions-forms.js", import.meta.url), "utf8");
+const dash = readFileSync(new URL("../assets/js/dashboard.js", import.meta.url), "utf8");
+
+function sample(over = {}) {
+  return {
+    products: [
+      {
+        handle: "phone-1",
+        title: { ar: "هاتف", fr: "Téléphone" },
+        price: 9000,
+        stock: 4,
+        available: true,
+        active: true,
+        image: "assets/img/cats/phones.jpg",
+        collections: ["phones"]
+      }
+    ],
+    collections: [{ handle: "phones", title: "Phones", visible: true }],
+    settings: {
+      payments: [{ id: "cod", active: true, image: "assets/img/payments/cod.svg" }],
+      cities: [{ id: "nkc", active: true, fee: 100 }],
+      whatsapp: "22212345678",
+      themeId: "hamas-violet",
+      coupons: [],
+      heroSlides: [{ id: "h1", visible: true, image: "assets/img/hero-1.svg" }],
+      social: [],
+      fakeData: false
+    },
+    ...over
+  };
+}
+
+test("overview exposes a Test button wired to run-site-test", () => {
+  assert.match(overview, /data-action="run-site-test"/);
+  assert.match(overview, /Test<\/button>/);
+  assert.match(actions, /"run-site-test"/);
+  assert.match(actions, /"copy-site-test"/);
+  assert.match(dash, /25-site-test\.js/);
+});
+
+test("inspectState: a healthy demo catalog mostly passes", () => {
+  const rows = inspectState(sample());
+  assert.equal(rows.filter((row) => row.status === "fail").length, 0);
+  assert.ok(rows.some((row) => row.id === "products" && row.status === "pass"));
+  assert.ok(rows.some((row) => row.id === "whatsapp" && row.status === "pass"));
+  assert.ok(rows.some((row) => row.id === "totals" && row.status === "pass"));
+});
+
+test("inspectState: empty catalog fails and sold-out listings are lies", () => {
+  const empty = inspectState({ products: [], collections: [], settings: {} });
+  assert.ok(empty.some((row) => row.id === "products" && row.status === "fail"));
+  const ghost = sample({
+    products: [
+      {
+        handle: "phone-1",
+        title: "Phone",
+        price: 100,
+        stock: 3,
+        available: true,
+        image: "assets/img/cats/phones.jpg",
+        collections: ["phones"]
+      },
+      {
+        handle: "phone-2",
+        title: "Ghost",
+        price: 100,
+        stock: 0,
+        available: true,
+        image: "assets/img/cats/phones.jpg",
+        collections: ["phones"]
+      }
+    ]
+  });
+  const rows = inspectState(ghost);
+  assert.ok(rows.some((row) => row.id === "sold-out-listed" && row.status === "lie"));
+});
+
+test("inspectState: missing WhatsApp while products exist is a lie", () => {
+  const rows = inspectState(sample({ settings: { ...sample().settings, whatsapp: "" } }));
+  assert.ok(rows.some((row) => row.id === "whatsapp" && row.status === "lie"));
+});
+
+test("inspectState: expired active coupon is a lie", () => {
+  const rows = inspectState(
+    sample({
+      settings: {
+        ...sample().settings,
+        coupons: [{ code: "OLD10", type: "percent", value: 10, active: true, expiresAt: "2020-01-01T00:00:00.000Z" }]
+      }
+    })
+  );
+  assert.ok(rows.some((row) => row.id === "coupon-stale" && row.status === "lie"));
+});
+
+test("collectAssetUrls gathers product and payment files", () => {
+  const urls = collectAssetUrls(sample());
+  assert.ok(urls.includes("assets/img/cats/phones.jpg"));
+  assert.ok(urls.some((url) => url.includes("payments")));
+});

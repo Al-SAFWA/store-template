@@ -35,6 +35,7 @@ import { install as s16 } from "./ui/dashboard/16-team.js";
 import { install as s18 } from "./ui/dashboard/18-settings.js";
 import { install as s19 } from "./ui/dashboard/19-audit.js";
 import { install as s20 } from "./ui/dashboard/20-publish.js";
+import { install as s25 } from "./ui/dashboard/25-site-test.js";
 import { install as s21 } from "./ui/dashboard/21-events-nav.js";
 import { install as s22 } from "./ui/dashboard/22-events-forms.js";
 import { install as s22b } from "./ui/dashboard/22b-events-settings.js";
@@ -74,6 +75,7 @@ const _initDashboard = () => {
   s18(ctx); // Settings
   s19(ctx); // Audit log
   s20(ctx); // Publish, preview and draft lifecycle
+  s25(ctx); // Site Test runner
   s21(ctx); // Event delegation (part 1)
   s22(ctx); // Event delegation (part 2a)
   s22b(ctx); // Event delegation (part 2b)

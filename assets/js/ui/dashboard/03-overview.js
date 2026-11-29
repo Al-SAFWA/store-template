@@ -62,6 +62,7 @@ export function install(ctx) {
           <button type="button" class="btn btn-primary" data-action="add-product">${ctx.icon("plus")} ${ctx.dt("منتج جديد", "Nouveau produit")}</button>
           <button type="button" class="btn btn-soft" data-action="add-coupon">${ctx.icon("marketing")} ${ctx.dt("كوبون جديد", "Nouveau coupon")}</button>
           <button type="button" class="btn btn-soft" data-action="preview">${ctx.icon("preview")} ${ctx.dt("افتح المتجر", "Voir la boutique")}</button>
+          <button type="button" class="btn btn-soft" data-action="run-site-test">${ctx.icon("search")} Test</button>
         </div>
         <section class="pc-section">
           <div class="pc-head"><h3>${ctx.dt("هذا الشهر", "Ce mois")}</h3></div>
