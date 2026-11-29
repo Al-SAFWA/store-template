@@ -5,6 +5,11 @@
 
 const KEY = "restore_errors_v1";
 const MAX = 20;
+const INJECTED = /^(chrome|moz|safari|edge)-extension:/i;
+
+function isInjected(filename) {
+  return INJECTED.test(String(filename || ""));
+}
 
 /** @param {any} ctx */
 export function install(ctx) {
@@ -40,9 +45,10 @@ export function install(ctx) {
   const w = /** @type {any} */ (typeof window !== "undefined" ? window : null);
   if (w && !w.__restoreErrorLog) {
     w.__restoreErrorLog = true;
-    window.addEventListener("error", (event) =>
-      logError(event.message, event.filename ? `${event.filename.split("/").pop()}:${event.lineno}` : "")
-    );
+    window.addEventListener("error", (event) => {
+      if (isInjected(event.filename)) return;
+      logError(event.message, event.filename ? `${event.filename.split("/").pop()}:${event.lineno}` : "");
+    });
     window.addEventListener("unhandledrejection", (event) => {
       const reason = /** @type {any} */ (event).reason;
       logError(reason?.message || String(reason || "promise rejected"), "promise");

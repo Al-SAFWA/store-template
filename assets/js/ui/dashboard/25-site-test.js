@@ -1,7 +1,7 @@
 // @ts-check
 /* Dashboard Test button: fetch pages, render screens, inspect catalog. Read-only. */
 
-import { collectAssetUrls, inspectState } from "../../domain/site-test.js";
+import { collectAssetUrls, inspectState, isStoreError } from "../../domain/site-test.js";
 import { validateCheckout } from "../storefront/12b-checkout-flow.js";
 
 /** @param {DashboardCtx} ctx */
@@ -273,14 +273,18 @@ export function install(ctx) {
 
   function probeErrors() {
     const rows = typeof ctx.R.readErrors === "function" ? ctx.R.readErrors() : [];
-    if (!rows.length) return [finding("pass", "errors", "لا أخطاء مسجّلة على هذا الجهاز", "Aucune erreur locale")];
+    const ours = rows.filter(isStoreError);
+    if (!ours.length) {
+      const ignored = rows.length ? `${rows.length} hors-app` : "";
+      return [finding("pass", "errors", "لا أخطاء من المتجر على هذا الجهاز", "Aucune erreur boutique", ignored)];
+    }
     return [
       finding(
         "fail",
         "errors",
-        `${rows.length} خطأ مسجّل على الجهاز`,
-        `${rows.length} erreurs locales`,
-        rows[0]?.message || ""
+        `${ours.length} خطأ مسجّل على الجهاز`,
+        `${ours.length} erreurs locales`,
+        ours[0]?.message || ""
       )
     ];
   }
