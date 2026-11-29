@@ -94,6 +94,7 @@ test("createDefaultState: builds the settings tree and keeps collection handles 
   assert.equal(state.settings.colors.purple, "#d946ef");
   assert.equal(state.settings.colors.lavender, "#f3e8ff");
   assert.equal(state.settings.colors.ink, "#1a1028");
+  assert.equal(state.settings.themeId, "hamas-violet");
   assert.equal(state.settings.country.code, "MR");
   assert.deepEqual(
     state.settings.pageSections.map((section) => section.id),

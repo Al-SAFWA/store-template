@@ -100,7 +100,11 @@ export function install(ctx) {
     const found = document.querySelector('meta[name="theme-color"]');
     const themeColor = found || document.createElement("meta");
     themeColor.setAttribute("name", "theme-color");
-    themeColor.setAttribute("content", ctx.R.theme === "dark" ? "#101014" : ctx.SET.colors.primary);
+    const storeTheme = document.documentElement.dataset.theme;
+    const bg3 = getComputedStyle(document.documentElement).getPropertyValue("--bg-3").trim();
+    const bg1 = getComputedStyle(document.documentElement).getPropertyValue("--bg-1").trim();
+    const fallback = storeTheme === "light" ? bg1 || ctx.SET.colors.primary : bg3 || ctx.SET.colors.primary;
+    themeColor.setAttribute("content", fallback);
     if (!themeColor.parentNode) document.head.appendChild(themeColor);
     const favicon = document.querySelector('link[rel="icon"]');
     if (favicon && ctx.SET.favicon) favicon.setAttribute("href", ctx.SET.favicon);

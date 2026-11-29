@@ -54,7 +54,15 @@ export function createDefaultState(ctx) {
   }
 
   function brandSettings() {
-    return { ...brandNames(), ...brandAssets(), colors: brandColors(), font: B.font || "Montserrat", radius: 10 };
+    return {
+      ...brandNames(),
+      ...brandAssets(),
+      colors: brandColors(),
+      font: B.font || "Montserrat",
+      radius: 10,
+      themeId: "hamas-violet",
+      customTheme: null
+    };
   }
 
   function countryName() {

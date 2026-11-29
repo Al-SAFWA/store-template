@@ -3,6 +3,7 @@
    Same [data-action] dispatch as 22-events-forms.js; the action table lives in 22d-actions-settings.js. */
 import { actionPayload, runAction } from "./22c-actions-forms.js";
 import { buildSettingsActions } from "./22d-actions-settings.js";
+import { buildThemeActions } from "./11c-theme-actions.js";
 
 /** @param {DashboardCtx} ctx */
 /** @param {DashboardCtx} ctx */
@@ -14,5 +15,5 @@ export function install(ctx) {
     if (!actionNode) return;
     runAction(ctx.settingsActions, actionNode.dataset.action, actionPayload(ctx, actionNode, event));
   });
-  Object.assign(ctx, { settingsActions: buildSettingsActions(ctx) });
+  Object.assign(ctx, { settingsActions: { ...buildSettingsActions(ctx), ...buildThemeActions(ctx) } });
 }
