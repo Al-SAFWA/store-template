@@ -22,7 +22,7 @@ test("remote: seeded tablet-10 rows price per storage whatever the row order", a
     stock: 13,
     condition: "Excellent",
     specs: {},
-    images: ["assets/products/tablet-10.svg"],
+    images: ["assets/products/tablet-10.jpg"],
     active: true,
     sku: null,
     sort_order: 1,
@@ -35,7 +35,7 @@ test("remote: seeded tablet-10 rows price per storage whatever the row order", a
         { name: "#cbd5e1", hex: "#999999" }
       ],
       collections: ["tablets"],
-      image: "assets/products/tablet-10.svg"
+      image: "assets/products/tablet-10.jpg"
     },
     restore_product_variants: [
       { id: "1024", product_id: "tablet-10", sku: null, color: null, storage: null, price_delta: 10050, stock: 8 },
@@ -102,8 +102,8 @@ test("remote: seeded tablet-10 rows price per storage whatever the row order", a
                   }
                 ],
                 collections: ["tablets"],
-                image: "assets/products/tablet-10.svg",
-                images: ["assets/products/tablet-10.svg"],
+                image: "assets/products/tablet-10.jpg",
+                images: ["assets/products/tablet-10.jpg"],
                 active: true
               }
             ]

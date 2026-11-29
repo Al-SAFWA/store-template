@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Generates a neutral, rights-free demo catalog: assets/js/data.js + SVG product/category/hero art.
+/* Generates a neutral, rights-free demo catalog: assets/js/data.js + product/category/hero art.
+   Existing studio JPGs in assets/products/ are kept; SVG wireframes are only written if a photo is missing.
    No real brand photos, no third-party CDN links. Merchants replace it from the dashboard. */
 import fs from "node:fs";
 fs.mkdirSync("assets/products", { recursive: true });
@@ -32,8 +33,8 @@ const mk = (handle, title, type, vendor, price, compare, collections, opts, colo
   price,
   compare,
   discount: compare ? Math.round((1 - price / compare) * 100) : 0,
-  image: `assets/products/${handle}.svg`,
-  images: [`assets/products/${handle}.svg`],
+  image: `assets/products/${handle}.jpg`,
+  images: [`assets/products/${handle}.jpg`],
   colors,
   options: opts,
   variants: [],
@@ -452,7 +453,7 @@ let vid = 1000;
 P.forEach((p, i) => {
   const color = pal[i % pal.length];
   const titleLabel = typeof p.title === "object" ? p.title.fr || p.title.ar : p.title;
-  fs.writeFileSync(p.image, svg(p.type, color, String(titleLabel || p.handle).replace(/"/g, "")));
+  if (!fs.existsSync(p.image)) fs.writeFileSync(p.image, svg(p.type, color, String(titleLabel || p.handle).replace(/"/g, "")));
   const [o1, o2] = p.options;
   for (const a of o1.values)
     for (const b of o2?.values || [null]) {

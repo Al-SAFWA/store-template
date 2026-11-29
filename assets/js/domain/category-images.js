@@ -75,9 +75,13 @@ export function categoryPhoto(handle) {
   return CATEGORY_PHOTOS[raw] || CATEGORY_PHOTOS[resolveCollectionHandle(raw)] || "";
 }
 
+function studioPhoto(url) {
+  return String(url || "").replace(/^(assets\/products\/[A-Za-z0-9._-]+)\.svg$/i, "$1.jpg");
+}
+
 /** Best on-disk photo for a product when its own URL is dead. */
 export function displayImage(product) {
-  const urls = [product?.image, ...(product?.images || [])];
+  const urls = [product?.image, ...(product?.images || [])].map(studioPhoto);
   for (const url of urls) {
     if (url && !isBrokenProductImage(url)) return url;
   }
@@ -99,6 +103,8 @@ export function stampCatalogImages(state) {
   (state.collections || []).forEach(stampHandleImage);
   (state.theme?.categories || []).forEach(stampHandleImage);
   (state.products || []).forEach((product) => {
+    if (product?.image) product.image = studioPhoto(product.image);
+    if (Array.isArray(product?.images)) product.images = product.images.map(studioPhoto);
     if (isBrokenProductImage(product.image)) product.image = displayImage(product);
   });
   (state.settings?.homeSections || []).forEach((section) => {
