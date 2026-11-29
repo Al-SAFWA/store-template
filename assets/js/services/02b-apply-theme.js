@@ -18,6 +18,10 @@ function isDashboard() {
   return /dashboard\.html(?:$|\?)/.test(location.pathname);
 }
 
+/**
+ * @param {import("../domain/themes.js").StoreTheme} theme
+ * @param {{ persist?: boolean, visitorMode?: "dark" | "light" }} [opts]
+ */
 export function applyTheme(theme, { persist = true, visitorMode } = {}) {
   if (isDashboard()) return theme;
   const painted = visitorMode ? applyVisitorMode(theme, visitorMode) : theme;
