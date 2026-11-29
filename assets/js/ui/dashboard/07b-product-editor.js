@@ -28,7 +28,7 @@ export function install(ctx) {
     ["Model", "الموديل", "Modèle"],
     ["Capacity", "القدرة", "Capacité"]
   ];
-  const PLACEHOLDER_IMAGE = "assets/products/smartphone-pro-128.svg";
+  const PLACEHOLDER_IMAGE = "assets/products/smartphone-pro-128.jpg";
   const PRODUCT_TYPES = ["Smartphone", "Macbook", "Laptop", "Tablets", "Apple Watch", "Playstation", "Accessories"];
   const PRODUCT_CONDITIONS = ["Like New", "Excellent", "Very Good", "Good", "Fair", "New"];
   const isColorName = (name) => /color|colour|couleur|لون/i.test(String(name || ""));
