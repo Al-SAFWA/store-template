@@ -2,6 +2,9 @@
 /* state.js → Default content (part 2)
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see state.js). */
 
+import { resolveTheme } from "../domain/themes.js";
+import { applyTheme } from "./02b-apply-theme.js";
+
 export function install(ctx) {
   Object.assign(ctx, { applyDocument });
   const FONT_STACKS = {
@@ -41,14 +44,21 @@ export function install(ctx) {
       html.dir = ctx.lang === "ar" ? "rtl" : "ltr";
       html.dataset.lang = ctx.lang;
     }
-    html.dataset.theme = ctx.theme;
+    if (!dashboard) {
+      const resolved = resolveTheme(ctx.state.settings.themeId, ctx.state.settings.customTheme);
+      applyTheme(resolved, { persist: true });
+    } else {
+      html.dataset.theme = ctx.theme;
+    }
     const colors = resolvedColors();
-    if (colors.primary) html.style.setProperty("--orange", colors.primary);
-    if (colors.ink && ctx.theme !== "dark") html.style.setProperty("--ink", colors.ink);
-    else html.style.removeProperty("--ink");
-    if (colors.purple) html.style.setProperty("--purple", colors.purple);
-    if (colors.lavender && ctx.theme !== "dark") html.style.setProperty("--lav", colors.lavender);
-    else html.style.removeProperty("--lav");
+    if (dashboard) {
+      if (colors.primary) html.style.setProperty("--orange", colors.primary);
+      if (colors.ink && ctx.theme !== "dark") html.style.setProperty("--ink", colors.ink);
+      else html.style.removeProperty("--ink");
+      if (colors.purple) html.style.setProperty("--purple", colors.purple);
+      if (colors.lavender && ctx.theme !== "dark") html.style.setProperty("--lav", colors.lavender);
+      else html.style.removeProperty("--lav");
+    }
     if (ctx.state.settings.radius != null) html.style.setProperty("--radius", `${ctx.state.settings.radius}px`);
     const font = ctx.state.settings.font || "Montserrat";
     const fontStack = FONT_STACKS[font] || FONT_STACKS["Montserrat"];

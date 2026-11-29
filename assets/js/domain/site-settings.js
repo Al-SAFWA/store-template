@@ -313,7 +313,16 @@ export function applySiteSettingsToState(settings, _lang) {
   copyRenewal(settings);
   copyOffersTitle(settings, ss);
   scrubLegacyWarranty(ss);
+  copyThemeSettings(settings, ss);
   return settings;
+}
+
+function copyThemeSettings(settings, ss) {
+  const themeId = ss.theme_id?.value;
+  if (typeof themeId === "string" && themeId) settings.themeId = themeId;
+  else if (!settings.themeId) settings.themeId = "hamas-violet";
+  const custom = ss.custom_theme?.value;
+  if (custom && typeof custom === "object" && !Array.isArray(custom)) settings.customTheme = custom;
 }
 
 export function siteSettingsToRows(settings) {

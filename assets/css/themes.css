@@ -1,0 +1,218 @@
+/* Storefront identity: Hamas Phone palettes via CSS variables only.
+   Dashboard keeps its own sheet and is excluded with body:not([data-page="dashboard"]). */
+
+:root {
+  --bg-1: #6848d8;
+  --bg-2: #5840c0;
+  --bg-3: #3b2a8c;
+  --accent: #f85830;
+  --on-accent: #1c1917;
+  --highlight: #facc15;
+  --text-main: #ffffff;
+  --text-sub: rgba(255, 255, 255, .85);
+  --card-bg: rgba(255, 255, 255, .12);
+  --card-border: rgba(255, 255, 255, .22);
+  --input-bg: #ffffff;
+  --input-text: #1e1b4b;
+  --glow: color-mix(in srgb, var(--accent) 35%, transparent);
+  --media-bg: rgba(20, 12, 60, .35);
+  --input-placeholder: #6b6b6b;
+}
+
+html[data-theme="light"] {
+  --text-main: #0f172a;
+  --text-sub: #475569;
+  --card-bg: rgba(255, 255, 255, .85);
+  --card-border: rgba(15, 23, 42, .1);
+  --glow: color-mix(in srgb, var(--accent) 12%, transparent);
+  --media-bg: rgba(15, 23, 42, .06);
+}
+
+body:not([data-page="dashboard"]) {
+  --bg: var(--bg-1);
+  --surface: var(--card-bg);
+  --surface-2: color-mix(in srgb, var(--bg-2) 28%, transparent);
+  --surface-3: color-mix(in srgb, var(--bg-3) 22%, transparent);
+  --header-bg: color-mix(in srgb, var(--bg-1) 78%, transparent);
+  --ink: var(--text-main);
+  --text: var(--text-main);
+  --muted: var(--text-sub);
+  --soft-muted: var(--text-sub);
+  --orange: var(--accent);
+  --purple: var(--highlight);
+  --purple-deep: var(--bg-3);
+  --purple-text: var(--highlight);
+  --footer: var(--bg-3);
+  --lav: color-mix(in srgb, var(--bg-1) 18%, var(--input-bg));
+  --lav-2: color-mix(in srgb, var(--bg-2) 16%, var(--input-bg));
+  --line: var(--card-border);
+  --border: var(--card-border);
+  --soft: var(--card-bg);
+  background:
+    radial-gradient(circle at 15% 100%, var(--glow) 0%, transparent 55%),
+    linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 45%, var(--bg-3) 100%);
+  background-attachment: fixed;
+  color: var(--text-sub);
+}
+
+body:not([data-page="dashboard"]) .site-header,
+body:not([data-page="dashboard"]) nav,
+body:not([data-page="dashboard"]) main,
+body:not([data-page="dashboard"]) section,
+body:not([data-page="dashboard"]) .hero-banner,
+body:not([data-page="dashboard"]) .hero {
+  background: transparent;
+}
+
+body:not([data-page="dashboard"]) .site-header {
+  background: var(--header-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--card-border);
+}
+
+body:not([data-page="dashboard"]) h1,
+body:not([data-page="dashboard"]) h2,
+body:not([data-page="dashboard"]) h3,
+body:not([data-page="dashboard"]) h4,
+body:not([data-page="dashboard"]) .logo-name,
+body:not([data-page="dashboard"]) .card-title,
+body:not([data-page="dashboard"]) .product-info h1,
+body:not([data-page="dashboard"]) .section-head h2,
+body:not([data-page="dashboard"]) .categories h2 {
+  color: var(--text-main);
+}
+
+body:not([data-page="dashboard"]) p,
+body:not([data-page="dashboard"]) .logo-sub,
+body:not([data-page="dashboard"]) .card-meta,
+body:not([data-page="dashboard"]) .muted {
+  color: var(--text-sub);
+}
+
+body:not([data-page="dashboard"]) .price,
+body:not([data-page="dashboard"]) .card-price,
+body:not([data-page="dashboard"]) a:not(.btn):not(.nav-item) {
+  color: var(--highlight);
+}
+
+body:not([data-page="dashboard"]) .product-card,
+body:not([data-page="dashboard"]) .cat-card,
+body:not([data-page="dashboard"]) .search-panel,
+body:not([data-page="dashboard"]) .drawer,
+body:not([data-page="dashboard"]) .cart-drawer,
+body:not([data-page="dashboard"]) .checkout-block,
+body:not([data-page="dashboard"]) .modal,
+body:not([data-page="dashboard"]) .account-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+}
+
+html[data-theme="dark"] body:not([data-page="dashboard"]) .product-card,
+html[data-theme="dark"] body:not([data-page="dashboard"]) .cat-card,
+html[data-theme="dark"] body:not([data-page="dashboard"]) .search-panel,
+html[data-theme="dark"] body:not([data-page="dashboard"]) .cart-drawer,
+html[data-theme="dark"] body:not([data-page="dashboard"]) .checkout-block {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html[data-theme="light"] body:not([data-page="dashboard"]) .product-card {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .08);
+}
+
+body:not([data-page="dashboard"]) .btn-primary,
+body:not([data-page="dashboard"]) .card-buy,
+body:not([data-page="dashboard"]) .search-btn,
+body:not([data-page="dashboard"]) .btn-whatsapp {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+body:not([data-page="dashboard"]) .btn-primary:hover,
+body:not([data-page="dashboard"]) .card-buy:hover,
+body:not([data-page="dashboard"]) .search-btn:hover {
+  filter: brightness(.92);
+}
+
+body:not([data-page="dashboard"]) .btn-primary:focus-visible,
+body:not([data-page="dashboard"]) .card-buy:focus-visible,
+body:not([data-page="dashboard"]) .search-btn:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+body:not([data-page="dashboard"]) .badge,
+body:not([data-page="dashboard"]) .price-badge,
+body:not([data-page="dashboard"]) .renewed .info,
+body:not([data-page="dashboard"]) .sold-out-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 999px;
+}
+
+body:not([data-page="dashboard"]) .announcement {
+  background: linear-gradient(90deg, var(--bg-3), var(--accent), var(--bg-1));
+  color: var(--on-accent);
+}
+
+body:not([data-page="dashboard"]) .search {
+  background: color-mix(in srgb, var(--input-bg) 88%, var(--bg-1));
+  border: 1px solid var(--card-border);
+}
+
+body:not([data-page="dashboard"]) .field input,
+body:not([data-page="dashboard"]) .field select,
+body:not([data-page="dashboard"]) .field textarea,
+body:not([data-page="dashboard"]) .search input,
+body:not([data-page="dashboard"]) .search-panel-head input {
+  background: var(--input-bg);
+  color: var(--input-text);
+}
+
+body:not([data-page="dashboard"]) .search input::placeholder,
+body:not([data-page="dashboard"]) .field input::placeholder,
+body:not([data-page="dashboard"]) .field textarea::placeholder {
+  color: var(--input-placeholder);
+}
+
+body:not([data-page="dashboard"]) .card-media,
+body:not([data-page="dashboard"]) .gallery-main,
+body:not([data-page="dashboard"]) .thumbs button {
+  background: var(--media-bg);
+}
+
+body:not([data-page="dashboard"]) .footer {
+  background:
+    radial-gradient(circle at 12% 0%, var(--glow), transparent 42%),
+    var(--bg-3);
+  color: var(--text-main);
+}
+
+body:not([data-page="dashboard"]) .footer a,
+body:not([data-page="dashboard"]) .footer p,
+body:not([data-page="dashboard"]) .footer-promo {
+  color: var(--text-sub);
+}
+
+body:not([data-page="dashboard"]) .footer h4,
+body:not([data-page="dashboard"]) .footer .logo-name {
+  color: var(--text-main);
+}
+
+body:not([data-page="dashboard"]) .community {
+  background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-3) 52%, var(--accent) 100%);
+  color: var(--text-main);
+}
+
+body:not([data-page="dashboard"]) .nav-item.active,
+body:not([data-page="dashboard"]) .cat-card.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+body:not([data-page="dashboard"]) svg {
+  color: inherit;
+}

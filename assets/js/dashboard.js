@@ -24,6 +24,7 @@ import { install as s10 } from "./ui/dashboard/10-homepage.js";
 import { install as s10b } from "./ui/dashboard/10b-hero-editor.js";
 import { install as s10c } from "./ui/dashboard/10c-hero-image.js";
 import { install as s11 } from "./ui/dashboard/11-appearance.js";
+import { install as s11c } from "./ui/dashboard/11c-theme-actions.js";
 import { install as s12 } from "./ui/dashboard/12-marketing.js";
 import { install as s13 } from "./ui/dashboard/13-pages.js";
 import { install as s14 } from "./ui/dashboard/14-reviews.js";
@@ -62,6 +63,7 @@ const _initDashboard = () => {
   s10b(ctx); // Hero slides — merchant editor (1.13)
   s10c(ctx); // Hero photo clean-up (1.13.3)
   s11(ctx); // Appearance
+  s11c(ctx); // Storefront theme picker actions
   s12(ctx); // Marketing / coupons
   s13(ctx); // Pages and FAQ
   s14(ctx); // Reviews

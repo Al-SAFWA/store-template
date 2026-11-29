@@ -20,7 +20,8 @@ const CHANNELS = {
   status: "--status",
   pay: "--pay",
   bar: "--bar",
-  accent: "--accent"
+  accent: "--accent",
+  on: "--sv-on"
 };
 
 /**
@@ -53,7 +54,7 @@ export function applyStyleVars(root) {
 /**
  * Sets one channel on a single element (for values computed after the markup pass, e.g. a chart redraw).
  * @param {Element | null | undefined} el
- * @param {"bg"|"fg"|"status"|"pay"|"bar"|"accent"|"w"|"h"} channel
+ * @param {"bg"|"fg"|"status"|"pay"|"bar"|"accent"|"on"|"w"|"h"} channel
  * @param {string | number} value
  */
 export function setChannel(el, channel, value) {

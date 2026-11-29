@@ -2,6 +2,8 @@
 /* dashboard.js → Appearance
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { renderStoreThemes } from "./11b-theme-ui.js";
+
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
   Object.assign(ctx, { viewAppearance });
@@ -33,6 +35,7 @@ export function install(ctx) {
           <p class="form-note">${ctx.dt("يوفر المتجر الوضع الفاتح والداكن تلقائيًا. الألوان تُطبّق على الأزرار، الشريط العلوي والعروض.", "Le mode clair/sombre est automatique. Les couleurs s’appliquent aux boutons, au header et aux offres.")}</p>
         </div></article>
       </div>
-      <article class="dash-card u-mt-14"><div class="dash-card-head"><h3>${ctx.dt("الوضع الليلي والحركات", "Mode sombre et animations")}</h3></div><div class="dash-card-body"><div class="form-grid">${ctx.directToggle(ctx.dt("تفعيل الوضع الليلي للزوار", "Activer le mode sombre"), "settings.darkMode", ctx.model.settings.darkMode !== false)}${ctx.directToggle(ctx.dt("تفعيل الحركات", "Activer les animations"), "settings.animations", ctx.model.settings.animations !== false)}${ctx.directToggle(ctx.dt("تفعيل PWA", "Activer la PWA"), "settings.pwa", ctx.model.settings.pwa !== false)}</div></div></article>`;
+      <article class="dash-card u-mt-14"><div class="dash-card-head"><h3>${ctx.dt("الوضع الليلي والحركات", "Mode sombre et animations")}</h3></div><div class="dash-card-body"><div class="form-grid">${ctx.directToggle(ctx.dt("تفعيل الوضع الليلي للزوار", "Activer le mode sombre"), "settings.darkMode", ctx.model.settings.darkMode !== false)}${ctx.directToggle(ctx.dt("تفعيل الحركات", "Activer les animations"), "settings.animations", ctx.model.settings.animations !== false)}${ctx.directToggle(ctx.dt("تفعيل PWA", "Activer la PWA"), "settings.pwa", ctx.model.settings.pwa !== false)}</div></div></article>
+      ${renderStoreThemes(ctx)}`;
   }
 }
