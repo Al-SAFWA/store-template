@@ -9,12 +9,9 @@ rm -rf "$TPL"
 git clone https://github.com/Al-SAFWA/store-template.git "$TPL"
 cd "$TPL"
 
-mkdir -p assets/img/cats assets/img/payments assets/products assets/js/domain assets/js/ui/dashboard assets/js/ui/storefront assets/js/i18n assets/js/services types supabase/migrations
+mkdir -p assets/img/cats assets/img/payments assets/js/domain assets/js/ui/dashboard assets/js/ui/storefront assets/js/i18n assets/js/services types supabase/migrations
 cp -a "$ROOT"/assets/img/cats/. assets/img/cats/
 cp -a "$ROOT"/assets/img/payments/. assets/img/payments/
-cp -a "$ROOT"/assets/products/. assets/products/
-rm -f assets/products/*.svg
-cp "$ROOT/assets/js/data.js" assets/js/data.js
 cp "$ROOT/assets/js/domain/category-images.js" assets/js/domain/category-images.js
 cp "$ROOT/assets/js/domain/payments.js" assets/js/domain/payments.js
 cp "$ROOT/assets/js/ui/media-fallback.js" assets/js/ui/media-fallback.js
