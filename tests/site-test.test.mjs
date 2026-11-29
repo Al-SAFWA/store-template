@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { inspectState, collectAssetUrls, isStoreError } from "../assets/js/domain/site-test.js";
+import {
+  inspectState,
+  collectAssetUrls,
+  isStoreError,
+  errorVerdict,
+  shopperHandle
+} from "../assets/js/domain/site-test.js";
+import { pageShell, reportModel, reportText } from "../assets/js/domain/site-test-report.js";
 
 const overview = readFileSync(new URL("../assets/js/ui/dashboard/03-overview.js", import.meta.url), "utf8");
 const actions = readFileSync(new URL("../assets/js/ui/dashboard/22c-actions-forms.js", import.meta.url), "utf8");
@@ -51,6 +58,8 @@ test("inspectState: a healthy demo catalog mostly passes", () => {
   assert.ok(rows.some((row) => row.id === "products" && row.status === "pass"));
   assert.ok(rows.some((row) => row.id === "whatsapp" && row.status === "pass"));
   assert.ok(rows.some((row) => row.id === "totals" && row.status === "pass"));
+  assert.ok(rows.some((row) => row.id === "journey" && row.status === "pass"));
+  assert.ok(!rows.some((row) => row.id === "product-images"));
 });
 
 test("inspectState: empty catalog fails and sold-out listings are lies", () => {
@@ -167,4 +176,86 @@ test("collectAssetUrls gathers product and payment files", () => {
   const urls = collectAssetUrls(sample());
   assert.ok(urls.includes("assets/img/cats/phones.jpg"));
   assert.ok(urls.some((url) => url.includes("payments")));
+});
+
+test("empty catalog fail includes a concrete fix, not just a label", () => {
+  const empty = inspectState({ products: [], collections: [], settings: {} });
+  const row = empty.find((item) => item.id === "products");
+  assert.equal(row.status, "fail");
+  assert.match(row.fixAr, /منتج/);
+  assert.match(row.fixFr, /Produit/i);
+});
+
+test("shopperHandle prefers an in-stock listed product", () => {
+  const state = sample({
+    products: [
+      {
+        handle: "ghost",
+        title: "Ghost",
+        price: 100,
+        stock: 0,
+        available: true,
+        image: "assets/img/cats/phones.jpg",
+        collections: ["phones"]
+      },
+      {
+        handle: "live-phone",
+        title: "Live",
+        price: 100,
+        stock: 4,
+        available: true,
+        image: "assets/img/cats/phones.jpg",
+        collections: ["phones"]
+      }
+    ]
+  });
+  assert.equal(shopperHandle(state), "live-phone");
+});
+
+test("pageShell requires data-page, root, and app script — 200 is not enough", () => {
+  const ok = pageShell(
+    "home",
+    `<body data-page="home"><div id="home-root"></div><script src="assets/js/app.js"></script>`
+  );
+  assert.equal(ok.ok, true);
+  const blank = pageShell("home", "<html><body>ok</body></html>");
+  assert.equal(blank.ok, false);
+  assert.ok(blank.missing.includes('data-page="home"'));
+  const dash = pageShell(
+    "dashboard",
+    `<body data-page="dashboard"><div id="dash-app"></div><script src="assets/js/dashboard.js">`
+  );
+  assert.equal(dash.ok, true);
+});
+
+test("errorVerdict: extension noise is ignored; only this-run store errors fail", () => {
+  const now = Date.now();
+  const ext = errorVerdict([{ source: "200.js:1", message: "M_ID", at: new Date(now).toISOString() }], now);
+  assert.equal(ext.status, "pass");
+  const fresh = errorVerdict([{ source: "app.js:12", message: "boom", at: new Date(now).toISOString() }], now - 2000);
+  assert.equal(fresh.status, "fail");
+  const stale = errorVerdict([{ source: "app.js:12", message: "old", at: new Date(now - 60_000).toISOString() }], now);
+  assert.equal(stale.status, "lie");
+});
+
+test("reportModel punch list puts fails first and names a verdict", () => {
+  const model = reportModel([
+    { status: "pass", id: "a", ar: "ok", fr: "ok" },
+    { status: "lie", id: "b", ar: "lie", fr: "lie", fixAr: "أصلح", fixFr: "fix" },
+    { status: "fail", id: "c", ar: "fail", fr: "fail", fixAr: "أصلح", fixFr: "fix" }
+  ]);
+  assert.equal(model.verdict, "broken");
+  assert.deepEqual(
+    model.fix.map((row) => row.id),
+    ["c", "b"]
+  );
+  const text = reportText(
+    model,
+    (row) => row.ar,
+    (row) => row.fixAr
+  );
+  assert.match(text, /MUST FIX/);
+  assert.match(text, /1\. \[FAIL\] c/);
+  assert.match(text, /do   أصلح/);
+  assert.equal(reportModel([]).verdict, "ready");
 });

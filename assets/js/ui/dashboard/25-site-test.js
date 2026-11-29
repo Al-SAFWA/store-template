@@ -1,7 +1,8 @@
 // @ts-check
-/* Dashboard Test button: fetch pages, render screens, inspect catalog. Read-only. */
+/* Dashboard Test: walk like a shopper, prove every claim, punch-list what to fix. Read-only. */
 
-import { collectAssetUrls, inspectState, isStoreError } from "../../domain/site-test.js";
+import { collectAssetUrls, inspectState, shopperHandle, errorVerdict } from "../../domain/site-test.js";
+import { pageShell, reportModel, reportText } from "../../domain/site-test-report.js";
 import { validateCheckout } from "../storefront/12b-checkout-flow.js";
 
 /** @param {DashboardCtx} ctx */
@@ -47,8 +48,8 @@ export function install(ctx) {
     ["profile", "viewProfile"]
   ];
 
-  function finding(status, id, ar, fr, detail = "") {
-    return { status, id, ar, fr, detail: String(detail || "") };
+  function finding(status, id, ar, fr, detail = "", fixAr = "", fixFr = "") {
+    return { status, id, ar, fr, detail: String(detail || ""), fixAr, fixFr };
   }
 
   async function probe(url, timeout = 8000) {
@@ -90,46 +91,51 @@ export function install(ctx) {
     return out;
   }
 
+  function pageFinding(id, url, hit) {
+    if (!hit.ok) {
+      return finding(
+        "fail",
+        `page-${id}`,
+        `صفحة ${id} لا تُفتح`,
+        `Page ${id} injoignable`,
+        `${url} → ${hit.status || hit.error}`,
+        "أعد رفع ملف الصفحة أو أصلِح الاستضافة",
+        "Rechargez le fichier de page / corrigez l’hébergement"
+      );
+    }
+    const proof = pageShell(id, hit.text);
+    if (!proof.ok) {
+      return finding(
+        "lie",
+        `page-${id}`,
+        `صفحة ${id} تُفتح لكنها ليست صفحة المتجر`,
+        `Page ${id} s’ouvre mais ce n’est pas la boutique`,
+        `GET ${hit.status} missing ${proof.missing.join(", ")}`,
+        "لا تستبدل HTML بقالب فارغ — أعد ملف المتجر",
+        "Ne remplacez pas le HTML par un gabarit vide"
+      );
+    }
+    return finding(
+      "pass",
+      `page-${id}`,
+      `صفحة ${id} تُفتح بالمعالم`,
+      `Page ${id} + landmarks`,
+      `${hit.status} · ${proof.script}`
+    );
+  }
+
   async function probePages(handle) {
     const rows = [];
-    const list = PAGES.map(([url, id]) => {
-      if (id === "product" && handle) return [`product.html?handle=${encodeURIComponent(handle)}`, id];
-      return [url, id];
-    });
-    for (const [url, id] of list) {
-      const hit = await probe(url);
-      if (!hit.ok) {
-        rows.push(
-          finding(
-            "fail",
-            `page-${id}`,
-            `صفحة ${id} لا تُفتح`,
-            `Page ${id} injoignable`,
-            `${url} → ${hit.status || hit.error}`
-          )
-        );
-        continue;
-      }
-      const shell = hit.text.includes("assets/js/app.js") || hit.text.includes("assets/js/dashboard.js");
-      if (hit.text && !shell) {
-        rows.push(
-          finding(
-            "lie",
-            `page-${id}`,
-            `صفحة ${id} تُفتح لكن بلا سكربت التطبيق`,
-            `Page ${id} s’ouvre sans script app`,
-            url
-          )
-        );
-      } else {
-        rows.push(finding("pass", `page-${id}`, `صفحة ${id} تُفتح`, `Page ${id} OK`, `${hit.status}`));
-      }
+    for (const [url, id] of PAGES) {
+      const href = id === "product" && handle ? `product.html?handle=${encodeURIComponent(handle)}` : url;
+      rows.push(pageFinding(id, href, await probe(href)));
     }
     return rows;
   }
 
   async function probeFiles(urls) {
-    const unique = [...new Set(urls)].slice(0, 48);
+    const all = [...new Set(urls)];
+    const unique = all.slice(0, 48);
     const hits = await mapPool(unique, 6, (url) => probe(url));
     const missing = hits.filter((hit) => !hit.ok).map((hit) => `${hit.url} (${hit.status || hit.error})`);
     if (!unique.length) return [finding("pass", "assets-none", "لا ملفات إضافية للفحص", "Pas de fichiers extra")];
@@ -140,11 +146,21 @@ export function install(ctx) {
           "assets",
           `${missing.length} ملف/صورة يشير لها الكتالوج لكنها لا تُحمَّل`,
           `${missing.length} fichiers catalogués introuvables`,
-          missing.slice(0, 10).join(" · ")
+          missing.slice(0, 10).join(" · "),
+          "ارفع الملف أو صحّح الرابط من المنتج/الإعدادات",
+          "Téléversez le fichier ou corrigez l’URL"
         )
       ];
     }
-    return [finding("pass", "assets", `${unique.length} ملف/صورة تُحمَّل`, `${unique.length} fichiers joignables`)];
+    return [
+      finding(
+        "pass",
+        "assets",
+        `${unique.length}/${all.length} ملف وصل GET 200`,
+        `${unique.length}/${all.length} GET 200`,
+        `sampled ${unique.length}`
+      )
+    ];
   }
 
   function probeViews() {
@@ -168,10 +184,28 @@ export function install(ctx) {
     const rows = [];
     if (broken.length)
       rows.push(
-        finding("fail", "dash-views", "شاشات الداشبورد ترمي خطأ", "Écrans dashboard en erreur", broken.join(" · "))
+        finding(
+          "fail",
+          "dash-views",
+          "شاشات الداشبورد ترمي خطأ",
+          "Écrans dashboard en erreur",
+          broken.join(" · "),
+          "أعد تحميل اللوحة؛ إن تكرر أرسل التقرير",
+          "Rechargez le dashboard ; renvoyez le rapport s’il revient"
+        )
       );
     if (empty.length)
-      rows.push(finding("lie", "dash-empty", "شاشات تُرسم فارغة", "Écrans dashboard vides", empty.join(", ")));
+      rows.push(
+        finding(
+          "lie",
+          "dash-empty",
+          "شاشات تُرسم فارغة",
+          "Écrans dashboard vides",
+          empty.join(", "),
+          "افتح الشاشة المذكورة وتأكد أن فيها محتوى",
+          "Ouvrez l’écran cité et vérifiez le contenu"
+        )
+      );
     if (!broken.length) {
       rows.push(
         finding("pass", "dash-views", `${VIEWS.length} شاشة تُرسم بلا خطأ`, `${VIEWS.length} écrans sans exception`)
@@ -194,7 +228,9 @@ export function install(ctx) {
           "actions",
           "أزرار ظاهرة بلا معالج — الضغط لا يفعل شيئاً",
           "Boutons visibles sans handler",
-          missing.join(", ")
+          missing.join(", "),
+          "هذا عطل في القالب — أعد التحديث",
+          "Bug de template — mettez à jour"
         )
       ];
     }
@@ -202,6 +238,8 @@ export function install(ctx) {
   }
 
   function probeCheckoutEngine() {
+    const bug = "هذا عطل في قواعد الطلب — أعد تحديث القالب";
+    const bugFr = "Bug des règles commande — mettez à jour le modèle";
     const rows = [];
     const closed = validateCheckout({ form: { name: "A", phone: "12345678", address: "NKC" }, open: false });
     if (closed.ok)
@@ -210,19 +248,31 @@ export function install(ctx) {
           "lie",
           "co-closed",
           "التحقق يقول الطلب مسموح والمتجر مغلق",
-          "Checkout OK alors que la boutique est fermée"
+          "Checkout OK alors que fermé",
+          "",
+          bug,
+          bugFr
         )
       );
     else rows.push(finding("pass", "co-closed", "المتجر المغلق يرفض الطلب", "Boutique fermée refuse la commande"));
 
     const missing = validateCheckout({ form: { name: "", phone: "", address: "" }, open: true });
-    if (missing.ok) rows.push(finding("lie", "co-empty", "نموذج فارغ يُقبل كطلب صالح", "Formulaire vide accepté"));
+    if (missing.ok)
+      rows.push(finding("lie", "co-empty", "نموذج فارغ يُقبل كطلب صالح", "Formulaire vide accepté", "", bug, bugFr));
     else rows.push(finding("pass", "co-empty", "النموذج الفارغ يُرفض", "Formulaire vide refusé"));
 
     const ok = validateCheckout({ form: { name: "اختبار", phone: "12345678", address: "نواكشوط" }, open: true });
     if (!ok.ok)
       rows.push(
-        finding("fail", "co-valid", "طلب مكتمل يُرفض بالخطأ", "Commande complète refusée à tort", ok.code || "")
+        finding(
+          "fail",
+          "co-valid",
+          "طلب مكتمل يُرفض بالخطأ",
+          "Commande complète refusée à tort",
+          ok.code || "",
+          bug,
+          bugFr
+        )
       );
     else
       rows.push(
@@ -246,7 +296,9 @@ export function install(ctx) {
         "remote",
         "Supabase لا يرد على الكتالوج",
         "Supabase catalogue injoignable",
-        String(res.status)
+        String(res.status),
+        "راجع URL ومفتاح anon في config.js",
+        "Vérifiez URL et clé anon dans config.js"
       );
     } catch (error) {
       return finding(
@@ -254,7 +306,9 @@ export function install(ctx) {
         "remote",
         "فشل الاتصال بـ Supabase",
         "Échec réseau Supabase",
-        String(error?.message || error)
+        String(error?.message || error),
+        "تحقق من الشبكة ورابط Supabase",
+        "Vérifiez le réseau et l’URL Supabase"
       );
     } finally {
       clearTimeout(timer);
@@ -266,81 +320,101 @@ export function install(ctx) {
     const url = String(ctx.R.config?.supabaseUrl || ctx.CFG?.supabaseUrl || "").replace(/\/$/, "");
     const key = ctx.R.config?.supabaseAnonKey || ctx.CFG?.supabaseAnonKey || "";
     if (!url || !key) {
-      return [finding("lie", "remote-cfg", "الوضع بعيد بلا عنوان Supabase", "Mode distant sans URL Supabase")];
+      return [
+        finding(
+          "lie",
+          "remote-cfg",
+          "الوضع بعيد بلا عنوان Supabase",
+          "Mode distant sans URL Supabase",
+          "",
+          "املأ supabaseUrl و supabaseAnonKey في config.js",
+          "Renseignez supabaseUrl et supabaseAnonKey"
+        )
+      ];
     }
     return [await pingSupabase(url, key, ctx.R.CFG?.productsTable || "restore_products")];
   }
 
-  function probeErrors() {
+  function probeErrors(since) {
     const rows = typeof ctx.R.readErrors === "function" ? ctx.R.readErrors() : [];
-    const ours = rows.filter(isStoreError);
-    if (!ours.length) {
-      const ignored = rows.length ? `${rows.length} hors-app` : "";
-      return [finding("pass", "errors", "لا أخطاء من المتجر على هذا الجهاز", "Aucune erreur boutique", ignored)];
+    const verdict = errorVerdict(rows, since);
+    if (verdict.status === "fail") {
+      return [
+        finding(
+          "fail",
+          "errors",
+          `${verdict.rows.length} خطأ من المتجر أثناء هذا الفحص`,
+          `${verdict.rows.length} erreurs boutique pendant le test`,
+          verdict.rows[0]?.message || "",
+          "أصلح الملف الظاهر في الإعدادات → متقدم",
+          "Corrigez le fichier (Réglages → Avancé)"
+        )
+      ];
     }
-    return [
-      finding(
-        "fail",
-        "errors",
-        `${ours.length} خطأ مسجّل على الجهاز`,
-        `${ours.length} erreurs locales`,
-        ours[0]?.message || ""
-      )
-    ];
+    if (verdict.status === "lie") {
+      return [
+        finding(
+          "lie",
+          "errors-stale",
+          "أخطاء قديمة على الجهاز لم تتكرر في هذا الفحص",
+          "Erreurs anciennes non reproduites",
+          verdict.rows[0]?.message || "",
+          "من الإعدادات → متقدم: امسح سجل الأخطاء",
+          "Réglages → Avancé : effacez le journal"
+        )
+      ];
+    }
+    return [finding("pass", "errors", "لا أخطاء من المتجر في هذا الفحص", "Aucune erreur boutique sur ce passage")];
   }
 
   function labelOf(row) {
     return ctx.dashLang === "fr" ? row.fr : row.ar;
   }
 
-  function groupHTML(title, rows, tone) {
+  function fixOf(row) {
+    return ctx.dashLang === "fr" ? row.fixFr || "" : row.fixAr || "";
+  }
+
+  function rowHTML(row, index, numbered) {
+    const detail = row.detail ? `<small dir="ltr">${ctx.esc(row.detail)}</small>` : "";
+    const fix = fixOf(row) ? `<span class="site-test-do">${ctx.esc(fixOf(row))}</span>` : "";
+    const num = numbered ? `<span class="site-test-n">${index + 1}.</span> ` : "";
+    return `<div class="site-test-row is-${row.status}">${num}<strong>${ctx.esc(labelOf(row))}</strong>${detail}${fix}</div>`;
+  }
+
+  function groupHTML(title, rows, numbered) {
     if (!rows.length) return "";
-    const items = rows
-      .map((row) => {
-        const detail = row.detail ? `<small dir="ltr">${ctx.esc(row.detail)}</small>` : "";
-        return `<div class="site-test-row is-${tone}"><strong>${ctx.esc(labelOf(row))}</strong>${detail}</div>`;
-      })
-      .join("");
+    const items = rows.map((row, index) => rowHTML(row, index, numbered)).join("");
     return `<section class="site-test-group"><h4>${ctx.esc(title)} (${rows.length})</h4>${items}</section>`;
   }
 
-  function reportHTML(findings) {
-    const pass = findings.filter((row) => row.status === "pass");
-    const lie = findings.filter((row) => row.status === "lie");
-    const fail = findings.filter((row) => row.status === "fail");
-    return `
-      <div class="site-test-sum">
-        <div class="site-test-stat pass"><small>${ctx.dt("يعمل زي الفل", "Ça marche")}</small><strong>${pass.length}</strong></div>
-        <div class="site-test-stat lie"><small>${ctx.dt("يقول إنه يعمل ولا يعمل", "Dit OK, mais non")}</small><strong>${lie.length}</strong></div>
-        <div class="site-test-stat fail"><small>${ctx.dt("لا يعمل", "Ne marche pas")}</small><strong>${fail.length}</strong></div>
-      </div>
-      <p class="form-note">${ctx.dt("فحص للقراءة فقط: لا ينشر ولا يرسل طلبات ولا يغيّر بيانات التاجر.", "Lecture seule : ni publication, ni commande, ni modification.")}</p>
-      ${groupHTML(ctx.dt("لا يعمل أصلاً", "Ne marche pas"), fail, "fail")}
-      ${groupHTML(ctx.dt("يظهر أنه شغال وهو متعطل", "Semble OK mais cassé"), lie, "lie")}
-      ${groupHTML(ctx.dt("يشتغل زي الفل", "Fonctionne"), pass, "pass")}`;
+  function verdictCopy(verdict) {
+    if (verdict === "ready") return ctx.dt("جاهز — كل بند ثبت بدليل", "Prêt — chaque point a une preuve");
+    if (verdict === "lying") return ctx.dt("في أشياء تظهر جاهزة وهي متعطلة", "Des choses ont l’air OK mais non");
+    return ctx.dt("في أعطال لازم تتصلح قبل ما يشتري زبون", "Des pannes à corriger avant un achat");
   }
 
-  function reportText(findings) {
-    const pass = findings.filter((row) => row.status === "pass").length;
-    const lie = findings.filter((row) => row.status === "lie").length;
-    const fail = findings.filter((row) => row.status === "fail").length;
-    const lines = [
-      "SITE TEST",
-      `time ${new Date().toISOString()}`,
-      `score pass ${pass}  lie ${lie}  fail ${fail}  total ${findings.length}`,
-      "",
-      ...findings.map((row) => `${row.status.toUpperCase()}  ${row.id}  ${labelOf(row)}  ${row.detail || ""}`.trimEnd())
-    ];
-    return lines.join("\n");
+  function reportHTML(model) {
+    return `
+      <div class="site-test-sum">
+        <div class="site-test-stat fail"><small>${ctx.dt("لا يعمل", "Cassé")}</small><strong>${model.fail.length}</strong></div>
+        <div class="site-test-stat lie"><small>${ctx.dt("يظهر شغال", "Semble OK")}</small><strong>${model.lie.length}</strong></div>
+        <div class="site-test-stat pass"><small>${ctx.dt("ثبت بالدليل", "Prouvé")}</small><strong>${model.pass.length}</strong></div>
+      </div>
+      <p class="site-test-verdict is-${model.verdict}">${ctx.esc(verdictCopy(model.verdict))}</p>
+      <p class="form-note">${ctx.dt("يمشي مسار زبون ثم تاجر: لا ينشر ولا يرسل طلبات. ما يمرّر بند بلا دليل (حالة أو جلب أو محاكاة).", "Parcours client puis marchand. Lecture seule. Rien n’est marqué OK sans preuve.")}</p>
+      ${groupHTML(ctx.dt("يجب إصلاحه — بالترتيب", "À corriger — dans l’ordre"), model.fix, true)}
+      <details class="site-test-ok"${model.fix.length ? "" : " open"}>
+        <summary>${ctx.esc(ctx.dt(`تم التحقق (${model.pass.length})`, `Vérifié (${model.pass.length})`))}</summary>
+        ${groupHTML(ctx.dt("ثبت بالدليل", "Prouvé"), model.pass, false)}
+      </details>`;
   }
 
   async function runAll() {
+    const since = Date.now();
     const state = ctx.model || {};
-    const handle = (state.products || []).find((row) => row?.handle)?.handle || "";
-    const extras = {
-      remote: Boolean(ctx.R.remote),
-      sessionMode: ctx.session?.mode || ""
-    };
+    const handle = shopperHandle(state);
+    const extras = { remote: Boolean(ctx.R.remote), sessionMode: ctx.session?.mode || "" };
     const views = probeViews();
     const findings = [
       ...inspectState(state, extras),
@@ -350,11 +424,11 @@ export function install(ctx) {
       ...(await probePages(handle)),
       ...(await probeFiles([...SHELLS, ...collectAssetUrls(state)])),
       ...(await probeRemote()),
-      ...probeErrors()
+      ...probeErrors(since)
     ];
     const rank = { fail: 0, lie: 1, pass: 2 };
     findings.sort((a, b) => rank[a.status] - rank[b.status] || a.id.localeCompare(b.id));
-    return findings;
+    return reportModel(findings);
   }
 
   async function runSiteTest() {
@@ -363,18 +437,16 @@ export function install(ctx) {
     const footer = `<button type="button" class="btn btn-soft" data-action="copy-site-test">${ctx.dt("نسخ التقرير", "Copier le rapport")}</button><button type="button" class="btn btn-primary" data-action="close-modal">${ctx.dt("إغلاق", "Fermer")}</button>`;
     ctx.openModal(
       ctx.dt("Test", "Test"),
-      `<p class="site-test-wait">${ctx.dt("جارٍ تجريب الصفحات والشاشات والقواعد…", "Test des pages, écrans et règles…")}</p>`,
-      {
-        wide: true,
-        footer
-      }
+      `<p class="site-test-wait">${ctx.dt("يمشي مسار الزبون والصفحات والقواعد…", "Parcours client, pages et règles…")}</p>`,
+      { wide: true, footer }
     );
     try {
-      const findings = await runAll();
-      ctx.siteTestReport = reportText(findings);
+      const model = await runAll();
+      ctx.siteTestReport = reportText(model, labelOf, fixOf);
       const body = ctx.modalRoot.querySelector(".dash-modal-body");
-      if (body) body.innerHTML = reportHTML(findings);
-      else ctx.openModal(ctx.dt("Test", "Test"), reportHTML(findings), { wide: true, footer });
+      const html = reportHTML(model);
+      if (body) body.innerHTML = html;
+      else ctx.openModal(ctx.dt("Test", "Test"), html, { wide: true, footer });
     } catch (error) {
       ctx.siteTestReport = String(error?.message || error);
       const body = ctx.modalRoot.querySelector(".dash-modal-body");
