@@ -169,7 +169,7 @@ test("stale demo name and مجددة copy are scrubbed; apply-brand keeps the ba
   assert.match(brand, /never rewrite those files/);
   assert.equal(brand.includes('writeFileSync(P("assets/img/brand-logo'), false);
   assert.match(header, /logo-mark/);
-  assert.match(header, /fill="currentColor"/);
+  assert.match(header, /id="logo-grad"/);
   assert.match(header, /function logoSVG/);
   assert.match(header, /logo-words/);
   assert.equal(header.includes('<text class="logo-name"'), false);

@@ -56,7 +56,14 @@ export function install(ctx) {
     }
     // Mark and name are siblings — SVG <text> inherits dir=rtl and draws into the bag.
     return `<svg class="logo-mark" viewBox="0 8 64 64" width="40" height="40" aria-hidden="true">
-        <rect x="0" y="8" width="64" height="64" rx="16" fill="currentColor"/>
+        <defs>
+          <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--accent, #f85830)"/>
+            <stop offset="55%" stop-color="var(--highlight, #facc15)"/>
+            <stop offset="100%" stop-color="var(--purple, #d946ef)"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="8" width="64" height="64" rx="16" fill="url(#logo-grad)"/>
         <path d="M22 39c0-10.5 3-14 5.5-14s5.5 3.5 5.5 14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
         <path d="M31 39c0-10.5 3-14 5.5-14s5.5 3.5 5.5 14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
         <path d="M18.2 38.2h27.6c1.6 0 2.7 1.3 2.5 2.8l-2.1 18.6c-.3 2.2-2.1 3.8-4.3 3.8H22.1c-2.2 0-4-1.6-4.3-3.8l-2.1-18.6c-.2-1.5.9-2.8 2.5-2.8z" fill="#fff"/>

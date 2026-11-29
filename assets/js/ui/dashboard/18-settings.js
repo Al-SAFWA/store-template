@@ -47,7 +47,7 @@ export function install(ctx) {
             ${ctx.field(ctx.dt("الفاصل الزمني بين الطلبات (ثانية)", "Délai entre commandes (secondes)"), "settings.rateLimitSeconds", { type: "number" })}
             <div class="field"><label>${ctx.dt("قائمة الحظر (رقم في كل سطر)", "Liste de blocage (un numéro par ligne)")}</label><textarea data-blocklist rows="7" dir="ltr">${ctx.esc((settings.blocklist || []).join("\n"))}</textarea></div>
             <p class="form-note">${ctx.dt("تُطبق القائمة على أرقام الهواتف بصيغة 222XXXXXXXX.", "La liste s’applique aux numéros au format 222XXXXXXXX.")}</p>
-            ${ctx.directToggle(ctx.dt("طلب رمز تحقق OTP (قريبًا)", "Vérification OTP (bientôt)"), "settings.otp.enabled", settings.otp?.enabled)}
+            ${ctx.directToggle(ctx.dt("طلب رمز تحقق OTP (قريبًا)", "Vérification OTP (bientôt)"), "settings.otp.enabled", settings.otp?.enabled, { disabled: true })}
           </div></article>
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("المخزون والمنتجات", "Stock & produits")}</h3></div><div class="dash-card-body dash-form">
             ${ctx.field(ctx.dt("حد المخزون المنخفض", "Seuil de stock faible"), "settings.lowStockThreshold", { type: "number" })}

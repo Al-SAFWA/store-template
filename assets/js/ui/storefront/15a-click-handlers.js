@@ -37,6 +37,12 @@ function setLang(ctx, e, el) {
   e.preventDefault();
   if (el.dataset.setLang === ctx.R.lang) return;
   ctx.R.setLang(el.dataset.setLang);
+  try {
+    sessionStorage.setItem("restore_lang_swap", "1");
+  } catch {
+    /* private mode */
+  }
+  document.documentElement.classList.add("lang-leave");
   // 1.17.5 — the header flip is one tap, so it can happen while modules are still streaming in; reloading
   // mid-load aborts those requests (console "requestfailed"). Wait for the load event first.
   if (document.readyState === "complete") location.reload();
@@ -45,6 +51,7 @@ function setLang(ctx, e, el) {
 
 function toggleTheme(ctx, e) {
   e.preventDefault();
+  if (ctx.SET?.darkMode === false) return;
   const next = ctx.R.theme === "dark" ? "light" : "dark";
   ctx.R.setTheme(next);
   const label = next === "dark" ? ctx.t("light") : ctx.t("dark");

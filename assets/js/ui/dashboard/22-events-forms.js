@@ -22,13 +22,28 @@ export function install(ctx) {
     {
       match: (event) => /** @type {HTMLElement} */ (event.target).closest("[data-dash-lang]"),
       run: (event, button) => {
-        ctx.dashLang = button.dataset.dashLang === "fr" ? "fr" : "ar";
-        localStorage.setItem(ctx.LS_DASH_LANG, ctx.dashLang);
-        document.documentElement.lang = ctx.dashLang;
-        document.documentElement.dir = ctx.dashLang === "ar" ? "rtl" : "ltr";
-        if (ctx.session?.mustChange) ctx.renderPasswordChange();
-        else if (ctx.session) ctx.renderShell();
-        else ctx.renderLogin();
+        const next = button.dataset.dashLang === "fr" ? "fr" : "ar";
+        const html = document.documentElement;
+        const reduce =
+          html.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const apply = () => {
+          ctx.dashLang = next;
+          localStorage.setItem(ctx.LS_DASH_LANG, ctx.dashLang);
+          html.lang = ctx.dashLang;
+          html.dir = ctx.dashLang === "ar" ? "rtl" : "ltr";
+          html.classList.remove("lang-leave");
+          html.classList.add("lang-enter");
+          if (ctx.session?.mustChange) ctx.renderPasswordChange();
+          else if (ctx.session) ctx.renderShell();
+          else ctx.renderLogin();
+          window.setTimeout(() => html.classList.remove("lang-enter"), 420);
+        };
+        if (reduce) {
+          apply();
+          return;
+        }
+        html.classList.add("lang-leave");
+        window.setTimeout(apply, 180);
       }
     },
     {

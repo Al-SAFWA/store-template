@@ -39,10 +39,13 @@ export function install(ctx) {
     if (!editPath && !path) return;
     const target = editPath ? ctx.editBuffer : ctx.model;
     if (!target) return;
-    ctx.setPath(target, editPath || path, nodeValue(node));
+    const value = nodeValue(node);
+    ctx.setPath(target, editPath || path, value);
     // No DOM re-render while typing: the draft is saved in the background.
     if (editPath) return;
     applyLiveColor(path);
+    if (path === "settings.darkMode") ctx.R.setTheme(value ? "dark" : "light");
+    if (path === "settings.animations") document.documentElement.dataset.motion = value ? "on" : "off";
     ctx.saveDraftSoon();
   }
 
@@ -118,7 +121,8 @@ export function install(ctx) {
     if (data.couponActive != null) return setCouponActive(node);
     if (data.orderStatus) return handleOrderStatus(node);
     const spec = INDEXED_TOGGLES.find((entry) => data[entry.key] != null);
-    if (spec) applyIndexedToggle(spec, data[spec.key], node);
+    if (spec) return applyIndexedToggle(spec, data[spec.key], node);
+    if (data.path) return handleField(node);
   }
 
   function handleLines(node) {

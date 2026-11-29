@@ -8,19 +8,21 @@
   const LS_STORE = "restore_store_theme_vars_v1";
   const HEX = /^#[0-9A-Fa-f]{6}$/;
   const RGBA = /^(?:#[0-9A-Fa-f]{6}|rgba?\()/;
-  const ALLOWED = {
+  const PALETTE = {
     "--bg-1": HEX,
     "--bg-2": HEX,
     "--bg-3": HEX,
     "--accent": HEX,
     "--on-accent": HEX,
     "--highlight": HEX,
+    "--input-bg": HEX,
+    "--input-text": HEX
+  };
+  const DERIVED = {
     "--text-main": HEX,
     "--text-sub": /^(?:#[0-9A-Fa-f]{6}|rgba?\(|color-mix\()/,
     "--card-bg": RGBA,
     "--card-border": RGBA,
-    "--input-bg": HEX,
-    "--input-text": HEX,
     "--media-bg": RGBA
   };
 
@@ -34,13 +36,17 @@
   let theme =
     localStorage.getItem(LS_THEME) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
+  function paintKeys(raw, keys) {
+    Object.keys(keys).forEach((name) => {
+      const value = raw[name];
+      if (typeof value === "string" && keys[name].test(value)) html.style.setProperty(name, value);
+    });
+  }
+
   function paintCache(raw) {
     if (!raw || typeof raw !== "object") return;
-    if (raw.mode === "dark" || raw.mode === "light") theme = raw.mode;
-    Object.keys(ALLOWED).forEach((name) => {
-      const value = raw[name];
-      if (typeof value === "string" && ALLOWED[name].test(value)) html.style.setProperty(name, value);
-    });
+    paintKeys(raw, PALETTE);
+    if (raw.mode === theme) paintKeys(raw, DERIVED);
     const paint = theme === "light" ? raw["--bg-1"] : raw["--bg-3"];
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta && HEX.test(String(paint || ""))) meta.setAttribute("content", paint);
@@ -55,6 +61,14 @@
   }
 
   html.dataset.theme = theme;
+  try {
+    if (sessionStorage.getItem("restore_lang_swap")) {
+      html.classList.add("lang-enter");
+      sessionStorage.removeItem("restore_lang_swap");
+    }
+  } catch {
+    /* private mode */
+  }
 
   const preconnect = (href, cross) => {
     const link = document.createElement("link");

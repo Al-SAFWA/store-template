@@ -404,7 +404,9 @@ export function createDefaultState(ctx) {
       lowStockThreshold: 2,
       autoHideOutOfStock: true,
       pwa: true,
-      fakeData: true
+      fakeData: true,
+      darkMode: true,
+      animations: true
     };
   }
 

@@ -5,6 +5,7 @@ import {
   CUSTOM_THEME_ID,
   DEFAULT_THEME_ID,
   THEMES,
+  applyVisitorMode,
   autoFixCustom,
   contrastRatio,
   isHex,
@@ -72,6 +73,33 @@ test("auto-fix darkens a too-light custom dark background so text passes", () =>
 
 test("Hamas violet onAccent was darkened for button contrast", () => {
   assert.equal(THEMES[0].onAccent.toUpperCase(), "#1C1917");
+});
+
+test("visitor light mode lightens a dark store palette without dropping the accent", () => {
+  const base = resolveTheme(DEFAULT_THEME_ID);
+  const light = applyVisitorMode(base, "light");
+  assert.equal(base.mode, "dark");
+  assert.equal(light.mode, "light");
+  assert.equal(light.accent, base.accent);
+  assert.equal(light.id, base.id);
+  assert.notEqual(light.bg1, base.bg1);
+  const same = applyVisitorMode(base, "dark");
+  assert.equal(same, base);
+});
+
+test("visitor dark mode darkens a light store palette", () => {
+  const base = resolveTheme("classic-light");
+  const dark = applyVisitorMode(base, "dark");
+  assert.equal(base.mode, "light");
+  assert.equal(dark.mode, "dark");
+  assert.equal(dark.accent, base.accent);
+  assert.notEqual(dark.bg3, base.bg3);
+});
+
+test("theme-init does not let the store cache overwrite the visitor night/day preference", () => {
+  const src = readFileSync(new URL("../assets/js/theme-init.js", import.meta.url), "utf8");
+  assert.equal(src.includes("theme = raw.mode"), false);
+  assert.match(src, /restore_lang_swap/);
 });
 
 test("storefront pages load themes.css", () => {

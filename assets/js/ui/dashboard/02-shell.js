@@ -331,9 +331,11 @@ export function install(ctx) {
       renderShell();
       return;
     }
+    view.classList.remove("dash-view-in");
     view.innerHTML = localAccountWarningHTML() + routeView();
     restoreDashTab(view);
     syncRouteChrome();
+    requestAnimationFrame(() => view.classList.add("dash-view-in"));
     if (ctx.route === "orders")
       setTimeout(() => localStorage.setItem("restore_orders_seen_v1", String(ctx.newOrdersCount())), 800);
   }

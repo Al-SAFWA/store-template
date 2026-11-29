@@ -220,6 +220,28 @@ export function resolveTheme(id, custom) {
   return themeById(id || DEFAULT_THEME_ID);
 }
 
+/** Visitor night/day overlay. Store palettes keep their accent; backgrounds follow the shopper toggle. */
+export function applyVisitorMode(theme, mode) {
+  const visitor = mode === "light" ? "light" : "dark";
+  if (!theme || visitor === theme.mode) return theme;
+  if (visitor === "light") {
+    return {
+      ...theme,
+      mode: "light",
+      bg1: mixHex(theme.bg1, "#F8FAFC", 0.84),
+      bg2: mixHex(theme.bg2, "#F1F5F9", 0.86),
+      bg3: mixHex(theme.bg3, "#E2E8F0", 0.8)
+    };
+  }
+  return {
+    ...theme,
+    mode: "dark",
+    bg1: mixHex(theme.bg1, "#0F172A", 0.58),
+    bg2: mixHex(theme.bg2, "#020617", 0.62),
+    bg3: mixHex(theme.bg3, "#020617", 0.72)
+  };
+}
+
 export function textOn(theme) {
   return theme.mode === "dark" ? WHITE : LIGHT_TEXT;
 }
