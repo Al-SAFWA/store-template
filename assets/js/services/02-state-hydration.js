@@ -36,36 +36,39 @@ export function install(ctx) {
     };
   }
 
+  function visitorMode() {
+    if (ctx.state.settings.darkMode === false) return "light";
+    return ctx.theme === "dark" ? "dark" : "light";
+  }
+
+  function applyDashboardColors(html, colors) {
+    if (colors.primary) html.style.setProperty("--orange", colors.primary);
+    if (colors.purple) html.style.setProperty("--purple", colors.purple);
+    if (colors.ink && ctx.theme !== "dark") html.style.setProperty("--ink", colors.ink);
+    else html.style.removeProperty("--ink");
+    if (colors.lavender && ctx.theme !== "dark") html.style.setProperty("--lav", colors.lavender);
+    else html.style.removeProperty("--lav");
+  }
+
   function applyDocument() {
     const html = document.documentElement;
     const dashboard = document.body?.dataset.page === "dashboard";
-    if (!dashboard) {
+    if (dashboard) {
+      html.dataset.theme = ctx.theme;
+      applyDashboardColors(html, resolvedColors());
+    } else {
       html.lang = ctx.lang;
       html.dir = ctx.lang === "ar" ? "rtl" : "ltr";
       html.dataset.lang = ctx.lang;
-    }
-    if (!dashboard) {
-      const resolved = resolveTheme(ctx.state.settings.themeId, ctx.state.settings.customTheme);
-      const visitor =
-        ctx.state.settings.darkMode === false ? "light" : ctx.theme === "dark" ? "dark" : "light";
-      applyTheme(resolved, { persist: true, visitorMode: visitor });
-    } else {
-      html.dataset.theme = ctx.theme;
+      applyTheme(resolveTheme(ctx.state.settings.themeId, ctx.state.settings.customTheme), {
+        persist: true,
+        visitorMode: visitorMode()
+      });
     }
     html.dataset.motion = ctx.state.settings.animations === false ? "off" : "on";
-    const colors = resolvedColors();
-    if (dashboard) {
-      if (colors.primary) html.style.setProperty("--orange", colors.primary);
-      if (colors.ink && ctx.theme !== "dark") html.style.setProperty("--ink", colors.ink);
-      else html.style.removeProperty("--ink");
-      if (colors.purple) html.style.setProperty("--purple", colors.purple);
-      if (colors.lavender && ctx.theme !== "dark") html.style.setProperty("--lav", colors.lavender);
-      else html.style.removeProperty("--lav");
-    }
     if (ctx.state.settings.radius != null) html.style.setProperty("--radius", `${ctx.state.settings.radius}px`);
     const font = ctx.state.settings.font || "Montserrat";
-    const fontStack = FONT_STACKS[font] || FONT_STACKS["Montserrat"];
-    html.style.setProperty("--font-main", fontStack);
+    html.style.setProperty("--font-main", FONT_STACKS[font] || FONT_STACKS.Montserrat);
   }
 
   function isStaleRestoreDemo(saved) {
