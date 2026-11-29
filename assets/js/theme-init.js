@@ -33,7 +33,7 @@
   html.dataset.lang = lang;
 
   const isDash = /dashboard\.html(?:$|\?)/.test(location.pathname);
-  let theme =
+  const theme =
     localStorage.getItem(LS_THEME) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
   function paintKeys(raw, keys) {
