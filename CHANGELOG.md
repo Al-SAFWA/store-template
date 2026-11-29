@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.41 — 2026-11-29
+
+- Keep typed banner, coupon and offer copy after save and remote overlay.
+- Match store colors to the purple product-card backgrounds.
+- Add Hamas Phone store themes (10 presets plus a custom builder).
+
 ## 1.18.40 — 2026-11-29
 
 - Keep typed banner, coupon and offer copy after save and remote overlay.

@@ -38,7 +38,7 @@ export function install(ctx) {
     return `<section class="hero" id="hero" aria-label="${ctx.esc(ctx.L(ctx.SET.tagline))}">
       ${slides
         .map((slide, i) => {
-          const image = LEGACY_HERO[slide.image] || slide.image || "assets/products/smartphone-pro-128.jpg";
+          const image = LEGACY_HERO[slide.image] || slide.image || "assets/products/smartphone-pro-128.svg";
           const light = slide.dark === false;
           return `<div class="hero-slide hero-banner ${light ? "hero-light" : "hero-dark"}${i === 0 ? " active" : ""} u-tint" data-sv="bg:${ctx.esc(slide.bg || "linear-gradient(135deg,#1e3a8a,#2563eb)")}">
           <div class="container hero-inner">
