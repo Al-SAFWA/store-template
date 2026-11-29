@@ -30,6 +30,7 @@ export function bindBrokenImages() {
         return;
       }
       img.dataset.fb = "1";
+      img.addEventListener("load", () => img.classList.add("is-ready"), { once: true });
       img.src = next;
     },
     true

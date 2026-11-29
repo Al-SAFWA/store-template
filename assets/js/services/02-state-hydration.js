@@ -46,10 +46,13 @@ export function install(ctx) {
     }
     if (!dashboard) {
       const resolved = resolveTheme(ctx.state.settings.themeId, ctx.state.settings.customTheme);
-      applyTheme(resolved, { persist: true });
+      const visitor =
+        ctx.state.settings.darkMode === false ? "light" : ctx.theme === "dark" ? "dark" : "light";
+      applyTheme(resolved, { persist: true, visitorMode: visitor });
     } else {
       html.dataset.theme = ctx.theme;
     }
+    html.dataset.motion = ctx.state.settings.animations === false ? "off" : "on";
     const colors = resolvedColors();
     if (dashboard) {
       if (colors.primary) html.style.setProperty("--orange", colors.primary);

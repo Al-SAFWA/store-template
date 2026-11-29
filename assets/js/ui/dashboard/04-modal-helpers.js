@@ -160,8 +160,9 @@ export function install(ctx) {
   function editToggle(label, path, checked) {
     return `<div class="check-row"><label class="toggle"><input type="checkbox" data-edit-path="${ctx.esc(path)}" ${checked ? "checked" : ""}><span></span></label><span>${ctx.esc(label)}</span></div>`;
   }
-  function directToggle(label, path, checked) {
-    return `<div class="check-row"><label class="toggle"><input type="checkbox" data-path="${ctx.esc(path)}" data-type="bool" ${checked ? "checked" : ""}><span></span></label><span>${ctx.esc(label)}</span></div>`;
+  function directToggle(label, path, checked, extra = {}) {
+    const disabled = extra.disabled ? "disabled" : "";
+    return `<div class="check-row${extra.disabled ? " is-disabled" : ""}"><label class="toggle"><input type="checkbox" data-path="${ctx.esc(path)}" data-type="bool" ${checked ? "checked" : ""} ${disabled}><span></span></label><span>${ctx.esc(label)}</span></div>`;
   }
   function imageEditor(label, path, value = "") {
     return `<div class="field"><label>${ctx.esc(label)}</label><div class="image-field">

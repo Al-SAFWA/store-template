@@ -1,7 +1,7 @@
 // @ts-check
 /* Writes a resolved store theme onto the document (storefront only). */
 
-import { THEME_CACHE_KEY, themeVars } from "../domain/themes.js";
+import { THEME_CACHE_KEY, applyVisitorMode, themeVars } from "../domain/themes.js";
 
 export function cacheTheme(theme) {
   const vars = themeVars(theme);
@@ -18,14 +18,15 @@ function isDashboard() {
   return /dashboard\.html(?:$|\?)/.test(location.pathname);
 }
 
-export function applyTheme(theme, { persist = true } = {}) {
+export function applyTheme(theme, { persist = true, visitorMode } = {}) {
   if (isDashboard()) return theme;
+  const painted = visitorMode ? applyVisitorMode(theme, visitorMode) : theme;
   const html = document.documentElement;
-  const vars = persist ? cacheTheme(theme) : themeVars(theme);
-  html.dataset.theme = theme.mode;
+  const vars = persist ? cacheTheme(painted) : themeVars(painted);
+  html.dataset.theme = painted.mode;
   html.dataset.storeTheme = theme.id;
   for (const [name, value] of Object.entries(vars)) html.style.setProperty(name, value);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme.mode === "light" ? theme.bg1 : theme.bg3);
-  return theme;
+  if (meta) meta.setAttribute("content", painted.mode === "light" ? painted.bg1 : painted.bg3);
+  return painted;
 }
