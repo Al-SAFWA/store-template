@@ -17,6 +17,9 @@
   --glow: color-mix(in srgb, var(--accent) 35%, transparent);
   --media-bg: rgba(20, 12, 60, .35);
   --input-placeholder: #6b6b6b;
+  --glass: blur(26px) saturate(1.65);
+  --glass-bg: rgba(255, 255, 255, .18);
+  --glass-border: rgba(255, 255, 255, .42);
 }
 
 html[data-theme="light"] {
@@ -26,6 +29,9 @@ html[data-theme="light"] {
   --card-border: rgba(15, 23, 42, .1);
   --glow: color-mix(in srgb, var(--accent) 12%, transparent);
   --media-bg: rgba(15, 23, 42, .06);
+  --glass: blur(22px) saturate(1.4);
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-border: rgba(255, 255, 255, .78);
 }
 
 body:not([data-page="dashboard"]) {
@@ -33,7 +39,7 @@ body:not([data-page="dashboard"]) {
   --surface: var(--card-bg);
   --surface-2: color-mix(in srgb, var(--bg-2) 28%, transparent);
   --surface-3: color-mix(in srgb, var(--bg-3) 22%, transparent);
-  --header-bg: color-mix(in srgb, var(--bg-1) 78%, transparent);
+  --header-bg: color-mix(in srgb, var(--bg-1) 28%, transparent);
   --ink: var(--text-main);
   --text: var(--text-main);
   --muted: var(--text-sub);
@@ -66,9 +72,10 @@ body:not([data-page="dashboard"]) .hero {
 
 body:not([data-page="dashboard"]) .site-header {
   background: var(--header-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--card-border);
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .12);
 }
 
 body:not([data-page="dashboard"]) h1,
@@ -100,26 +107,43 @@ body:not([data-page="dashboard"]) .product-card,
 body:not([data-page="dashboard"]) .cat-card,
 body:not([data-page="dashboard"]) .search-panel,
 body:not([data-page="dashboard"]) .drawer,
+body:not([data-page="dashboard"]) .menu-drawer,
 body:not([data-page="dashboard"]) .cart-drawer,
 body:not([data-page="dashboard"]) .checkout-block,
 body:not([data-page="dashboard"]) .modal,
-body:not([data-page="dashboard"]) .account-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
+body:not([data-page="dashboard"]) .account-card,
+body:not([data-page="dashboard"]) .search,
+body:not([data-page="dashboard"]) .see-all,
+body:not([data-page="dashboard"]) .carousel-arrow {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: 16px;
+  backdrop-filter: var(--glass);
+  -webkit-backdrop-filter: var(--glass);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    0 18px 44px rgba(12, 6, 28, .22);
 }
 
-html[data-theme="dark"] body:not([data-page="dashboard"]) .product-card,
-html[data-theme="dark"] body:not([data-page="dashboard"]) .cat-card,
-html[data-theme="dark"] body:not([data-page="dashboard"]) .search-panel,
-html[data-theme="dark"] body:not([data-page="dashboard"]) .cart-drawer,
-html[data-theme="dark"] body:not([data-page="dashboard"]) .checkout-block {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+body:not([data-page="dashboard"]) .drawer,
+body:not([data-page="dashboard"]) .menu-drawer,
+body:not([data-page="dashboard"]) .search-panel {
+  background: color-mix(in srgb, var(--glass-bg) 70%, rgba(20, 8, 36, .28));
+  backdrop-filter: blur(32px) saturate(1.75);
+  -webkit-backdrop-filter: blur(32px) saturate(1.75);
+}
+
+body:not([data-page="dashboard"]) .product-card:hover {
+  border-color: color-mix(in srgb, var(--glass-border) 70%, var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    0 22px 50px rgba(12, 6, 28, .28);
 }
 
 html[data-theme="light"] body:not([data-page="dashboard"]) .product-card {
-  box-shadow: 0 10px 28px rgba(15, 23, 42, .08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    0 14px 36px rgba(15, 23, 42, .1);
 }
 
 body:not([data-page="dashboard"]) .btn-primary,
@@ -159,17 +183,41 @@ body:not([data-page="dashboard"]) .announcement {
 }
 
 body:not([data-page="dashboard"]) .search {
-  background: color-mix(in srgb, var(--input-bg) 88%, var(--bg-1));
-  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--glass-bg) 80%, transparent);
+  border: 1px solid var(--glass-border);
+}
+
+body:not([data-page="dashboard"]) .lang-current,
+body:not([data-page="dashboard"]) .country,
+body:not([data-page="dashboard"]) .icon-btn {
+  background: color-mix(in srgb, var(--glass-bg) 75%, transparent);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body:not([data-page="dashboard"]) .product-card,
+  body:not([data-page="dashboard"]) .cat-card,
+  body:not([data-page="dashboard"]) .drawer,
+  body:not([data-page="dashboard"]) .search-panel,
+  body:not([data-page="dashboard"]) .site-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in srgb, var(--bg-2) 72%, #1a1028);
+  }
 }
 
 body:not([data-page="dashboard"]) .field input,
 body:not([data-page="dashboard"]) .field select,
 body:not([data-page="dashboard"]) .field textarea,
-body:not([data-page="dashboard"]) .search input,
 body:not([data-page="dashboard"]) .search-panel-head input {
   background: var(--input-bg);
   color: var(--input-text);
+}
+body:not([data-page="dashboard"]) .search input {
+  background: transparent;
+  color: var(--text-main);
 }
 
 body:not([data-page="dashboard"]) .search input::placeholder,
