@@ -1,14 +1,26 @@
 # Bugs
 
-## BUG-STORENAME-STALE (P0) — hypothesized, to be proven in phase 1
+## BUG-STORENAME-STALE (P0) — fixed on mock (backend B)
 
-- Repro: dashboard → بيانات متجري → set Arabic name to «متجر التجربة» → publish → reload.
-- Expected: name remains.
-- Actual (code): `hydrate` → `scrubStorefrontCopy` → `scrubI18nName` uses `STALE_NAME = /تجربة|تجريبي|…/` as a substring, so any name containing تجربة becomes «المتجر».
-- Files: `assets/js/services/01-default-content.js`
-- Not yet claimed fixed (phase 0).
+- Repro: dashboard → بيانات متجري → Arabic name «متجر التجربة» → نشر → reload.
+- Before: field and sidebar became «المتجر» (`OWN-STORENAME-009` fail, `screenshots/before/OWN-STORENAME-009.jpg`).
+- After: field and sidebar keep «متجر التجربة» (`OWN-STORENAME-009` pass, `screenshots/after/OWN-STORENAME-009.jpg`).
+- Cause: `scrubI18nName` used substring `STALE_NAME = /تجربة|تجريبي|…/`.
+- Fix: anchor to exact leftover labels `/^(تجربة|تجريبي|المرابطون|Demo Store|Demo One)$/i` in `assets/js/services/01-default-content.js`.
+- Not proven: production Supabase persist (`qa:live` not run).
 
-## BUG-TEST-BUTTON (P1) — to be proven in phase 1
+## BUG-TEST-BUTTON (P1) — not a bug on this tree
 
-- Overview button `data-action="run-site-test"` calls `runSiteTest()`. If the modal stays on the wait copy or throws, that is the bug.
-- Files: `assets/js/ui/dashboard/03-overview.js`, `25-site-test.js`, `22c-actions-forms.js`
+- Overview `data-action="run-site-test"` → `runSiteTest()`. Modal with 29 proven / 0 lying / 0 broken.
+- `OWN-TEST-001` pass before and after. Screenshot `screenshots/after/OWN-TEST-001.jpg`.
+
+## BUG-STORENAME-HTML (P2, pre-existing, not fixed)
+
+- `OWN-STORENAME-007`: payload `<img src=x onerror=alert(1)>` is stored as the input value after reload.
+- Storefront name rendering goes through `ctx.esc` (header aria-label, hero eyebrow, footer). Execution on the shop was not observed; the harness still fails because the saved string contains `<img`.
+- Out of scope of أ/ب. Test left failing on purpose.
+
+## Themes
+
+- No new product bug. System already in `assets/js/domain/themes.js` + Appearance. Dashboard has no `themes.css` by design (`body:not([data-page="dashboard"])`).
+- Leftover `#2563eb` in `dashboard.css`, demo SVGs, and product color chips is pre-existing, not the storefront theme tokens.
