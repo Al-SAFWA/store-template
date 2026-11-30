@@ -17,7 +17,7 @@ export function install(ctx) {
     setTheme
   });
   // Default state builders live in 01a-default-state.js; hydrate merges saved data over them.
-  const STALE_NAME = /تجربة|تجريبي|المرابطون|Demo Store|Demo One/i;
+  const STALE_NAME = /^(تجربة|تجريبي|المرابطون|Demo Store|Demo One)$/i;
   const FRESH_NAME = { ar: "المتجر", fr: "Boutique" };
   if (typeof window !== "undefined" && window.BRAND?.name) {
     const ar = String(window.BRAND.name.ar || "");
