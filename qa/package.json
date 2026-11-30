@@ -1,0 +1,12 @@
+{
+  "name": "restore-qa",
+  "private": true,
+  "type": "module",
+  "description": "Isolated QA harness. Does not add dependencies to the store package.json.",
+  "scripts": {
+    "qa": "node run.mjs",
+    "qa:before": "QA_PHASE=before node run.mjs",
+    "qa:after": "QA_PHASE=after node run.mjs",
+    "qa:live": "node live.mjs"
+  }
+}
