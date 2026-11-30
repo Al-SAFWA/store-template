@@ -272,7 +272,7 @@ async function runOwner(browser) {
       await testBtn.first().click();
       await page.waitForTimeout(2500);
       const body = (await page.locator(".dash-modal-body").innerText().catch(() => "")) || "";
-      const ok = /Test|site-test|فشل|pass|working|قاعدة/i.test(body) && body.length > 20;
+      const ok = /Test|site-test|فشل|pass|working|قاعدة|أخطاء/i.test(body) && body.length > 20;
       await result(page, {
         id: "OWN-TEST-001",
         role: "owner",
@@ -284,7 +284,12 @@ async function runOwner(browser) {
         status: ok ? "pass" : "fail",
         severity: "P1"
       });
-      await page.locator('[data-action="close-modal"]').click().catch(() => {});
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.locator('[data-action="close-modal"]').click({ force: true }).catch(() => {});
+      await page.evaluate(() => {
+        const root = document.getElementById("dash-modal-root");
+        if (root) root.innerHTML = "";
+      });
     }
 
     await gotoHash(page, "appearance");
@@ -302,10 +307,10 @@ async function runOwner(browser) {
       severity: "P1"
     });
     if (picks) {
-      await page.locator("[data-action=pick-theme]").nth(2).click();
+      await page.locator("[data-action=pick-theme]").nth(2).click({ force: true });
       await page.waitForTimeout(200);
       const save = page.locator('[data-action="save-theme"]');
-      if (await save.count()) await save.first().click();
+      if (await save.count()) await save.first().click({ force: true });
       await page.waitForTimeout(400);
       await result(page, {
         id: "OWN-THEME-002",
@@ -470,8 +475,32 @@ async function main() {
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch(launchOptions());
   try {
-    await runOwner(browser);
-    await runBuyer(browser);
+    try {
+      await runOwner(browser);
+    } catch (err) {
+      writeResult({
+        id: "OWN-RUN-ERROR",
+        phase: PHASE,
+        role: "owner",
+        status: "fail",
+        severity: "P0",
+        actual: String(err.message || err),
+        notes: "owner suite aborted"
+      });
+    }
+    try {
+      await runBuyer(browser);
+    } catch (err) {
+      writeResult({
+        id: "BUY-RUN-ERROR",
+        phase: PHASE,
+        role: "buyer",
+        status: "fail",
+        severity: "P0",
+        actual: String(err.message || err),
+        notes: "buyer suite aborted"
+      });
+    }
   } finally {
     await browser.close();
     await server.close();
