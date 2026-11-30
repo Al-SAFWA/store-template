@@ -165,6 +165,7 @@ test("stale demo name and مجددة copy are scrubbed; apply-brand keeps the ba
   assert.match(hydrate, /withoutRenewedWord/);
   assert.match(hydrate, /المتجر/);
   assert.match(hydrate, /STALE_NAME/);
+  assert.match(hydrate, /STALE_NAME = \/\^\(/, "only exact leftover demo names are wiped");
   const brand = readFileSync(new URL("../scripts/apply-brand.mjs", import.meta.url), "utf8");
   assert.match(brand, /never rewrite those files/);
   assert.equal(brand.includes('writeFileSync(P("assets/img/brand-logo'), false);
