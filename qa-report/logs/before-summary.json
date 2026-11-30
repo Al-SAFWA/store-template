@@ -1,0 +1,53 @@
+{
+  "phase": "before",
+  "backend": "B",
+  "durationMs": 171622,
+  "tally": {
+    "pass": 34,
+    "fail": 2,
+    "blocked": 0,
+    "not-tested": 0
+  },
+  "blockedHosts": [
+    "fonts.googleapis.com"
+  ],
+  "inventory": 1247,
+  "coveredIds": [
+    "OWN-LOGIN-001",
+    "OWN-LOGIN-002",
+    "OWN-LOGIN-003",
+    "OWN-LOGIN-005",
+    "OWN-STORENAME-000",
+    "OWN-STORENAME-001",
+    "OWN-STORENAME-003",
+    "OWN-STORENAME-004",
+    "OWN-STORENAME-006",
+    "OWN-STORENAME-007",
+    "OWN-STORENAME-009",
+    "OWN-TEST-001",
+    "OWN-THEME-001",
+    "OWN-THEME-002",
+    "OWN-LOGIN-004",
+    "OWN-LOGIN-006",
+    "BUY-HOME-001-mobile",
+    "BUY-OVERFLOW-001-mobile",
+    "BUY-CAT-001-mobile",
+    "BUY-PDP-001-mobile",
+    "BUY-CHECKOUT-001-mobile",
+    "BUY-404-001-mobile",
+    "BUY-HOME-001-tablet",
+    "BUY-OVERFLOW-001-tablet",
+    "BUY-CAT-001-tablet",
+    "BUY-PDP-001-tablet",
+    "BUY-CHECKOUT-001-tablet",
+    "BUY-404-001-tablet",
+    "BUY-HOME-001-desktop",
+    "BUY-OVERFLOW-001-desktop",
+    "BUY-CAT-001-desktop",
+    "BUY-PDP-001-desktop",
+    "BUY-CHECKOUT-001-desktop",
+    "BUY-404-001-desktop",
+    "BUY-THEME-001",
+    "BUY-WA-001"
+  ]
+}
