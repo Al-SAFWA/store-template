@@ -8,6 +8,7 @@ import {
   errorVerdict,
   shopperHandle
 } from "../assets/js/domain/site-test.js";
+import { concealSeedDemos, isSeedDemo } from "../assets/js/domain/seed-demo.js";
 import { pageShell, reportModel, reportText } from "../assets/js/domain/site-test-report.js";
 
 const overview = readFileSync(new URL("../assets/js/ui/dashboard/03-overview.js", import.meta.url), "utf8");
@@ -120,6 +121,29 @@ test("inspectState: auto-hide means sold-out products are not a storefront lie",
   );
   assert.ok(!rows.some((row) => row.id === "sold-out-listed"));
   assert.ok(rows.some((row) => row.id === "sellable" && row.status === "pass"));
+});
+
+test("concealSeedDemos unlists seed SKUs on remote so shoppers and Test no longer see them", () => {
+  const seed = {
+    handle: "smartphone-pro-128",
+    title: "Smartphone Pro 128 GB",
+    vendor: "Demo Mobile",
+    price: 9000,
+    stock: 4,
+    available: true,
+    active: true,
+    image: "assets/img/cats/phones.jpg",
+    collections: ["phones"]
+  };
+  const state = sample({ products: [seed, sample().products[0]] });
+  assert.equal(isSeedDemo(seed), true);
+  concealSeedDemos(state.products, true);
+  assert.equal(seed.active, false);
+  const rows = inspectState(state, { remote: true });
+  assert.ok(!rows.some((row) => row.id === "fake-data"));
+  concealSeedDemos([seed], false);
+  seed.active = true;
+  concealSeedDemos(null, true);
 });
 
 test("inspectState: remote seed catalog is a lie; custom catalog is not", () => {

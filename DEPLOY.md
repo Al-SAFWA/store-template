@@ -18,6 +18,27 @@ No new environment variables. Do not paste keys into this repo.
 
 4. No service_role key belongs in `config.js`. Anon URL/key are injected by your existing `build-config.mjs` / host env.
 
+## Hide leftover Demo products (Test `fake-data` lie)
+
+The live Test flags listed seed SKUs (`Smartphone Pro 128 GB`, `Smartphone Lite 64 GB`, vendor starting with Demo). Preview, then unlist:
+
+```sql
+select handle, brand, title, active
+from public.restore_products
+where handle in ('smartphone-pro-128', 'smartphone-lite-64', 'android-flagship-256')
+   or coalesce(brand, '') ~* '^demo[[:space:]]';
+
+update public.restore_products
+set active = false
+where active = true
+  and (
+    handle in ('smartphone-pro-128', 'smartphone-lite-64', 'android-flagship-256')
+    or coalesce(brand, '') ~* '^demo[[:space:]]'
+  );
+```
+
+After this JS lands, a remote store also unlists those rows in memory even before the SQL. SQL is what actually updates the database.
+
 ## After the production project has the new commit
 
 1. Open the storefront: header uses the saved theme with no white flash (hamas-violet if nothing is saved).

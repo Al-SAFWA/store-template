@@ -20,6 +20,14 @@
 - Storefront name rendering goes through `ctx.esc` (header aria-label, hero eyebrow, footer). Execution on the shop was not observed; the harness still fails because the saved string contains `<img`.
 - Out of scope of أ/ب. Test left failing on purpose.
 
+## BUG-FAKE-DATA (P1) — live Test lie, 2026-11-30
+
+- Live report: 29 pass / 1 lie / 0 fail. `fake-data` saw `Smartphone Pro 128 GB · Smartphone Lite 64 GB` while `mode-remote` was pass.
+- Detector in `inspectFakeData` is correct; do not weaken it.
+- Client: `concealSeedDemos` on hydrate when `REMOTE` sets `active: false` on seed SKUs so shoppers and Test no longer list them.
+- Persist: owner SQL in `DEPLOY.md` (this sandbox’s Supabase account is not the live store project).
+- Local demo (no Supabase) still shows seed products.
+
 ## Themes
 
 - No new product bug. System already in `assets/js/domain/themes.js` + Appearance. Dashboard has no `themes.css` by design (`body:not([data-page="dashboard"])`).

@@ -6,6 +6,7 @@ import { applyChannelsToSettings } from "../domain/channels.js";
 import { stampCatalogImages } from "../domain/category-images.js";
 import { alignLegacySiteSettings, applySiteSettingsToState, mergeSiteSettings } from "../domain/site-settings.js";
 import { createDefaultState } from "./01a-default-state.js";
+import { concealSeedDemos } from "../domain/seed-demo.js";
 
 export function install(ctx) {
   Object.assign(ctx, {
@@ -269,6 +270,7 @@ export function install(ctx) {
     applyChannelsToSettings(out.settings, window.BRAND || {});
     scrubStorefrontCopy(out);
     stampCatalogImages(out);
+    concealSeedDemos(out.products, ctx.REMOTE);
     return out;
   }
   // I18N moved to ./i18n/ar.js, ./i18n/fr.js (single source of truth)
