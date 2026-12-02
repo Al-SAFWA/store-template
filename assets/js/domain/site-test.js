@@ -9,6 +9,7 @@ import { paymentIcon } from "./payments.js";
 import { displayImage, isBrokenProductImage } from "./category-images.js";
 import { resolveTheme, themeIssues } from "./themes.js";
 import { productInCollection } from "./collection-aliases.js";
+import { isSeedDemo } from "./seed-demo.js";
 
 /**
  * @typedef {{ status: "pass"|"lie"|"fail", id: string, ar: string, fr: string, detail?: string, fixAr?: string, fixFr?: string }} Finding
@@ -26,12 +27,6 @@ function listed(product, settings) {
   if (!product || product.active === false || product.available === false) return false;
   if (settings?.autoHideOutOfStock !== false && productStock(product) <= 0) return false;
   return true;
-}
-
-function isSeedDemo(product) {
-  const vendor = String(product?.vendor || product?.brand || "").trim();
-  if (/^demo\b/i.test(vendor)) return true;
-  return /^(android-flagship-256|smartphone-pro-128|smartphone-lite-64)$/.test(String(product?.handle || ""));
 }
 
 /** First-party script errors only. Extension executors (200.js) and chrome-extension:// are noise. */
