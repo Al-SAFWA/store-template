@@ -149,6 +149,7 @@ if (!RAW) {
     refreshReviews: ctx.refreshReviews,
     getProductReviews: ctx.getProductReviews,
     getPendingReviews: ctx.getPendingReviews,
+    getApprovedCustomerReviews: ctx.getApprovedCustomerReviews,
     getAllCustomerReviews: ctx.getAllCustomerReviews,
     customerReviews: ctx.customerReviews,
     addReview: ctx.submitReview,

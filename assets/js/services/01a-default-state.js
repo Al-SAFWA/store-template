@@ -6,6 +6,7 @@ import { createProductBuilders } from "./01b-default-products.js";
 import { categoryPhoto } from "../domain/category-images.js";
 import { defaultSiteSettings } from "../domain/site-settings.js";
 import { defaultChannels } from "../domain/channels.js";
+import { HERO_PRESETS } from "../domain/hero-colors.js";
 
 /**
  * Builds the default state builders for one `ctx`.
@@ -340,7 +341,7 @@ export function createDefaultState(ctx) {
           cta: ctx.txt("تسوق الآن", "Découvrir"),
           href: "collection.html?handle=all",
           image: "assets/img/hero-1.webp",
-          bg: "linear-gradient(145deg,#3b0764 0%,#6d28d9 46%,#d946ef 115%)"
+          bg: HERO_PRESETS[0].bg
         },
         {
           id: "hero-2",
@@ -353,7 +354,7 @@ export function createDefaultState(ctx) {
           cta: ctx.txt("اكتشف ماك بوك", "Voir les MacBook"),
           href: "collection.html?handle=macbooks",
           image: "assets/img/hero-2.webp",
-          bg: "linear-gradient(145deg,#4c1d95 0%,#7c3aed 50%,#f0abfc 120%)"
+          bg: HERO_PRESETS[6].bg
         }
       ],
       offers: [

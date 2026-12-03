@@ -24,8 +24,7 @@ export function install(ctx) {
       run: (event, button) => {
         const next = button.dataset.dashLang === "fr" ? "fr" : "ar";
         const html = document.documentElement;
-        const reduce =
-          html.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduce = html.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const apply = () => {
           ctx.dashLang = next;
           localStorage.setItem(ctx.LS_DASH_LANG, ctx.dashLang);

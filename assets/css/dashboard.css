@@ -176,7 +176,7 @@ html[data-theme="dark"] .ov-quick .btn-soft {
 .table-empty .btn { margin-top: 10px; }
 /* 1.13.6 — empty-state icons were unsized inline SVGs (filled the whole card on desktop). */
 .table-empty > svg { width: 40px; height: 40px; display: block; margin: 0 auto 10px; opacity: 0.45; }
-.status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; background: color-mix(in srgb, var(--status, var(--orange)) 12%, transparent); color: var(--status, var(--orange)); font-size: 8px; font-weight: 700; white-space: nowrap; border: 0; }
+.status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; background: var(--status, var(--orange)); color: var(--status-on, var(--on-accent, #1c1917)); font-size: 8px; font-weight: 700; white-space: nowrap; border: 0; }
 .status-pill::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 .mini-bar { height: 5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; min-width: 70px; }
 .mini-bar i { display: block; height: 100%; background: var(--bar, var(--orange)); border-radius: inherit; }
@@ -592,7 +592,7 @@ html[data-theme="dark"] .ov-quick .btn-soft {
 .pc-main { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; border: 0; background: none; padding: 0; text-align: start; font: inherit; color: inherit; cursor: pointer; }
 .pc-mark { width: 46px; height: 46px; border-radius: 12px; overflow: hidden; flex: 0 0 46px; display: grid; place-items: center; background: var(--surface-2); }
 .pc-mark img { width: 100%; height: 100%; object-fit: contain; }
-.pc-mark span { width: 100%; height: 100%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; }
+.pc-mark span { width: 100%; height: 100%; display: grid; place-items: center; color: var(--sv-fg, #fff); font-weight: 800; font-size: 20px; }
 .pc-text { display: grid; min-width: 0; }
 .pc-text strong { font-size: 15px; }
 .pc-text small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -790,17 +790,15 @@ input, select, textarea { width: 100%; }
 .theme-preview-wrap { margin-top: 16px; }
 .theme-live {
   border-radius: 16px; padding: 14px;
-  background:
-    radial-gradient(circle at 15% 100%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 55%),
-    linear-gradient(160deg, var(--sv-bg, var(--bg-1)), var(--sv-fg, var(--bg-3)));
-  color: var(--sv-on, var(--surface));
+  background: linear-gradient(160deg, var(--sv-bg, var(--bg-1)), var(--sv-fg, var(--bg-3)));
+  color: var(--sv-text, var(--surface));
 }
-.theme-live.is-light { color: var(--ink); }
+.theme-live.is-light { color: var(--sv-text, var(--ink)); }
 .theme-live-head { display: flex; gap: 6px; margin-bottom: 12px; }
 .theme-live-head span { width: 18px; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 80%, transparent); }
 .theme-live-card {
-  background: color-mix(in srgb, var(--surface) 18%, transparent);
-  border: 1px solid color-mix(in srgb, var(--surface) 28%, transparent);
+  background: var(--sv-surface, color-mix(in srgb, var(--surface) 18%, transparent));
+  border: 1px solid color-mix(in srgb, var(--sv-text, var(--surface)) 28%, transparent);
   border-radius: 16px; padding: 12px; display: grid; gap: 8px;
 }
 .theme-live-badge, .theme-live-btn {

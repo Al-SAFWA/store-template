@@ -363,24 +363,26 @@ export function install(ctx) {
   }
 
   function reviewsHTML() {
-    const reviews = ctx.S.homeReviews || [];
+    const reviews = ctx.R.getApprovedCustomerReviews();
+    if (!reviews.length) return "";
+    const visible = reviews.slice(0, 8);
+    const average = reviews.reduce((sum, review) => sum + (Number(review.rating) || 5), 0) / reviews.length;
     return `<section class="reviews reveal" aria-labelledby="reviews-heading">
       <div class="container">
         <div class="reviews-head">
           <h2 id="reviews-heading">${ctx.esc(ctx.L(ctx.SET.reviewsTitle))}</h2>
           <div class="reviews-meta">
-            ${siteSettingVisible(ctx.SET, "trusted_by") ? `<span>${ctx.esc(siteText(ctx.SET, "trusted_by", ctx.R.lang) || ctx.L(ctx.SET.trustTitle))}</span><span class="sep">|</span>` : ""}
-            <span>${ctx.esc(ctx.t("excellent"))}</span>
-            <span class="tp-stars" aria-label="5 / 5">${[1, 2, 3, 4, 5].map(() => `<span class="tp-star" data-icon="star"></span>`).join("")}</span>
-            <span class="tp-logo"><span class="mark" data-icon="star"></span>${ctx.esc(ctx.L(ctx.SET.storeName))}</span>
+            ${starsHTML(average, "tp-stars")}
+            <strong>${average.toFixed(1)} / 5</strong>
+            <span>${reviews.length} ${ctx.esc(ctx.t("reviews"))}</span>
           </div>
         </div>
         <div class="reviews-track">
-          ${reviews
+          ${visible
             .map(
               (review) => `<article class="review-card">
-            <span class="review-avatar u-tint" data-sv="bg:${ctx.esc(review.color || "#2e7d6f")}">${ctx.esc((review.name || "R").slice(0, 1))}</span>
-            <div class="review-name">${ctx.esc(review.name)}</div>
+            <span class="review-avatar u-tint" data-sv="bg:#6848D8">${ctx.esc((review.customerName || "R").slice(0, 1))}</span>
+            <div class="review-name">${ctx.esc(review.customerName || "")}${review.verified ? ` <i>${ctx.esc(ctx.t("verifiedBuyer"))}</i>` : ""}</div>
             ${starsHTML(Number(review.rating) || 5)}
             <div class="review-title">${ctx.esc(ctx.L(review.title))}</div>
             <p class="review-body">${ctx.esc(ctx.L(review.body))}</p>
@@ -388,7 +390,7 @@ export function install(ctx) {
             )
             .join("")}
         </div>
-        <div class="reviews-dots" aria-hidden="true">${reviews.map((_, i) => `<button class="${i === 0 ? "active" : ""}" type="button"></button>`).join("")}</div>
+        <div class="reviews-dots" aria-hidden="true">${visible.map((_, i) => `<button class="${i === 0 ? "active" : ""}" type="button"></button>`).join("")}</div>
       </div>
     </section>`;
   }

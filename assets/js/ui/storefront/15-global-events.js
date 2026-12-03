@@ -68,6 +68,10 @@ export function install(ctx) {
   });
 
   window.addEventListener("restore:reviews", () => {
+    if (document.body?.dataset.page === "home") {
+      ctx.renderHome();
+      return;
+    }
     if (document.body?.dataset.page !== "product" || !ctx.PDP.p) return;
     const section = document.querySelector("#product-extra .product-reviews");
     if (!section) return;

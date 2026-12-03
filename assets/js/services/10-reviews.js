@@ -3,6 +3,7 @@
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see state.js). */
 
 export function install(ctx) {
+  if (!Array.isArray(ctx.reviewCache)) ctx.reviewCache = [];
   Object.assign(ctx, {
     normalizeReview,
     loadLocalReviews,
@@ -12,6 +13,7 @@ export function install(ctx) {
     publicReviewsFor,
     getProductReviews,
     getPendingReviews,
+    getApprovedCustomerReviews,
     getAllCustomerReviews,
     customerReviews,
     submitReview,
@@ -115,23 +117,16 @@ export function install(ctx) {
     }
     return ctx.reviewCache;
   }
+  function getApprovedCustomerReviews() {
+    return ctx.reviewCache
+      .filter((review) => review.status === "approved")
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  }
   function publicReviewsFor(handle) {
-    const editorReviews = (ctx.state.reviews || [])
-      .filter((review) => (review.handle === handle || review.productHandle === handle) && review.approved !== false)
-      .map((review) => normalizeReview({ ...review, status: "approved", productHandle: handle }));
-    const moderated = ctx.reviewCache.filter(
-      (review) => review.productHandle === handle && review.status === "approved"
-    );
-    const seen = new Set();
-    return [...moderated, ...editorReviews].filter((review) => {
-      const key = review.id || `${review.customerName}:${String(review.title)}:${review.createdAt}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+    return getApprovedCustomerReviews().filter((review) => review.productHandle === handle);
   }
   function getProductReviews(handle) {
-    return publicReviewsFor(handle).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return publicReviewsFor(handle);
   }
   function getPendingReviews() {
     return ctx.reviewCache.filter((review) => review.status === "pending");

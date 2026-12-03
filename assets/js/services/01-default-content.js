@@ -7,6 +7,7 @@ import { stampCatalogImages } from "../domain/category-images.js";
 import { alignLegacySiteSettings, applySiteSettingsToState, mergeSiteSettings } from "../domain/site-settings.js";
 import { createDefaultState } from "./01a-default-state.js";
 import { concealSeedDemos } from "../domain/seed-demo.js";
+import { HERO_PRESETS, normalizeHeroSlides } from "../domain/hero-colors.js";
 
 export function install(ctx) {
   Object.assign(ctx, {
@@ -249,10 +250,10 @@ export function install(ctx) {
     const oldNight = "linear-gradient(135deg,#1e3a8a0%,#2563eb55%,#60a5fa130%)";
     const oldSky = "linear-gradient(135deg,#eef3ff0%,#d9e5ff45%,#f7c7ff120%)";
     if (normBg(slides[0].bg) !== oldNight || normBg(slides[1].bg) !== oldSky) return;
-    slides[0].bg = "linear-gradient(145deg,#3b0764 0%,#6d28d9 46%,#d946ef 115%)";
-    delete slides[0].dark;
-    slides[1].bg = "linear-gradient(145deg,#4c1d95 0%,#7c3aed 50%,#f0abfc 120%)";
-    slides[1].dark = true;
+    slides[0].bg = HERO_PRESETS[0].bg;
+    slides[0].dark = HERO_PRESETS[0].dark;
+    slides[1].bg = HERO_PRESETS[6].bg;
+    slides[1].dark = HERO_PRESETS[6].dark;
   }
 
   function migrateLegacyPalette(settings) {
@@ -268,6 +269,9 @@ export function install(ctx) {
     alignLegacySiteSettings(out.settings);
     applySiteSettingsToState(out.settings, ctx.lang);
     applyChannelsToSettings(out.settings, window.BRAND || {});
+    out.settings.heroSlides = normalizeHeroSlides(out.settings.heroSlides);
+    out.homeReviews = [];
+    out.reviews = [];
     scrubStorefrontCopy(out);
     stampCatalogImages(out);
     concealSeedDemos(out.products, ctx.REMOTE);

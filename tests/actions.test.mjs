@@ -41,7 +41,12 @@ test("actionPayload: decodes data-index and data-id from the clicked node", () =
 test("buildSettingsActions: every table entry is a callable handler", () => {
   const actions = buildSettingsActions(ctx);
   const names = Object.keys(actions);
-  assert.ok(names.length >= 40, `expected the full settings table, got ${names.length}`);
+  assert.ok(names.length >= 38, `expected the settings table after review cleanup, got ${names.length}`);
+  assert.equal(typeof actions["approve-customer-review"], "function");
+  assert.equal(typeof actions["reject-customer-review"], "function");
+  for (const name of ["add-home-review", "add-product-review", "delete-customer-review", "save-review"]) {
+    assert.equal(name in actions, false, `${name} should not be in the moderation-only table`);
+  }
   for (const name of names) assert.equal(typeof actions[name], "function", `${name} is not a function`);
   // The table must not contain duplicates hidden by the spread (a duplicate would silently win).
   assert.equal(new Set(names).size, names.length);

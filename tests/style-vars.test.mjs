@@ -6,6 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { decodePng } from "../scripts/png-optimize.mjs";
+import { contrastRatio } from "../assets/js/domain/themes.js";
 import { applyStyleVars, setChannel } from "../assets/js/ui/style-vars.js";
 
 function dom(body) {
@@ -22,6 +23,19 @@ test("applyStyleVars writes the channel's custom property from data-sv", () => {
   assert.equal(el.style.getPropertyValue("--sv-w"), "42");
 });
 
+test("background, status and payment colors get automatic foregrounds with WCAG contrast", () => {
+  const w = dom('<span id="a" data-sv="bg:#777777;status:#facc15;pay:#00b67a"></span>');
+  const el = w.document.getElementById("a");
+  applyStyleVars(w.document);
+  for (const [foreground, background] of [
+    ["--sv-fg", "#777777"],
+    ["--status-on", "#facc15"],
+    ["--pay-on", "#00b67a"]
+  ]) {
+    assert.ok(contrastRatio(el.style.getPropertyValue(foreground), background) >= 4.5, foreground);
+  }
+});
+
 test("status/pay/bar/accent keep the property names the stylesheets already read", () => {
   const w = dom('<span id="s" data-sv="status:#25a55f;pay:#7c3aed;bar:#e67e22;accent:#2563eb"></span>');
   const el = w.document.getElementById("s");
@@ -30,6 +44,17 @@ test("status/pay/bar/accent keep the property names the stylesheets already read
   assert.equal(el.style.getPropertyValue("--pay"), "#7c3aed");
   assert.equal(el.style.getPropertyValue("--bar"), "#e67e22");
   assert.equal(el.style.getPropertyValue("--accent"), "#2563eb");
+});
+
+test("tinted initials and status/payment chips use their automatic foreground variables", async () => {
+  const fs = await import("node:fs");
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const restoreCss = fs.readFileSync(`${root}assets/css/restore.css`, "utf8");
+  const dashboardCss = fs.readFileSync(`${root}assets/css/dashboard.css`, "utf8");
+  assert.match(restoreCss, /\.u-avatar-xs\s*\{[^}]*color:\s*var\(--sv-fg/);
+  assert.match(restoreCss, /\.payment-mark\s*\{[^}]*color:\s*var\(--pay-on/);
+  assert.match(restoreCss, /\.status-pill\s*\{[^}]*color:\s*var\(--status-on/);
+  assert.match(dashboardCss, /\.pc-mark span\s*\{[^}]*color:\s*var\(--sv-fg/);
 });
 
 test("unknown channels and empty values are ignored, a broken pair never throws", () => {

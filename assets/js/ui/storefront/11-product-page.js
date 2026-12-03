@@ -71,59 +71,11 @@ export function install(ctx) {
   }
 
   function productReviews(p) {
-    const moderated = ctx.R.getProductReviews(p.handle).map((review) => ({
+    return ctx.R.getProductReviews(p.handle).map((review) => ({
       ...review,
       handle: p.handle,
       name: review.customerName,
       date: review.createdAt
-    }));
-    const specific = (ctx.S.reviews || []).filter(
-      (r) => (r.handle === p.handle || r.productHandle === p.handle) && r.approved !== false
-    );
-    if (moderated.length || specific.length) {
-      const seen = new Set();
-      return [...moderated, ...specific].filter((review) => {
-        const key = review.id || `${review.name}:${ctx.L(review.title)}:${review.date}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-    }
-    const seed = productSeed(p);
-    const names = [
-      ["أحمد ولد محمد", "Ahmed Ould Mohamed"],
-      ["مريم بنت أحمد", "Mariem Mint Ahmed"],
-      ["الشيخ ولد سيدي", "Cheikh Ould Sidi"],
-      ["فاطمة بنت عبد الله", "Fatimetou Mint Abdallah"]
-    ];
-    const titles = [
-      { ar: "جهاز مطابق للوصف", fr: "Conforme à la description" },
-      { ar: "تغليف جيد وتوصيل سريع", fr: "Bien emballé et livraison rapide" },
-      { ar: "قيمة ممتازة", fr: "Excellent rapport qualité-prix" }
-    ];
-    const bodies = [
-      {
-        ar: "وصل الجهاز بحالة ممتازة، البطارية جيدة والاتصال ممتاز. خدمة واتساب كانت سريعة.",
-        fr: "L’appareil est arrivé en excellent état, batterie correcte et connectivité parfaite. Le service WhatsApp a été rapide."
-      },
-      {
-        ar: "طلبت يوم الأحد ووصلني في نواكشوط يوم الاثنين. كل شيء يعمل كما هو مذكور.",
-        fr: "Commandé dimanche, livré lundi à Nouakchott. Tout fonctionne comme annoncé."
-      },
-      {
-        ar: "السعر أقل من الجديد والضمان أعطاني ثقة. أنصح به لمن يبحث عن جهاز موثوق.",
-        fr: "Le prix est bien inférieur au neuf et la garantie inspire confiance. Je recommande."
-      }
-    ];
-    return [0, 1, 2].map((i) => ({
-      id: `${p.handle}-review-${i}`,
-      handle: p.handle,
-      name: ctx.R.lang === "ar" ? names[(seed + i) % names.length][0] : names[(seed + i) % names.length][1],
-      rating: 4 + ((seed + i) % 2),
-      title: titles[(seed + i) % titles.length],
-      body: bodies[(seed + i) % bodies.length],
-      verified: true,
-      date: "2026-09-18"
     }));
   }
 
@@ -337,12 +289,21 @@ export function install(ctx) {
       : `Bonjour, je souhaite commander : ${named} × ${qty} — ${price}`;
   }
 
+  function productRatingHTML(reviews, rating) {
+    if (!reviews.length) return "";
+    const stars = [1, 2, 3, 4, 5]
+      .map((n) => `<span class="tp-star${n > Math.round(Number(rating)) ? " off" : ""}" data-icon="star"></span>`)
+      .join("");
+    return `<div class="rating">${stars}<span>${rating} · ${reviews.length} ${ctx.esc(ctx.t("reviews"))}</span></div>`;
+  }
+
   function pdpInfoHTML() {
     const p = PDP.p;
     const v = pdpVariant();
     const price = Number(v?.price ?? p.price);
     const compare = v?.compare ?? p.compare;
-    const rating = productRating(p);
+    const customerReviews = productReviews(p);
+    const rating = customerReviews.length ? productRating(p) : "";
     // `available` is only present on the legacy sample catalog; products created in the dashboard or loaded from the
     // tables carry stock instead — an absent flag must not read as "sold out" (it did: add-to-cart was disabled on
     // every dashboard-created product).
@@ -353,7 +314,7 @@ export function install(ctx) {
       <div class="product-info" id="product-info">
         <div class="vendor">${ctx.esc(p.vendor || ctx.L(ctx.SET.storeName))}</div>
         <h1>${ctx.esc(ctx.L(p.title))}</h1>
-        <div class="rating">${[1, 2, 3, 4, 5].map((n) => `<span class="tp-star${n > Math.round(Number(rating)) ? " off" : ""}" data-icon="star"></span>`).join("")}<span>${rating} · ${productReviews(p).length} ${ctx.esc(ctx.t("reviews"))}</span></div>
+        ${productRatingHTML(customerReviews, rating)}
         ${pdpBadges(p, currentConditionLabel(p))}
         ${pdpPriceRow(price, compare, ctx.discountFor(price, compare))}
         ${ctx.hasPaymentOffer() ? `<div class="payment-offer-line">${ctx.ICON.bolt}<span>${ctx.esc(ctx.L(ctx.SET.paymentOffer))}</span></div>` : ""}
@@ -374,8 +335,7 @@ export function install(ctx) {
         ${pdpTrustHTML(p)}
         ${pdpIncludedHTML(p)}
         ${pdpAccordionHTML(p)}
-      </div>
-      ${renderProductReviews(p)}`;
+      </div>`;
   }
 
   function renderProductReviews(product) {
@@ -451,8 +411,8 @@ export function install(ctx) {
   function hashColor(str) {
     let hash = 0;
     for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-    const hue = Math.abs(hash) % 360;
-    return `hsl(${hue}, 65%, 45%)`;
+    const safeColors = ["#2E7D6F", "#6848D8", "#1D4ED8", "#7F1D1D", "#0F766E", "#6B21A8", "#9A3412", "#1E3A8A"];
+    return safeColors[Math.abs(hash) % safeColors.length];
   }
 
   async function loadProductByHandle(handle) {
@@ -553,7 +513,7 @@ export function install(ctx) {
     root.innerHTML = galleryHTML(ctx, p, images, initialImage, pdpInfoHTML);
 
     const extra = ensureBlock("product-extra");
-    extra.innerHTML = productExtraHTML(ctx, p, productReviews(p), productRating);
+    extra.innerHTML = `${productExtraHTML(ctx)}${renderProductReviews(p)}`;
 
     const related = renderRelated(p);
     ctx.hydrateIcons(root);

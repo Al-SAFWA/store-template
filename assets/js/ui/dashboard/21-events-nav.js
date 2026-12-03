@@ -99,8 +99,7 @@ export function install(ctx) {
   /** Simple `list[index][field] = checked` switches. */
   const INDEXED_TOGGLES = [
     { key: "paymentActive", list: () => ctx.model.settings.payments, field: "active", rerender: true },
-    { key: "cityActive", list: () => ctx.model.settings.cities, field: "active", rerender: true },
-    { key: "reviewApproved", list: () => ctx.model.reviews, field: "approved", rerender: false }
+    { key: "cityActive", list: () => ctx.model.settings.cities, field: "active", rerender: true }
   ];
 
   function applyIndexedToggle(spec, index, node) {

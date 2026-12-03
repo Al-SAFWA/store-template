@@ -156,22 +156,38 @@ export function buildThemeActions(ctx) {
       const ui = ensureThemeUi(ctx);
       let id = ui.selectedId || DEFAULT_THEME_ID;
       let custom = null;
+      let corrected = [];
       if (id === CUSTOM_THEME_ID) {
-        custom = readCustom(ui);
+        const fixed = autoFixCustom(readCustom(ui));
+        corrected = fixed.changed;
+        custom = {
+          mode: fixed.mode,
+          bg1: fixed.bg1,
+          bg3: fixed.bg3,
+          accent: fixed.accent,
+          highlight: fixed.highlight
+        };
         const issues = themeIssues(resolveTheme(CUSTOM_THEME_ID, custom));
-        if (!issues.textOk) {
-          ctx.toast(issues.textMsg, "error");
+        if (!issues.textOk || !issues.buttonOk || !issues.highlightOk) {
+          ctx.toast(
+            ctx.dt(
+              "تعذر ضبط تباين الألوان؛ اختر ثيماً جاهزاً.",
+              "Impossible de garantir le contraste ; choisissez un thème prédéfini."
+            ),
+            "error"
+          );
           return;
         }
+        ui.custom = { ...custom };
       } else {
         id = themeById(id).id;
       }
       persistLocal(ctx, id, custom);
       const ok = await pushRemote(ctx, id, custom || {});
-      ctx.toast(
-        ok ? ctx.dt("تم حفظ الثيم", "Thème enregistré") : ctx.dt("حُفظ محلياً فقط", "Enregistré en local seulement"),
-        ok ? "good" : "error"
-      );
+      const saved = corrected.length
+        ? ctx.dt("تم إصلاح التباين تلقائياً وحفظ الثيم", "Contraste corrigé automatiquement et thème enregistré")
+        : ctx.dt("تم حفظ الثيم", "Thème enregistré");
+      ctx.toast(ok ? saved : ctx.dt("حُفظ محلياً فقط", "Enregistré en local seulement"), ok ? "good" : "error");
       refreshAppearance(ctx);
     }
   };
