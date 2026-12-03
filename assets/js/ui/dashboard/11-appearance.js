@@ -16,7 +16,7 @@ export function install(ctx) {
           ${ctx.directImageEditor(ctx.dt("الشعار الأساسي", "Logo principal"), "settings.logo", ctx.model.settings.logo)}
           ${ctx.directImageEditor(ctx.dt("الشعار الأبيض", "Logo blanc"), "settings.logoWhite", ctx.model.settings.logoWhite)}
           ${ctx.directImageEditor(ctx.dt("أيقونة الموقع", "Favicon"), "settings.favicon", ctx.model.settings.favicon)}
-          <div class="form-grid">${ctx.field(ctx.dt("الانحناء (px)", "Arrondi (px)"), "settings.radius", { type: "number" })}<div class="field"><label>${ctx.dt("خط الواجهة", "Police")}</label><select data-path="settings.font">${fonts.map((font) => `<option value="${font}" ${ctx.model.settings.font === font ? "selected" : ""}>${font}</option>`).join("")}</select></div></div>
+          <div class="field"><label>${ctx.dt("خط الواجهة", "Police")}</label><select data-path="settings.font">${fonts.map((font) => `<option value="${font}" ${ctx.model.settings.font === font ? "selected" : ""}>${font}</option>`).join("")}</select></div>
         </div></article>
         <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("ألوان العلامة", "Couleurs de marque")}</h3></div><div class="dash-card-body dash-form">
           <div class="form-grid">

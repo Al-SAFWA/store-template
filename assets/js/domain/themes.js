@@ -22,7 +22,7 @@ const INPUT_TEXT = "#1E1B4B";
 export const THEMES = /** @type {StoreTheme[]} */ ([
   {
     id: "hamas-violet",
-    name: "بنفسجي حماس",
+    name: "بنفسجي",
     mode: "dark",
     bg1: "#6848D8",
     bg2: "#5840C0",

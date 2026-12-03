@@ -146,7 +146,7 @@ export function buildThemeActions(ctx) {
       const ok = await pushRemote(ctx, DEFAULT_THEME_ID, {});
       ctx.toast(
         ok
-          ? ctx.dt("تم الرجوع لبنفسجي حماس", "Thème Hamas Phone rétabli")
+          ? ctx.dt("تمت استعادة الثيم البنفسجي", "Thème violet rétabli")
           : ctx.dt("حُفظ محلياً", "Enregistré en local"),
         ok ? "good" : "error"
       );

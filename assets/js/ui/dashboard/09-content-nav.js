@@ -2,6 +2,43 @@
 /* dashboard.js → Storefront content and navigation
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
+import { mergeSiteSettings } from "../../domain/site-settings.js";
+
+const TRUST_EDITOR_ITEMS = {
+  truck: {
+    key: "free_delivery",
+    icon: "🚚",
+    ar: "التوصيل المجاني",
+    fr: "Livraison gratuite",
+    descriptionAr: "اكتب أين أو متى يكون التوصيل مجانياً.",
+    descriptionFr: "Précisez où ou quand la livraison est gratuite."
+  },
+  shield: {
+    key: "warranty_label",
+    icon: "🛡️",
+    ar: "الضمان",
+    fr: "Garantie",
+    descriptionAr: "اكتب مدة الضمان التي تقدمها فعلاً.",
+    descriptionFr: "Indiquez la durée de garantie réellement proposée."
+  },
+  return: {
+    key: "return_days",
+    icon: "↩",
+    ar: "الإرجاع",
+    fr: "Retours",
+    descriptionAr: "تظهر مدة الإرجاع تلقائياً في المتجر.",
+    descriptionFr: "Le délai de retour s’affiche automatiquement."
+  },
+  badgeCheck: {
+    key: "checked_experts",
+    icon: "✓",
+    ar: "فحص المنتجات",
+    fr: "Vérification des produits",
+    descriptionAr: "أخبر الزبون كيف يتم فحص المنتجات.",
+    descriptionFr: "Expliquez comment les produits sont vérifiés."
+  }
+};
+
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
   Object.assign(ctx, { isoLocal, directImageEditor, viewContent, navEditor, saveNavEditor });
@@ -23,21 +60,68 @@ export function install(ctx) {
     </div></div>`;
   }
 
+  function trustEditorItem(item, index, siteSettings) {
+    const definition = TRUST_EDITOR_ITEMS[item.icon];
+    if (!definition) {
+      const labelPath = `settings.trustBar.${index}.label`;
+      return `<article class="trust-editor-card trust-editor-custom">
+        <header class="trust-editor-head">
+          <span class="trust-editor-icon" aria-hidden="true">✦</span>
+          <div class="trust-editor-title"><strong>${ctx.esc(ctx.lng(item.label) || ctx.dt("ميزة إضافية", "Avantage supplémentaire"))}</strong><small>${ctx.dt("يمكنك تعديل العبارة أو حذفها.", "Modifiez le texte ou supprimez cet élément.")}</small></div>
+          <button type="button" class="btn btn-sm btn-danger" data-action="remove-trust" data-index="${index}" aria-label="${ctx.dt("حذف الميزة", "Supprimer l’avantage")}" title="${ctx.dt("حذف", "Supprimer")}">${ctx.icon("trash")}</button>
+        </header>
+        <div class="trust-editor-fields">
+          <label class="trust-language-field"><span>${ctx.dt("النص بالعربية", "Texte en arabe")}</span><input data-path="${labelPath}.ar" value="${ctx.esc(item.label?.ar || "")}" dir="rtl"></label>
+          <label class="trust-language-field"><span>Français</span><input data-path="${labelPath}.fr" value="${ctx.esc(item.label?.fr || "")}" dir="ltr"></label>
+        </div>
+      </article>`;
+    }
+
+    const base = `settings.siteSettings.${definition.key}`;
+    const row = siteSettings[definition.key] || { value: {}, is_visible: true };
+    const toggle = ctx.directToggle(
+      ctx.dt("إظهار في المتجر", "Afficher sur la boutique"),
+      `${base}.is_visible`,
+      row.is_visible !== false
+    );
+    const fields =
+      definition.key === "return_days"
+        ? `<label class="trust-days-field"><span>${ctx.dt("مدة الإرجاع", "Délai de retour")}</span><span class="trust-days-control"><input type="number" min="1" max="90" step="1" inputmode="numeric" data-path="${base}.value" value="${ctx.esc(row.value ?? 10)}"><span>${ctx.dt("أيام", "jours")}</span></span><small>${ctx.dt("تُكتب العبارة للزبون تلقائياً حسب هذا الرقم.", "Le texte affiché au client est généré automatiquement selon ce nombre.")}</small></label>`
+        : `<div class="trust-editor-fields">
+            <label class="trust-language-field"><span>${ctx.dt("النص بالعربية", "Texte en arabe")}</span><input data-path="${base}.value.ar" value="${ctx.esc(row.value?.ar || "")}" dir="rtl"></label>
+            <label class="trust-language-field"><span>Français</span><input data-path="${base}.value.fr" value="${ctx.esc(row.value?.fr || "")}" dir="ltr"></label>
+          </div>`;
+
+    return `<article class="trust-editor-card">
+      <header class="trust-editor-head">
+        <span class="trust-editor-icon" aria-hidden="true">${definition.icon}</span>
+        <div class="trust-editor-title"><strong>${ctx.esc(ctx.dt(definition.ar, definition.fr))}</strong><small>${ctx.esc(ctx.dt(definition.descriptionAr, definition.descriptionFr))}</small></div>
+        <div class="trust-editor-toggle">${toggle}</div>
+      </header>
+      ${fields}
+    </article>`;
+  }
+
   function viewContent() {
     const settings = ctx.model.settings;
+    settings.siteSettings = mergeSiteSettings(settings.siteSettings, settings);
+    const trustItems = (settings.trustBar || []).map((item, index) =>
+      trustEditorItem(item, index, settings.siteSettings)
+    );
     return `
       <div class="dash-view-head">
-        <div><h2>${ctx.dt("القائمة والتذييل", "Menu & pied de page")}</h2><p>${ctx.dt("كل نص يظهر في المتجر قابل للتعديل هنا بالعربية والفرنسية.", "Chaque texte visible sur la boutique est modifiable ici en arabe et en français.")}</p></div>
+        <div><h2>${ctx.dt("القائمة والتذييل", "Menu & pied de page")}</h2><p>${ctx.dt("عدّل مزايا المتجر، روابط القائمة، وما يظهر أسفل الصفحة.", "Modifiez les avantages, le menu et les liens en bas de page.")}</p></div>
         <div class="dash-view-actions"><button class="btn btn-primary" data-action="save-draft">${ctx.icon("check")} ${ctx.dt("حفظ المسودة", "Enregistrer")}</button></div>
       </div>
       <div class="dash-tabs">
-        <button class="active" type="button" data-dash-tab="content-trust">${ctx.dt("شريط الثقة", "Barre de confiance")}</button>
-        <button type="button" data-dash-tab="content-nav">${ctx.dt("القائمة", "Navigation")}</button>
-        <button type="button" data-dash-tab="content-footer">${ctx.dt("التذييل", "Pied de page")}</button>
+        <button class="active" type="button" data-dash-tab="content-trust">${ctx.dt("مزايا المتجر", "Avantages boutique")}</button>
+        <button type="button" data-dash-tab="content-nav">${ctx.dt("قائمة المتجر", "Menu")}</button>
+        <button type="button" data-dash-tab="content-footer">${ctx.dt("روابط أسفل المتجر", "Liens de pied de page")}</button>
       </div>
       <div class="dash-panel active" data-dash-panel="content-trust">
-        <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("شريط الثقة", "Barre de confiance")}</h3><button data-action="add-trust">${ctx.icon("plus")} ${ctx.dt("إضافة", "Ajouter")}</button></div><div class="dash-card-body">
-          <div class="dash-form">${(settings.trustBar || []).map((item, index) => `<div class="form-section"><div class="form-grid"><div class="field"><label>${ctx.dt("الأيقونة", "Icône")}</label><input data-path="settings.trustBar.${index}.icon" value="${ctx.esc(item.icon)}"></div><div class="field"><label>${ctx.dt("العربي", "Arabe")}</label><input data-path="settings.trustBar.${index}.label.ar" value="${ctx.esc(item.label?.ar || "")}" dir="rtl"></div><div class="field"><label>Français</label><input data-path="settings.trustBar.${index}.label.fr" value="${ctx.esc(item.label?.fr || "")}" dir="ltr"></div><div class="u-flex u-items-end"><button class="btn btn-sm btn-danger" data-action="remove-trust" data-index="${index}">${ctx.icon("trash")}</button></div></div></div>`).join("")}</div>
+        <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("المزايا التي يراها الزبون", "Avantages visibles par les clients")}</h3><button type="button" data-action="add-trust">${ctx.icon("plus")} ${ctx.dt("إضافة ميزة", "Ajouter un avantage")}</button></div><div class="dash-card-body">
+          <div class="trust-editor-intro"><span aria-hidden="true">ℹ</span><p>${ctx.dt("أوقف المفتاح لإخفاء ميزة. اكتب النص بالعربية والفرنسية؛ لا تحتاج إلى تغيير أيقونة أو رمز.", "Désactivez l’interrupteur pour masquer un avantage. Écrivez le texte en arabe et en français ; aucun code d’icône n’est nécessaire.")}</p></div>
+          <div class="trust-editor-grid">${trustItems.length ? trustItems.join("") : `<div class="empty-dash">${ctx.dt("لا توجد مزايا معروضة حالياً.", "Aucun avantage configuré pour le moment.")}</div>`}</div>
         </div></article>
       </div>
       <div class="dash-panel" data-dash-panel="content-nav">
