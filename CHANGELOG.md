@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.59 — 2026-12-03
+
+- Settings is pinned in the dashboard sidebar (it was hidden in the collapsed "متقدم" group).
+- Settings page: status strip (data mode, analytics pixels, PWA, out-of-stock) above the tabs.
+- Cairo is self-hosted (OFL-1.1) from `assets/fonts/` instead of Google Fonts; the service worker precaches it.
+- Footer social buttons: white icons on solid dark tiles, readable on every theme.
+- Tests: settings tabs/ARIA, backup actions, footer contrast, and product gallery sticky behaviour.
+
 ## 1.17.9 — 2026-10-29
 
 - **Critical:** new visitors never received the published settings. The storefront compared the published `updated_at` with the local `updatedAt`, which the built-in demo state (and a stock decrement, and the catalog overlay) stamps with "now" — so the publish always looked older and was skipped; the visitor stayed on the demo WhatsApp/phone/e-mail forever. The comparison now uses `publishedAt`, the stamp of the publish last applied, which local activity never touches. Existing visitors pick up the published state on their next visit automatically.
