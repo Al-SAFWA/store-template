@@ -53,12 +53,15 @@ test("hero photo sits on the left and footer uses payment app icons", () => {
   assert.match(checkout, /paymentIcon/);
 });
 
-test("category cards and payment methods use real image files", () => {
+test("category cards and payment logos use real images with white logo tiles", () => {
   const payments = readFileSync(new URL("../assets/js/domain/payments.js", import.meta.url), "utf8");
+  const dashboardCss = readFileSync(new URL("../assets/css/dashboard.css", import.meta.url), "utf8");
   assert.match(payments, /bankily\.png/);
   assert.match(payments, /masrvi\.jpg/);
   assert.match(payments, /sedad\.png/);
   assert.match(payments, /click\.png/);
+  assert.match(dashboardCss, /\.pc-mark\s*\{[^}]*background:\s*#fff/s);
+  assert.match(css, /\.payment-card\.is-tile \.payment-mark\s*\{[^}]*background:\s*#fff/s);
   const photos = readFileSync(new URL("../assets/js/domain/category-images.js", import.meta.url), "utf8");
   assert.match(photos, /assets\/img\/cats\/phones\.jpg/);
   assert.match(photos, /restore-anniversary/);
