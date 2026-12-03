@@ -81,11 +81,13 @@ test("createDefaultTexts: exposes every default text block with both languages",
   ];
   assert.deepEqual(Object.keys(texts).sort(), [...keys].sort());
   assert.ok(texts.DEFAULT_FAQS.length > 0);
+  assert.deepEqual(texts.DEFAULT_HOME_REVIEWS, [], "only customer-submitted reviews should be displayed");
   assert.ok(texts.DEFAULT_CITIES.every((city) => city.name?.ar && city.name?.fr));
   assert.match(texts.DEFAULT_ORDER_TEMPLATE.ar, /\{order_id\}/);
 });
 
 test("createDefaultState: builds the settings tree and keeps collection handles stable", () => {
+  ctx.DEFAULT_HOME_REVIEWS = [];
   const state = createDefaultState(ctx).buildState();
   assert.equal(state.version, 1);
   assert.ok(state.settings.storeName.ar);
@@ -103,8 +105,10 @@ test("createDefaultState: builds the settings tree and keeps collection handles 
   assert.ok(Array.isArray(state.collections));
   assert.deepEqual(state.home, { anniversary: [], iphones: [], samsung: [], laptops: [] });
   assert.equal(state.settings.homeSections.length, 4);
-  assert.match(state.settings.heroSlides[0].bg, /#3b0764/);
-  assert.match(state.settings.heroSlides[0].bg, /#d946ef/);
+  assert.match(state.settings.heroSlides[0].bg, /#160f3d/);
+  assert.match(state.settings.heroSlides[0].bg, /#361c75/);
+  assert.deepEqual(state.homeReviews, []);
+  assert.deepEqual(state.reviews, []);
 });
 
 test("stock orange palette is migrated to the violet card colors", () => {

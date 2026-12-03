@@ -6,9 +6,12 @@ export const CUSTOM_THEME_ID = "custom";
 export const THEME_CACHE_KEY = "restore_store_theme_vars_v1";
 export const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const WHITE = "#FFFFFF";
+const BLACK = "#000000";
 const DARK_INK = "#1C1917";
 const LIGHT_TEXT = "#0F172A";
 const LIGHT_SUB = "#475569";
+const DARK_SURFACE = "#020617";
+const MIN_TEXT_CONTRAST = 4.5;
 const INPUT_BG = WHITE;
 const INPUT_TEXT = "#1E1B4B";
 
@@ -26,7 +29,7 @@ export const THEMES = /** @type {StoreTheme[]} */ ([
     bg3: "#3B2A8C",
     accent: "#F85830",
     onAccent: DARK_INK,
-    highlight: "#FACC15"
+    highlight: "#FCDE67"
   },
   {
     id: "royal-purple",
@@ -37,7 +40,7 @@ export const THEMES = /** @type {StoreTheme[]} */ ([
     bg3: "#3B2073",
     accent: "#FACC15",
     onAccent: "#1E1B4B",
-    highlight: "#FDBA74"
+    highlight: "#FECC97"
   },
   {
     id: "ocean-blue",
@@ -48,7 +51,7 @@ export const THEMES = /** @type {StoreTheme[]} */ ([
     bg3: "#172554",
     accent: "#F97316",
     onAccent: DARK_INK,
-    highlight: "#FACC15"
+    highlight: "#FAD025"
   },
   {
     id: "midnight",
@@ -70,7 +73,7 @@ export const THEMES = /** @type {StoreTheme[]} */ ([
     bg3: "#064E3B",
     accent: "#FACC15",
     onAccent: DARK_INK,
-    highlight: "#FDE68A"
+    highlight: "#FDE996"
   },
   {
     id: "sunset",
@@ -81,7 +84,7 @@ export const THEMES = /** @type {StoreTheme[]} */ ([
     bg3: "#5B21B6",
     accent: "#FACC15",
     onAccent: DARK_INK,
-    highlight: "#FDE047"
+    highlight: "#FEF0A9"
   },
   {
     id: "rose",
@@ -92,7 +95,7 @@ export const THEMES = /** @type {StoreTheme[]} */ ([
     bg3: "#831843",
     accent: "#FACC15",
     onAccent: DARK_INK,
-    highlight: "#FBCFE8"
+    highlight: "#FFFCFD"
   },
   {
     id: "charcoal-gold",
@@ -125,7 +128,7 @@ export const THEMES = /** @type {StoreTheme[]} */ ([
     bg3: "#DDD6FE",
     accent: "#6848D8",
     onAccent: WHITE,
-    highlight: "#C2410C"
+    highlight: "#AA3B0E"
   }
 ]);
 
@@ -184,8 +187,8 @@ export function mixHex(a, b, t = 0.5) {
 
 export function pickOnAccent(accent) {
   const white = contrastRatio(WHITE, accent);
-  const dark = contrastRatio(DARK_INK, accent);
-  return dark >= white ? DARK_INK : WHITE;
+  const black = contrastRatio(BLACK, accent);
+  return black >= white ? BLACK : WHITE;
 }
 
 function clampCustom(raw) {
@@ -199,46 +202,59 @@ function clampCustom(raw) {
   return { mode, bg1, bg3, accent, highlight };
 }
 
+function customTheme(raw) {
+  const safe = clampCustom(raw);
+  if (!safe) return null;
+  return {
+    id: CUSTOM_THEME_ID,
+    name: "ثيم مخصص",
+    mode: safe.mode,
+    bg1: safe.bg1,
+    bg2: mixHex(safe.bg1, safe.bg3, 0.5),
+    bg3: safe.bg3,
+    accent: safe.accent,
+    onAccent: pickOnAccent(safe.accent),
+    highlight: safe.highlight
+  };
+}
+
 /** @returns {StoreTheme} */
 export function resolveTheme(id, custom) {
-  if (id === CUSTOM_THEME_ID) {
-    const safe = clampCustom(custom);
-    if (!safe) return themeById(DEFAULT_THEME_ID);
-    const bg2 = mixHex(safe.bg1, safe.bg3, 0.5);
-    return {
-      id: CUSTOM_THEME_ID,
-      name: "ثيم مخصص",
-      mode: safe.mode,
-      bg1: safe.bg1,
-      bg2,
-      bg3: safe.bg3,
-      accent: safe.accent,
-      onAccent: pickOnAccent(safe.accent),
-      highlight: safe.highlight
-    };
-  }
-  return themeById(id || DEFAULT_THEME_ID);
+  if (id !== CUSTOM_THEME_ID) return themeById(id || DEFAULT_THEME_ID);
+  const safe = clampCustom(custom);
+  if (!safe) return themeById(DEFAULT_THEME_ID);
+  const fixed = autoFixCustom(safe);
+  return customTheme(fixed) || themeById(DEFAULT_THEME_ID);
 }
 
 /** Visitor night/day overlay. Store palettes keep their accent; backgrounds follow the shopper toggle. */
 export function applyVisitorMode(theme, mode) {
   const visitor = mode === "light" ? "light" : "dark";
   if (!theme || visitor === theme.mode) return theme;
-  if (visitor === "light") {
-    return {
-      ...theme,
-      mode: "light",
-      bg1: mixHex(theme.bg1, "#F8FAFC", 0.84),
-      bg2: mixHex(theme.bg2, "#F1F5F9", 0.86),
-      bg3: mixHex(theme.bg3, "#E2E8F0", 0.8)
-    };
-  }
+  const adjusted =
+    visitor === "light"
+      ? {
+          ...theme,
+          mode: "light",
+          bg1: mixHex(theme.bg1, "#F8FAFC", 0.84),
+          bg3: mixHex(theme.bg3, "#E2E8F0", 0.8)
+        }
+      : {
+          ...theme,
+          mode: "dark",
+          bg1: mixHex(theme.bg1, "#0F172A", 0.58),
+          bg3: mixHex(theme.bg3, "#020617", 0.72)
+        };
+  const fixed = autoFixCustom(adjusted);
   return {
-    ...theme,
-    mode: "dark",
-    bg1: mixHex(theme.bg1, "#0F172A", 0.58),
-    bg2: mixHex(theme.bg2, "#020617", 0.62),
-    bg3: mixHex(theme.bg3, "#020617", 0.72)
+    ...adjusted,
+    mode: fixed.mode,
+    bg1: fixed.bg1,
+    bg2: mixHex(fixed.bg1, fixed.bg3, 0.5),
+    bg3: fixed.bg3,
+    accent: fixed.accent,
+    onAccent: pickOnAccent(fixed.accent),
+    highlight: fixed.highlight
   };
 }
 
@@ -246,75 +262,89 @@ export function textOn(theme) {
   return theme.mode === "dark" ? WHITE : LIGHT_TEXT;
 }
 
+function textSubOn(theme) {
+  return theme.mode === "dark" ? WHITE : LIGHT_SUB;
+}
+
 export function themeIssues(theme) {
   const text = textOn(theme);
-  const textFail = ["bg1", "bg2", "bg3"].filter((key) => contrastRatio(text, theme[key]) < 4.5);
+  const subText = textSubOn(theme);
+  const backgrounds = ["bg1", "bg2", "bg3"];
+  const textFail = backgrounds.filter(
+    (key) => contrastRatio(text, theme[key]) < 4.5 || contrastRatio(subText, theme[key]) < 4.5
+  );
+  const highlightSurfaces = [...backgrounds.map((key) => theme[key]), theme.mode === "dark" ? DARK_SURFACE : WHITE];
+  const highlightFail = highlightSurfaces.filter((background) => contrastRatio(theme.highlight, background) < 4.5);
   return {
     textFail,
     textOk: textFail.length === 0,
     buttonOk: contrastRatio(theme.onAccent, theme.accent) >= 4.5,
-    highlightOk: contrastRatio(theme.highlight, theme.bg2) >= 3,
+    highlightFail,
+    highlightOk: highlightFail.length === 0,
     textMsg: "الخلفية فاتحة/غامقة جداً لهذا الوضع، النص لن يكون مقروءاً",
     buttonMsg: "نص الزر غير مقروء على لون الأزرار. فتّح أو غمّق لون الأزرار.",
     highlightMsg: "لون التمييز ضعيف على الخلفية."
   };
 }
 
-function shiftHex(hex, towardWhite, step) {
-  const [r, g, b] = hexToRgb(hex);
-  const t = towardWhite ? step : -step;
-  return rgbToHex(r + 255 * t, g + 255 * t, b + 255 * t);
+function adjustToward(color, target, passes) {
+  if (passes(color)) return color;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 28; i += 1) {
+    const amount = (low + high) / 2;
+    if (passes(mixHex(color, target, amount))) high = amount;
+    else low = amount;
+  }
+  return mixHex(color, target, high);
 }
 
-function fixAgainst(bg, fg, min, preferLightenBg) {
-  let nextBg = bg;
-  let nextFg = fg;
-  for (let i = 0; i < 28; i += 1) {
-    if (contrastRatio(nextFg, nextBg) >= min) return { bg: nextBg, fg: nextFg };
-    nextBg = shiftHex(nextBg, preferLightenBg, 0.04);
-  }
-  for (let i = 0; i < 28; i += 1) {
-    if (contrastRatio(nextFg, nextBg) >= min) return { bg: nextBg, fg: nextFg };
-    nextFg = shiftHex(nextFg, !preferLightenBg, 0.04);
-  }
-  return { bg: nextBg, fg: nextFg };
+function backgroundPasses(color, textColors) {
+  return textColors.every((text) => contrastRatio(text, color) >= MIN_TEXT_CONTRAST);
 }
 
 export function autoFixCustom(custom) {
-  const theme = resolveTheme(CUSTOM_THEME_ID, custom);
-  const text = textOn(theme);
-  const lightenBg = theme.mode === "light";
-  let bg1 = theme.bg1;
-  let bg3 = theme.bg3;
-  let accent = theme.accent;
-  let highlight = theme.highlight;
-  const a = fixAgainst(bg1, text, 4.5, lightenBg);
-  bg1 = a.bg;
-  const c = fixAgainst(bg3, text, 4.5, lightenBg);
-  bg3 = c.bg;
+  const fallback = themeById(DEFAULT_THEME_ID);
+  const original = clampCustom(custom) || {
+    mode: fallback.mode,
+    bg1: fallback.bg1,
+    bg3: fallback.bg3,
+    accent: fallback.accent,
+    highlight: fallback.highlight
+  };
+  const textColors = original.mode === "dark" ? [WHITE] : [LIGHT_TEXT, LIGHT_SUB];
+  const bgTarget = original.mode === "dark" ? "#000000" : WHITE;
+  let bg1 = adjustToward(original.bg1, bgTarget, (candidate) => backgroundPasses(candidate, textColors));
+  let bg3 = adjustToward(original.bg3, bgTarget, (candidate) => backgroundPasses(candidate, textColors));
+
+  // bg2 is derived from both ends; move both ends a little further toward the safe neutral if rounding
+  // ever puts the midpoint below the same contrast floor.
+  for (let i = 0; i < 28; i += 1) {
+    const bg2 = mixHex(bg1, bg3, 0.5);
+    if ([bg1, bg2, bg3].every((background) => backgroundPasses(background, textColors))) break;
+    bg1 = mixHex(bg1, bgTarget, 0.02);
+    bg3 = mixHex(bg3, bgTarget, 0.02);
+  }
+
   const bg2 = mixHex(bg1, bg3, 0.5);
-  const mid = fixAgainst(bg2, text, 4.5, lightenBg);
-  if (contrastRatio(text, mid.bg) > contrastRatio(text, bg2)) {
-    const lifted = mid.bg;
-    bg1 = mixHex(bg1, lifted, 0.5);
-    bg3 = mixHex(bg3, lifted, 0.5);
-  }
-  let onAccent = pickOnAccent(accent);
-  if (contrastRatio(onAccent, accent) < 4.5) {
-    const fixed = fixAgainst(accent, onAccent, 4.5, relativeLuminance(accent) < 0.5);
-    accent = fixed.bg;
-    onAccent = pickOnAccent(accent);
-  }
-  if (contrastRatio(highlight, mixHex(bg1, bg3, 0.5)) < 3) {
-    const fixed = fixAgainst(mixHex(bg1, bg3, 0.5), highlight, 3, false);
-    highlight = fixed.fg;
-  }
-  const changed = [];
-  if (bg1 !== theme.bg1) changed.push("bg1");
-  if (bg3 !== theme.bg3) changed.push("bg3");
-  if (accent !== theme.accent) changed.push("accent");
-  if (highlight !== theme.highlight) changed.push("highlight");
-  return { mode: theme.mode, bg1, bg3, accent, highlight, changed };
+  const highlightSurfaces = [bg1, bg2, bg3, original.mode === "dark" ? DARK_SURFACE : WHITE];
+  const highlightTarget = original.mode === "dark" ? WHITE : DARK_INK;
+  const highlight = adjustToward(original.highlight, highlightTarget, (candidate) =>
+    highlightSurfaces.every((background) => contrastRatio(candidate, background) >= MIN_TEXT_CONTRAST)
+  );
+  const accentPasses = (candidate) =>
+    Math.max(contrastRatio(WHITE, candidate), contrastRatio(BLACK, candidate)) >= MIN_TEXT_CONTRAST;
+  const accentDarker = adjustToward(original.accent, BLACK, accentPasses);
+  const accentLighter = adjustToward(original.accent, WHITE, accentPasses);
+  const accentDistance = (candidate) => {
+    const from = hexToRgb(original.accent);
+    const to = hexToRgb(candidate);
+    return Math.hypot(from[0] - to[0], from[1] - to[1], from[2] - to[2]);
+  };
+  const accent = accentDistance(accentDarker) <= accentDistance(accentLighter) ? accentDarker : accentLighter;
+  const fixed = { bg1, bg3, accent, highlight };
+  const changed = ["bg1", "bg3", "accent", "highlight"].filter((key) => original[key] !== fixed[key]);
+  return { mode: original.mode, bg1, bg3, accent, highlight, changed };
 }
 
 function derivedVars(theme) {
@@ -327,8 +357,8 @@ function derivedVars(theme) {
     "--on-accent": theme.onAccent,
     "--highlight": theme.highlight,
     "--text-main": dark ? WHITE : LIGHT_TEXT,
-    "--text-sub": dark ? "rgba(255,255,255,0.85)" : LIGHT_SUB,
-    "--card-bg": dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.85)",
+    "--text-sub": dark ? WHITE : LIGHT_SUB,
+    "--card-bg": dark ? "rgba(2,6,23,0.32)" : "rgba(255,255,255,0.85)",
     "--card-border": dark ? "rgba(255,255,255,0.22)" : "rgba(15,23,42,0.10)",
     "--input-bg": INPUT_BG,
     "--input-text": INPUT_TEXT,
@@ -341,5 +371,6 @@ export function themeVars(theme) {
 }
 
 export function swatchVars(theme) {
-  return `bg:${theme.bg1};fg:${theme.bg3};accent:${theme.accent};bar:${theme.highlight};on:${theme.onAccent}`;
+  const surface = theme.mode === "dark" ? "rgba(2,6,23,0.78)" : "rgba(255,255,255,0.9)";
+  return `bg:${theme.bg1};fg:${theme.bg3};accent:${theme.accent};bar:${theme.highlight};on:${theme.onAccent};text:${textOn(theme)};surface:${surface}`;
 }

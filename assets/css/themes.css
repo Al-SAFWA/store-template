@@ -7,27 +7,33 @@
   --bg-3: #3b2a8c;
   --accent: #f85830;
   --on-accent: #1c1917;
-  --highlight: #facc15;
+  --highlight: #fcde67;
   --text-main: #ffffff;
-  --text-sub: rgba(255, 255, 255, .85);
-  --card-bg: rgba(255, 255, 255, .12);
+  --text-sub: #ffffff;
+  --card-bg: rgba(2, 6, 23, .32);
   --card-border: rgba(255, 255, 255, .22);
   --input-bg: #ffffff;
   --input-text: #1e1b4b;
-  --glow: color-mix(in srgb, var(--accent) 35%, transparent);
+  --glow: transparent;
   --media-bg: rgba(20, 12, 60, .35);
   --input-placeholder: #6b6b6b;
   --glass: blur(26px) saturate(1.65);
-  --glass-bg: rgba(255, 255, 255, .18);
+  --glass-bg: rgba(2, 6, 23, .58);
   --glass-border: rgba(255, 255, 255, .42);
 }
 
 html[data-theme="light"] {
+  --bg-1: #f8fafc;
+  --bg-2: #f1f5f9;
+  --bg-3: #e2e8f0;
+  --accent: #2563eb;
+  --on-accent: #ffffff;
+  --highlight: #c2410c;
   --text-main: #0f172a;
   --text-sub: #475569;
   --card-bg: rgba(255, 255, 255, .85);
   --card-border: rgba(15, 23, 42, .1);
-  --glow: color-mix(in srgb, var(--accent) 12%, transparent);
+  --glow: transparent;
   --media-bg: rgba(15, 23, 42, .06);
   --glass: blur(22px) saturate(1.4);
   --glass-bg: rgba(255, 255, 255, .58);
@@ -158,7 +164,8 @@ body:not([data-page="dashboard"]) .btn-whatsapp {
 body:not([data-page="dashboard"]) .btn-primary:hover,
 body:not([data-page="dashboard"]) .card-buy:hover,
 body:not([data-page="dashboard"]) .search-btn:hover {
-  filter: brightness(.92);
+  filter: none;
+  transform: translateY(-1px);
 }
 
 body:not([data-page="dashboard"]) .btn-primary:focus-visible,
@@ -178,7 +185,7 @@ body:not([data-page="dashboard"]) .sold-out-badge {
 }
 
 body:not([data-page="dashboard"]) .announcement {
-  background: linear-gradient(90deg, var(--bg-3), var(--accent), var(--bg-1));
+  background: var(--accent);
   color: var(--on-accent);
 }
 
@@ -251,7 +258,7 @@ body:not([data-page="dashboard"]) .footer .logo-name {
 }
 
 body:not([data-page="dashboard"]) .community {
-  background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-3) 52%, var(--accent) 100%);
+  background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-3) 100%);
   color: var(--text-main);
 }
 

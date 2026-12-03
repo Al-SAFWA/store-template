@@ -54,7 +54,7 @@ test("all ten presets meet WCAG contrast floors", () => {
       text2: contrastRatio(text, theme.bg2),
       text3: contrastRatio(text, theme.bg3),
       btn: contrastRatio(theme.onAccent, theme.accent),
-      hi: contrastRatio(theme.highlight, theme.bg2)
+      hi: Math.min(...[theme.bg1, theme.bg2, theme.bg3].map((background) => contrastRatio(theme.highlight, background)))
     });
     assert.equal(issues.textOk, true, `${theme.id} text`);
     assert.equal(issues.buttonOk, true, `${theme.id} button`);
@@ -63,12 +63,35 @@ test("all ten presets meet WCAG contrast floors", () => {
   assert.equal(rows.length, 10);
 });
 
-test("auto-fix darkens a too-light custom dark background so text passes", () => {
+test("auto-fix corrects a too-light custom dark background before saving or rendering", () => {
   const broken = { mode: "dark", bg1: "#F8FAFC", bg3: "#FFFFFF", accent: "#F85830", highlight: "#FACC15" };
-  assert.equal(themeIssues(resolveTheme(CUSTOM_THEME_ID, broken)).textOk, false);
   const fixed = autoFixCustom(broken);
-  assert.equal(themeIssues(resolveTheme(CUSTOM_THEME_ID, fixed)).textOk, true);
+  const issues = themeIssues(resolveTheme(CUSTOM_THEME_ID, broken));
+  assert.equal(issues.textOk, true);
+  assert.equal(issues.buttonOk, true);
+  assert.equal(issues.highlightOk, true);
   assert.ok(fixed.changed.includes("bg1") || fixed.changed.includes("bg3"));
+  assert.equal(resolveTheme(CUSTOM_THEME_ID, broken).bg1, fixed.bg1);
+});
+
+test("every arbitrary custom palette resolves to readable text, buttons, links, and visitor modes", () => {
+  const colors = ["#000000", "#FFFFFF", "#FF00FF", "#777777", "#00FF00", "#FACC15"];
+  for (const mode of ["dark", "light"]) {
+    for (const bg1 of colors) {
+      for (const bg3 of colors) {
+        const custom = { mode, bg1, bg3, accent: bg3, highlight: bg1 };
+        for (const theme of [
+          resolveTheme(CUSTOM_THEME_ID, custom),
+          applyVisitorMode(resolveTheme(CUSTOM_THEME_ID, custom), mode === "dark" ? "light" : "dark")
+        ]) {
+          const issues = themeIssues(theme);
+          assert.equal(issues.textOk, true, `${mode} ${bg1}/${bg3} text`);
+          assert.equal(issues.buttonOk, true, `${mode} ${bg1}/${bg3} button`);
+          assert.equal(issues.highlightOk, true, `${mode} ${bg1}/${bg3} highlight`);
+        }
+      }
+    }
+  }
 });
 
 test("Hamas violet onAccent was darkened for button contrast", () => {

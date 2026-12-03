@@ -101,6 +101,7 @@ function builder(ctx, ui, theme) {
       <select data-action="theme-from-preset">${options}</select>
     </label>
     ${notes.join("")}
+    <p class="form-note">${ctx.esc(ctx.dt("يُصلح الموقع تلقائياً تباين الألوان قبل حفظها حتى يبقى النص مقروءاً.", "Le contraste est corrigé automatiquement avant l’enregistrement pour garder le texte lisible."))}</p>
     <div class="theme-builder-actions">
       <button type="button" class="btn btn-soft" data-action="autofix-theme">${ctx.esc(ctx.dt("إصلاح تلقائي", "Correction auto"))}</button>
       <button type="button" class="btn btn-soft" data-action="reset-custom-theme">${ctx.esc(ctx.dt("إعادة ضبط", "Réinitialiser"))}</button>

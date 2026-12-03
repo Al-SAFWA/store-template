@@ -111,7 +111,7 @@ export function install(ctx) {
   }
 
   const TOGGLE_SELECTOR =
-    "[data-page-section-visible], [data-home-section-visible], [data-product-active], [data-coupon-active], [data-payment-active], [data-city-active], [data-review-approved]";
+    "[data-page-section-visible], [data-home-section-visible], [data-product-active], [data-coupon-active], [data-payment-active], [data-city-active]";
 
   /** Change handlers, tested in order; the first match consumes the event. */
   document.addEventListener("click", (event) => {

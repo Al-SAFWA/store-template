@@ -189,40 +189,6 @@ function contentActions(ctx) {
       ctx.closeModal();
       ctx.renderRoute();
       ctx.toast(ctx.dt("تم حفظ السؤال", "Question enregistrée"), "good");
-    },
-    "add-home-review": () => {
-      ctx.editorKind = "review";
-      ctx.reviewEditor("home", null);
-    },
-    "edit-home-review": ({ index }) => {
-      ctx.editorKind = "review";
-      ctx.reviewEditor("home", index);
-    },
-    "delete-home-review": ({ index }) => {
-      ctx.model.homeReviews.splice(index, 1);
-      ctx.saveDraftNow();
-      ctx.renderRoute();
-    },
-    "add-product-review": () => {
-      ctx.editorKind = "review";
-      ctx.reviewEditor("product", null);
-    },
-    "edit-product-review": ({ index }) => {
-      ctx.editorKind = "review";
-      ctx.reviewEditor("product", index);
-    },
-    "delete-product-review": ({ index }) => {
-      ctx.model.reviews.splice(index, 1);
-      ctx.saveDraftNow();
-      ctx.renderRoute();
-    },
-    "delete-review-buffer": () => {
-      if (ctx.pendingReviewKind === "home")
-        ctx.model.homeReviews = ctx.model.homeReviews.filter((item) => item.id !== ctx.editBuffer.id);
-      else ctx.model.reviews = ctx.model.reviews.filter((item) => item.id !== ctx.editBuffer.id);
-      ctx.saveDraftNow();
-      ctx.closeModal();
-      ctx.renderRoute();
     }
   };
 }
@@ -256,16 +222,6 @@ function moderationActions(ctx) {
       "تم رفض التقييم",
       "Avis refusé"
     ),
-    "delete-customer-review": ({ id }) => {
-      if (!ask(ctx, "حذف التقييم نهائيًا؟", "Supprimer définitivement cet avis ?")) return;
-      ctx.R.deleteCustomerReview(id)
-        .then(() => {
-          ctx.R.addAudit(`${ctx.dt("حذف تقييم عميل", "Avis client supprimé")}: ${id}`);
-          ctx.renderRoute();
-          ctx.toast(ctx.dt("تم حذف التقييم", "Avis supprimé"), "good");
-        })
-        .catch((error) => ctx.toast(error.message, "error"));
-    },
     "clear-audit": () => {
       if (!ask(ctx, "مسح كل سجل النشاط؟", "Effacer tout le journal ?")) return;
       localStorage.removeItem("restore_audit_v1");

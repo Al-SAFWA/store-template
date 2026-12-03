@@ -43,10 +43,40 @@
     });
   }
 
+  function luminance(hex) {
+    const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const linear = channels.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  }
+
+  function contrast(a, b) {
+    if (!HEX.test(String(a || "")) || !HEX.test(String(b || ""))) return 0;
+    const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  }
+
+  function safeCache(raw) {
+    if (raw.mode !== "dark" && raw.mode !== "light") return false;
+    const backgrounds = [raw["--bg-1"], raw["--bg-2"], raw["--bg-3"]];
+    const main = raw["--text-main"];
+    const sub = raw["--text-sub"];
+    if (
+      ![...backgrounds, main, sub, raw["--accent"], raw["--on-accent"], raw["--highlight"]].every((value) =>
+        HEX.test(String(value || ""))
+      )
+    )
+      return false;
+    if (backgrounds.some((background) => contrast(main, background) < 4.5 || contrast(sub, background) < 4.5))
+      return false;
+    if (contrast(raw["--on-accent"], raw["--accent"]) < 4.5) return false;
+    const highlightSurfaces = [...backgrounds, raw.mode === "dark" ? "#020617" : "#FFFFFF"];
+    return highlightSurfaces.every((background) => contrast(raw["--highlight"], background) >= 4.5);
+  }
+
   function paintCache(raw) {
-    if (!raw || typeof raw !== "object") return;
+    if (!raw || typeof raw !== "object" || raw.mode !== theme || !safeCache(raw)) return;
     paintKeys(raw, PALETTE);
-    if (raw.mode === theme) paintKeys(raw, DERIVED);
+    paintKeys(raw, DERIVED);
     const paint = theme === "light" ? raw["--bg-1"] : raw["--bg-3"];
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta && HEX.test(String(paint || ""))) meta.setAttribute("content", paint);

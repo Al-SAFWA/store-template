@@ -199,7 +199,6 @@ const EDITOR_SAVERS = {
   category: "saveCategoryEditor",
   nav: "saveNavEditor",
   hero: "saveHeroEditor",
-  review: "saveReviewEditor",
   payment: "viewPaymentSave",
   city: "viewCitySave"
 };

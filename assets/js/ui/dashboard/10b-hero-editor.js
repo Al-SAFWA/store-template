@@ -4,52 +4,12 @@
    four numbered steps — picture, background (presets, no CSS), text (Arabic first, French folded), button (text +
    destination picked from a list). Data shape of `settings.heroSlides` is unchanged. */
 
+import { HERO_PRESETS, heroPresetFor, normalizeHeroSlide } from "../../domain/hero-colors.js";
+
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
-  /** Background presets. `dark: true` = white text. Old custom gradients stay as a seventh "custom" swatch. */
-  const HERO_PRESETS = [
-    {
-      id: "night",
-      bg: "linear-gradient(145deg,#3b0764 0%,#6d28d9 46%,#d946ef 115%)",
-      dark: true,
-      ar: "ليلي",
-      fr: "Nuit"
-    },
-    {
-      id: "blue",
-      bg: "linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#60a5fa 130%)",
-      dark: true,
-      ar: "أزرق",
-      fr: "Bleu"
-    },
-    {
-      id: "sky",
-      bg: "linear-gradient(135deg,#eef3ff 0%,#d9e5ff 45%,#f7c7ff 120%)",
-      dark: false,
-      ar: "سماوي",
-      fr: "Ciel"
-    },
-    { id: "sea", bg: "linear-gradient(135deg,#0b6fb8 0%,#00a651 100%)", dark: true, ar: "بحري", fr: "Mer" },
-    { id: "black", bg: "linear-gradient(135deg,#111 0%,#444 100%)", dark: true, ar: "أسود", fr: "Noir" },
-    { id: "white", bg: "linear-gradient(135deg,#ffffff 0%,#ececec 100%)", dark: false, ar: "أبيض", fr: "Blanc" },
-    {
-      id: "violet",
-      bg: "linear-gradient(145deg,#4c1d95 0%,#7c3aed 50%,#f0abfc 120%)",
-      dark: true,
-      ar: "بنفسجي",
-      fr: "Violet"
-    }
-  ];
   const DEFAULT_IMAGE = "assets/img/hero-1.webp";
   Object.assign(ctx, { heroPanelHTML, heroEditor, saveHeroEditor, heroPresetFor, HERO_PRESETS });
-  const norm = (value) =>
-    String(value || "")
-      .replace(/\s+/g, "")
-      .toLowerCase();
-
-  function heroPresetFor(bg) {
-    return HERO_PRESETS.find((preset) => norm(preset.bg) === norm(bg)) || null;
-  }
 
   /* ---------- list ---------- */
 
@@ -338,8 +298,7 @@ export function install(ctx) {
     }
     fillHeroFrench(buffer);
     if (!buffer.href || buffer.href === "__custom") buffer.href = "collection.html?handle=all";
-    const preset = heroPresetFor(buffer.bg);
-    if (preset) buffer.dark = preset.dark;
+    Object.assign(buffer, normalizeHeroSlide(buffer));
     commitHeroSlide(buffer);
     ctx.dashTabs = ctx.dashTabs || {};
     ctx.dashTabs.homepage = "home-hero";
