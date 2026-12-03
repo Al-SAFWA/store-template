@@ -109,7 +109,7 @@ export function install(ctx) {
     settings: {
       ar: "الإعدادات",
       fr: "Réglages",
-      sub: { ar: "SEO، واتساب، البكسل والحماية", fr: "SEO, WhatsApp, pixels et sécurité" }
+      sub: { ar: "الظهور ورسائل الطلب والأمان والنسخ الاحتياطي", fr: "Visibilité, messages, sécurité et sauvegarde" }
     },
     audit: {
       ar: "سجل النشاط",
@@ -318,10 +318,16 @@ export function install(ctx) {
     const tab = view.querySelector(`[data-dash-tab="${wanted}"]`);
     const tabs = tab?.parentElement;
     if (!tab || !tabs) return;
-    tabs.querySelectorAll("[data-dash-tab]").forEach((item) => item.classList.toggle("active", item === tab));
-    tabs.parentElement
-      ?.querySelectorAll("[data-dash-panel]")
-      .forEach((panel) => panel.classList.toggle("active", panel.dataset.dashPanel === wanted));
+    tabs.querySelectorAll("[data-dash-tab]").forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle("active", active);
+      if (item.hasAttribute("aria-pressed")) item.setAttribute("aria-pressed", String(active));
+    });
+    tabs.parentElement?.querySelectorAll("[data-dash-panel]").forEach((panel) => {
+      const active = panel.dataset.dashPanel === wanted;
+      panel.classList.toggle("active", active);
+      if (panel.hasAttribute("aria-hidden")) panel.setAttribute("aria-hidden", String(!active));
+    });
   }
 
   function renderRoute() {

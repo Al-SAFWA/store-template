@@ -51,10 +51,16 @@ export function install(ctx) {
         ctx.dashTabs = ctx.dashTabs || {};
         ctx.dashTabs[ctx.route] = tab.dataset.dashTab; // 1.13 — survives the re-render after a save
         const tabs = tab.parentElement;
-        tabs.querySelectorAll("[data-dash-tab]").forEach((item) => item.classList.toggle("active", item === tab));
-        tabs.parentElement
-          .querySelectorAll("[data-dash-panel]")
-          .forEach((panel) => panel.classList.toggle("active", panel.dataset.dashPanel === tab.dataset.dashTab));
+        tabs.querySelectorAll("[data-dash-tab]").forEach((item) => {
+          const active = item === tab;
+          item.classList.toggle("active", active);
+          if (item.hasAttribute("aria-pressed")) item.setAttribute("aria-pressed", String(active));
+        });
+        tabs.parentElement.querySelectorAll("[data-dash-panel]").forEach((panel) => {
+          const active = panel.dataset.dashPanel === tab.dataset.dashTab;
+          panel.classList.toggle("active", active);
+          if (panel.hasAttribute("aria-hidden")) panel.setAttribute("aria-hidden", String(!active));
+        });
       }
     },
     {

@@ -8,9 +8,16 @@ export function install(ctx) {
   function viewSettings() {
     const settings = ctx.model.settings;
     return `
-      <div class="dash-view-head"><div><h2>${ctx.dt("الإعدادات", "Réglages")}</h2><p>${ctx.dt("SEO، واتساب، الحماية والتكامل.", "SEO, WhatsApp, sécurité et intégration.")}</p></div><div class="dash-view-actions"><button class="btn btn-soft" data-action="discard-draft">${ctx.dt("إلغاء المسودة", "Annuler le brouillon")}</button><button class="btn btn-primary" data-action="save-draft">${ctx.icon("check")} ${ctx.dt("حفظ", "Enregistrer")}</button></div></div>
-      <div class="dash-tabs"><button class="active" data-dash-tab="settings-seo">SEO</button><button data-dash-tab="settings-whatsapp">WhatsApp</button><button data-dash-tab="settings-security">${ctx.dt("الحماية", "Sécurité")}</button><button data-dash-tab="settings-advanced">${ctx.dt("متقدم", "Avancé")}</button></div>
-      <div class="dash-panel active" data-dash-panel="settings-seo">
+      <section class="settings-page" aria-label="${ctx.dt("إعدادات المتجر", "Paramètres de la boutique")}">
+        <div class="dash-view-head settings-page-head"><div><span class="settings-kicker">${ctx.dt("إدارة المتجر", "Gestion de la boutique")}</span><h2>${ctx.dt("إعدادات المتجر", "Paramètres de la boutique")}</h2><p>${ctx.dt("تحكم بظهور المتجر ورسائل الطلب والحماية والنسخ الاحتياطي من مكان واحد.", "Gérez la visibilité, les messages de commande, la sécurité et les sauvegardes au même endroit.")}</p></div><div class="dash-view-actions"><button class="btn btn-soft" data-action="discard-draft">${ctx.dt("إلغاء المسودة", "Annuler le brouillon")}</button><button class="btn btn-primary" data-action="save-draft">${ctx.icon("check")} ${ctx.dt("حفظ التغييرات", "Enregistrer les changements")}</button></div></div>
+      <div class="dash-tabs settings-tabs" role="group" aria-label="${ctx.dt("أقسام الإعدادات", "Rubriques des réglages")}">
+        <button type="button" class="active" id="settings-tab-seo" data-dash-tab="settings-seo" aria-pressed="true" aria-controls="settings-panel-seo"><span class="settings-tab-icon">${ctx.icon("search")}</span><span class="settings-tab-copy"><strong>${ctx.dt("الظهور والتحليلات", "Visibilité & statistiques")}</strong><small>${ctx.dt("SEO وقياس الزيارات", "SEO et visites")}</small></span></button>
+        <button type="button" id="settings-tab-whatsapp" data-dash-tab="settings-whatsapp" aria-pressed="false" aria-controls="settings-panel-whatsapp"><span class="settings-tab-icon">${ctx.icon("whatsapp")}</span><span class="settings-tab-copy"><strong>${ctx.dt("رسائل واتساب", "Messages WhatsApp")}</strong><small>${ctx.dt("رقم الطلب وقوالب المتابعة", "Numéro et modèles de suivi")}</small></span></button>
+        <button type="button" id="settings-tab-security" data-dash-tab="settings-security" aria-pressed="false" aria-controls="settings-panel-security"><span class="settings-tab-icon">${ctx.icon("box")}</span><span class="settings-tab-copy"><strong>${ctx.dt("الأمان والمخزون", "Sécurité & stock")}</strong><small>${ctx.dt("تقليل الإزعاج وإدارة النفاد", "Anti-spam et ruptures")}</small></span></button>
+        <button type="button" id="settings-tab-advanced" data-dash-tab="settings-advanced" aria-pressed="false" aria-controls="settings-panel-advanced"><span class="settings-tab-icon">${ctx.icon("download")}</span><span class="settings-tab-copy"><strong>${ctx.dt("البيانات والنسخ", "Données & sauvegarde")}</strong><small>${ctx.dt("الاستضافة والاستعادة", "Hébergement et restauration")}</small></span></button>
+      </div>
+      <div class="dash-panel active settings-panel" id="settings-panel-seo" role="region" aria-labelledby="settings-tab-seo" aria-hidden="false" tabindex="0" data-dash-panel="settings-seo">
+        <div class="settings-panel-intro"><h3>${ctx.dt("الظهور والتحليلات", "Visibilité et statistiques")}</h3><p>${ctx.dt("اكتب كيف يظهر متجرك في نتائج البحث، ثم أضف معرّفات قياس الزيارات عند الحاجة.", "Choisissez comment la boutique apparaît dans les recherches et ajoutez vos identifiants d’analyse si besoin.")}</p></div>
         <div class="dash-grid cols-2">
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("محركات البحث", "Référencement")}</h3></div><div class="dash-card-body dash-form">
             ${ctx.biField(ctx.dt("عنوان SEO", "Titre SEO"), "settings.seo.title")}
@@ -27,7 +34,8 @@ export function install(ctx) {
           </div></article>
         </div>
       </div>
-      <div class="dash-panel" data-dash-panel="settings-whatsapp">
+      <div class="dash-panel settings-panel" id="settings-panel-whatsapp" role="region" aria-labelledby="settings-tab-whatsapp" aria-hidden="true" tabindex="0" data-dash-panel="settings-whatsapp">
+        <div class="settings-panel-intro"><h3>${ctx.dt("رسائل الطلبات", "Messages de commande")}</h3><p>${ctx.dt("حدّد الرقم الذي يستقبل الطلبات، وعدّل الرسائل التي تصل للعميل عند التأكيد والشحن والتسليم.", "Définissez le numéro de réception et personnalisez les messages envoyés à la confirmation, à l’expédition et à la livraison.")}</p></div>
         <div class="dash-grid cols-2">
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("رسالة الطلب", "Message de commande")}</h3></div><div class="dash-card-body dash-form">
             ${ctx.biField(ctx.dt("القالب الكامل", "Modèle complet"), "settings.orderTemplate", { type: "textarea", rows: 13 })}
@@ -41,7 +49,8 @@ export function install(ctx) {
           </div></article>
         </div>
       </div>
-      <div class="dash-panel" data-dash-panel="settings-security">
+      <div class="dash-panel settings-panel" id="settings-panel-security" role="region" aria-labelledby="settings-tab-security" aria-hidden="true" tabindex="0" data-dash-panel="settings-security">
+        <div class="settings-panel-intro"><h3>${ctx.dt("إدارة الطلبات والمخزون", "Commandes et stock")}</h3><p>${ctx.dt("إعدادات اختيارية لتقليل الطلبات المزعجة والتحكم في المنتجات المنتهية.", "Réglages facultatifs pour limiter les commandes indésirables et gérer les produits épuisés.")}</p></div>
         <div class="dash-grid cols-2">
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("الحماية من الطلبات المزعجة", "Protection anti-spam")}</h3></div><div class="dash-card-body dash-form">
             ${ctx.field(ctx.dt("الفاصل الزمني بين الطلبات (ثانية)", "Délai entre commandes (secondes)"), "settings.rateLimitSeconds", { type: "number" })}
@@ -57,17 +66,9 @@ export function install(ctx) {
           </div></article>
         </div>
       </div>
-      <div class="dash-panel" data-dash-panel="settings-advanced">
-        <div class="dash-grid cols-2">
-          <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("آخر الأخطاء على هذا الجهاز", "Dernières erreurs (cet appareil)")}</h3><button data-action="clear-errors">${ctx.dt("مسح", "Effacer")}</button></div><div class="dash-card-body">
-            ${(() => {
-              const rows = typeof ctx.R.readErrors === "function" ? ctx.R.readErrors() : [];
-              if (!rows.length)
-                return `<p class="form-note">${ctx.dt("لا أخطاء مسجلة. إن اشتكى زبون من عطل، افتح هذه الشاشة من هاتفه وأرسل صورة.", "Aucune erreur. Si un client signale un bug, ouvrez cet écran sur son téléphone et envoyez une capture.")}</p>`;
-              return `<div class="list-editor">${rows.map((row) => `<div class="list-row"><div class="grow"><strong class="u-fs-9" dir="ltr">${ctx.esc(row.message)}</strong><small dir="ltr">${ctx.esc(row.page)} · ${ctx.esc(row.source || "")} · ${ctx.esc(ctx.fmtDateTime(row.at))}</small></div></div>`).join("")}</div>`;
-            })()}
-          </div></article>
-          <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("التكامل والاستضافة", "Intégration & hébergement")}</h3></div><div class="dash-card-body">
+      <div class="dash-panel settings-panel" id="settings-panel-advanced" role="region" aria-labelledby="settings-tab-advanced" aria-hidden="true" tabindex="0" data-dash-panel="settings-advanced">
+        <div class="settings-panel-intro"><h3>${ctx.dt("البيانات والنسخ الاحتياطي", "Données et sauvegarde")}</h3><p>${ctx.dt("راجع اتصال قاعدة البيانات، نزّل نسخة لاستعادة المتجر لاحقًا، أو افحص الأخطاء المسجلة.", "Vérifiez la connexion à la base, sauvegardez la boutique ou consultez les erreurs récentes.")}</p></div>
+        <div class="dash-grid cols-2 settings-advanced-grid"><article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("التكامل والاستضافة", "Intégration & hébergement")}</h3></div><div class="dash-card-body">
             <div class="publish-modal-list">
               <div><span>${ctx.dt("وضع البيانات", "Mode données")}</span><strong>${ctx.R.remote ? "Supabase" : ctx.dt("محلي تجريبي", "Local démo")}</strong></div>
               <div><span>Supabase URL</span><strong class="u-fs-8" dir="ltr">${ctx.esc(ctx.R.config.supabaseUrl || ctx.dt("غير مهيأ", "Non configuré"))}</strong></div>
@@ -82,11 +83,20 @@ export function install(ctx) {
             <a class="btn btn-soft btn-sm" href="supabase/schema.sql" target="_blank">${ctx.dt("عرض ملف SQL", "Voir le fichier SQL")}</a>
           </div></article>
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("نسخة احتياطية", "Sauvegarde")}</h3></div>${ctx.backupCardHTML()}</article>
+          <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("آخر الأخطاء على هذا الجهاز", "Dernières erreurs (cet appareil)")}</h3><button data-action="clear-errors">${ctx.dt("مسح", "Effacer")}</button></div><div class="dash-card-body">
+            ${(() => {
+              const rows = typeof ctx.R.readErrors === "function" ? ctx.R.readErrors() : [];
+              if (!rows.length)
+                return `<p class="form-note">${ctx.dt("لا أخطاء مسجلة. إن اشتكى زبون من عطل، افتح هذه الشاشة من هاتفه وأرسل صورة.", "Aucune erreur. Si un client signale un bug, ouvrez cet écran sur son téléphone et envoyez une capture.")}</p>`;
+              return `<div class="list-editor">${rows.map((row) => `<div class="list-row"><div class="grow"><strong class="u-fs-9" dir="ltr">${ctx.esc(row.message)}</strong><small dir="ltr">${ctx.esc(row.page)} · ${ctx.esc(row.source || "")} · ${ctx.esc(ctx.fmtDateTime(row.at))}</small></div></div>`).join("")}</div>`;
+            })()}
+          </div></article>
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("منطقة الخطر", "Zone sensible")}</h3></div><div class="dash-card-body">
             <p class="u-fs-10 u-muted u-lh-18 u-mb-12">${ctx.dt("إعادة تعيين البيانات التجريبية ستحذف الطلبات والمسودات والحسابات المحلية. لا يمكن التراجع.", "Réinitialiser la démo supprime commandes, brouillons et comptes locaux. Action irréversible.")}</p>
             <div class="u-flex u-gap-7 u-wrap"><button class="btn btn-soft btn-sm" data-action="publish">${ctx.icon("publish")} ${ctx.dt("نشر الآن", "Publier")}</button><button class="btn btn-danger btn-sm" data-action="reset-demo">${ctx.icon("trash")} ${ctx.dt("إعادة تعيين التجربة", "Réinitialiser la démo")}</button></div>
           </div></article>
         </div>
-      </div>`;
+      </div>
+      </section>`;
   }
 }

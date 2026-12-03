@@ -702,8 +702,10 @@ html[data-theme="dark"] .card-battery { color: #4ade80; }
 /* --------------------------------------------------------------------------
    Product detail
    -------------------------------------------------------------------------- */
-.product-layout { align-items: start; }
-.gallery-main { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--border); }
+.product-layout { align-items: start; padding-bottom: 28px; gap: clamp(24px, 3vw, 42px); }
+.gallery { position: sticky; top: 174px; align-self: start; }
+.gallery-main { position: relative; overflow: hidden; height: min(560px, calc(100vh - 300px)); min-height: 320px; aspect-ratio: auto; padding: 18px; background: #fff; border: 1px solid var(--border); }
+.gallery-main img { width: 100%; height: 100%; object-fit: contain; }
 .color-tint { position: absolute; inset: 0; opacity: 0; pointer-events: none; mix-blend-mode: multiply; transition: opacity .25s, background .25s; }
 .thumbs button { background: var(--surface-2); border-color: var(--border); }
 .thumbs button.active { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
@@ -765,7 +767,7 @@ html[data-theme="dark"] .payment-offer-line { background: #352516; color: #ffc89
 .accordion details { border-color: var(--border); }
 .accordion .acc-body { color: var(--muted); }
 .accordion .acc-body .muted { color: var(--soft-muted); font-size: 11px; margin-top: 6px; }
-.product-faq { padding: 20px 0 34px; max-width: 920px; }
+.product-faq { padding: 12px 0 24px; max-width: 920px; }
 .product-faq .section-head { margin-bottom: 8px; }
 .product-reviews { padding: 20px 0 44px; border-top: 1px solid var(--border); }
 .review-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 12px; }
@@ -2397,4 +2399,9 @@ html[data-motion="off"] body {
 @media (prefers-reduced-motion: reduce) {
   html.lang-leave body,
   html.lang-enter body { animation: none !important; }
+}
+
+@media (max-width: 900px) {
+  .gallery { position: static; top: auto; }
+  .gallery-main { height: auto; min-height: 0; aspect-ratio: 1 / 1; }
 }
