@@ -7,6 +7,12 @@ const dashboardEvents = readFileSync(new URL("../assets/js/ui/dashboard/22-event
 const dashboardShell = readFileSync(new URL("../assets/js/ui/dashboard/02-shell.js", import.meta.url), "utf8");
 const dashboardCss = readFileSync(new URL("../assets/css/dashboard.css", import.meta.url), "utf8");
 const storefrontCss = readFileSync(new URL("../assets/css/restore.css", import.meta.url), "utf8");
+const stylesCss = readFileSync(new URL("../assets/css/styles.css", import.meta.url), "utf8");
+const themeInit = readFileSync(new URL("../assets/js/theme-init.js", import.meta.url), "utf8");
+const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const cairoFonts = ["cairo-arabic-variable.woff2", "cairo-latin-variable.woff2", "cairo-latin-ext-variable.woff2"].map(
+  (file) => readFileSync(new URL(`../assets/fonts/${file}`, import.meta.url))
+);
 const heroImage = readFileSync(new URL("../assets/img/hero-1.webp", import.meta.url));
 
 test("settings are grouped into clear, accessible sections", () => {
@@ -64,6 +70,21 @@ test("product photos remain visible while scrolling and fit their frame", () => 
   assert.match(storefrontCss, /\.gallery-main img\s*\{\s*width:\s*100%;\s*height:\s*100%;\s*object-fit:\s*contain;/);
   assert.match(storefrontCss, /@media \(max-width:\s*900px\)\s*\{\s*\.gallery\s*\{\s*position:\s*static;/);
   assert.match(storefrontCss, /\.product-faq\s*\{\s*padding:\s*12px 0 24px;/);
+});
+
+test("Cairo is self-hosted for Arabic and French without an external font request", () => {
+  assert.doesNotMatch(themeInit, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+  assert.match(stylesCss, /font-family: "Cairo"/);
+  assert.match(stylesCss, /cairo-arabic-variable\.woff2/);
+  assert.match(stylesCss, /cairo-latin-variable\.woff2/);
+  assert.match(stylesCss, /cairo-latin-ext-variable\.woff2/);
+  assert.match(serviceWorker, /const CACHE = "restore-shell-v35"/);
+  for (const name of ["cairo-arabic-variable.woff2", "cairo-latin-variable.woff2", "cairo-latin-ext-variable.woff2"])
+    assert.ok(serviceWorker.includes(`assets/fonts/${name}`), `the offline cache should include ${name}`);
+  for (const font of cairoFonts) {
+    assert.equal(font.toString("ascii", 0, 4), "wOF2", "each bundled font must be a valid WOFF2 file");
+    assert.ok(font.byteLength < 100_000, "keep each font subset lightweight");
+  }
 });
 
 test("homepage phone artwork has a real transparent alpha channel", () => {

@@ -1,5 +1,5 @@
 /* Restore storefront service worker: fast repeat visits without stale prices. */
-const CACHE = "restore-shell-v34";
+const CACHE = "restore-shell-v35";
 const SHELL = [
   "./",
   "index.html",
@@ -13,6 +13,9 @@ const SHELL = [
   "manifest.webmanifest",
   "assets/css/styles.css",
   "assets/css/restore.css",
+  "assets/fonts/cairo-arabic-variable.woff2",
+  "assets/fonts/cairo-latin-variable.woff2",
+  "assets/fonts/cairo-latin-ext-variable.woff2",
   "assets/css/guide.css",
   "assets/css/print.css",
   "assets/vendor/purify.min.js",
