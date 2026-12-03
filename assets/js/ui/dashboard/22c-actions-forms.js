@@ -210,7 +210,7 @@ function contentActions(ctx) {
       if (saver) ctx[saver]();
     },
     "add-trust": () => {
-      ctx.model.settings.trustBar.push({ icon: "truck", label: { ar: "", fr: "" } });
+      ctx.model.settings.trustBar.push({ icon: "star", label: { ar: "ميزة جديدة", fr: "Nouvel avantage" } });
       ctx.saveDraftNow();
       ctx.renderRoute();
     },

@@ -33,6 +33,11 @@ export function install(ctx) {
     return value;
   }
 
+  function syncSiteSettingAliases(path, value) {
+    if (path === "settings.siteSettings.return_days.value") ctx.model.settings.returnDays = Number(value);
+    if (path === "settings.siteSettings.return_days.is_visible") ctx.model.settings.returnEnabled = value !== false;
+  }
+
   function handleField(node) {
     const editPath = node.dataset.editPath;
     const path = node.dataset.path;
@@ -41,6 +46,8 @@ export function install(ctx) {
     if (!target) return;
     const value = nodeValue(node);
     ctx.setPath(target, editPath || path, value);
+    // Keep legacy fields used by storefront rendering in sync with the dashboard's canonical settings rows.
+    if (!editPath) syncSiteSettingAliases(path, value);
     // No DOM re-render while typing: the draft is saved in the background.
     if (editPath) return;
     applyLiveColor(path);

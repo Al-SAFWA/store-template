@@ -16,10 +16,10 @@ import {
   themeIssues
 } from "../assets/js/domain/themes.js";
 
-test("ten ready themes exist and default is Hamas violet", () => {
+test("ten ready themes exist and the default is simply named violet", () => {
   assert.equal(THEMES.length, 10);
   assert.equal(THEMES[0].id, DEFAULT_THEME_ID);
-  assert.equal(THEMES[0].name, "بنفسجي حماس");
+  assert.equal(THEMES[0].name, "بنفسجي");
 });
 
 test("invalid custom values fall back to Hamas violet", () => {
