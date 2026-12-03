@@ -623,8 +623,22 @@ html[data-theme="dark"] .card-battery { color: #4ade80; }
 .footer-bottom-links { display: flex; align-items: center; gap: 20px; }
 .footer-bottom-links > a { font-size: 11px; color: #8a8a8a; }
 .footer-bottom-links > a:hover { color: #fff; }
-.footer .socials a { background: #2c2c2c; }
-.footer .socials a:hover { background: var(--orange); }
+/* Social buttons: solid dark tile + white glyph so they read on every theme.
+   Selectors are deliberately (0,4,2) so they beat the theme's generic footer link rules. */
+body:not([data-page="dashboard"]) .footer .footer-bottom-links .socials a {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: #1d1530; color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 6px 16px rgba(10, 4, 16, .28);
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
+}
+body:not([data-page="dashboard"]) .footer .footer-bottom-links .socials a:hover {
+  background: linear-gradient(135deg, #7c3aed, #d946ef);
+  border-color: transparent; color: #ffffff; transform: translateY(-2px);
+}
+body:not([data-page="dashboard"]) .footer .footer-bottom-links .socials a:focus-visible { outline: 2px solid #f0abfc; outline-offset: 3px; }
+body:not([data-page="dashboard"]) .footer .footer-bottom-links .socials svg { width: 19px; height: 19px; }
+body:not([data-page="dashboard"]) .footer .footer-bottom .footer-bottom-links > a { color: var(--text-main); font-weight: 600; }
 
 /* --------------------------------------------------------------------------
    Drawers, search, buttons, inputs (shared)

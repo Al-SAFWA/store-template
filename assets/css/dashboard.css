@@ -1039,3 +1039,53 @@ html[data-motion="off"] .ov-order {
   .settings-tabs { grid-template-columns: 1fr; }
   .settings-tabs button { min-height: 54px; }
 }
+
+/* --------------------------------------------------------------------------
+   Sidebar: pinned Settings card + higher-contrast section labels
+   -------------------------------------------------------------------------- */
+.dash-nav-label { color: #9d9db0; }
+.dash-nav-pinned { padding: 10px 11px 8px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.dash-nav-pinned a {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 11px; border-radius: 14px;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(124, 58, 237, .24), rgba(217, 70, 239, .08));
+  border: 1px solid rgba(255, 255, 255, .09);
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.dash-nav-pinned a:hover { border-color: rgba(255, 255, 255, .2); transform: translateY(-1px); }
+.dash-nav-pinned a.active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, .42), rgba(217, 70, 239, .18));
+  border-color: rgba(240, 171, 252, .45);
+  box-shadow: 0 8px 22px rgba(124, 58, 237, .28);
+}
+.dash-nav-pinned a:focus-visible { outline: 2px solid #f0abfc; outline-offset: 2px; }
+.dash-nav-pinned-icon {
+  width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px;
+  display: grid; place-items: center; color: #ffffff;
+  background: linear-gradient(135deg, #7c3aed, #d946ef);
+  box-shadow: 0 6px 14px rgba(124, 58, 237, .35);
+}
+.dash-nav-pinned-icon svg { width: 18px; height: 18px; }
+.dash-nav-pinned-copy { display: grid; gap: 2px; min-width: 0; }
+.dash-nav-pinned-copy strong { font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+.dash-nav-pinned-copy small { font-size: 9.5px; color: #c4c4d2; line-height: 1.4; }
+
+/* --------------------------------------------------------------------------
+   Settings: at-a-glance status strip
+   -------------------------------------------------------------------------- */
+.settings-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.settings-summary > div {
+  display: grid; gap: 5px; padding: 13px 15px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, .05);
+  position: relative; overflow: hidden;
+}
+.settings-summary > div::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px;
+  width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--orange), #d946ef);
+}
+.settings-summary span { font-size: 10px; font-weight: 600; color: var(--muted); }
+.settings-summary strong { font-size: 13px; font-weight: 800; color: var(--text); }
+@media (max-width: 900px) { .settings-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .settings-summary { grid-template-columns: 1fr; } }

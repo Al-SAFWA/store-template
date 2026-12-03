@@ -37,7 +37,6 @@ export function install(ctx) {
         { id: "content", icon: "content", ar: "القائمة والتذييل", fr: "Menu & pied de page" },
         { id: "pages", icon: "pages", ar: "الصفحات", fr: "Pages" },
         { id: "team", icon: "team", ar: "الفريق", fr: "Équipe" },
-        { id: "settings", icon: "settings", ar: "الإعدادات", fr: "Réglages" },
         { id: "audit", icon: "audit", ar: "سجل النشاط", fr: "Journal d’activité" }
       ]
     }
@@ -153,6 +152,13 @@ export function install(ctx) {
     return `<details class="dash-nav-adv" data-nav-advanced ${open ? "open" : ""}><summary class="dash-nav-label">${label} <small>${ctx.dt("نادراً ما تحتاجها", "Rarement utile")}</small></summary>${links}</details>`;
   }
 
+  /** Settings is the one place every owner needs, so it is pinned above the user card instead of hidden in "متقدم". */
+  function pinnedSettingsHTML() {
+    if (ctx.session?.role !== "owner") return "";
+    const active = ctx.route === "settings" ? "active" : "";
+    return `<div class="dash-nav-pinned"><a href="#settings" data-route="settings" class="${active}"><span class="dash-nav-pinned-icon">${ctx.icon("settings")}</span><span class="dash-nav-pinned-copy"><strong>${ctx.dt("الإعدادات", "Réglages")}</strong><small>${ctx.dt("الظهور والأمان والنسخ", "Visibilité, sécurité, sauvegarde")}</small></span></a></div>`;
+  }
+
   function sidebarBrandHTML() {
     const logo = ctx.esc(ctx.model.settings.logoWhite || "assets/img/brand-logo-white.svg");
     const storeName = ctx.esc(ctx.model.settings.storeName?.[ctx.dashLang] || "");
@@ -182,6 +188,7 @@ export function install(ctx) {
           <nav class="dash-nav">
             ${NAV_GROUPS.map(navGroupHTML).join("")}
           </nav>
+          ${pinnedSettingsHTML()}
           ${sidebarUserHTML()}
           <div class="dash-version" title="${ctx.dt("إصدار القالب", "Version du modèle")}">v${ctx.esc(TEMPLATE_VERSION)}</div>
         </aside>`;
@@ -291,7 +298,9 @@ export function install(ctx) {
   }
 
   function syncRouteChrome() {
-    ctx.$$(".dash-nav a").forEach((link) => link.classList.toggle("active", link.dataset.route === ctx.route));
+    ctx
+      .$$(".dash-nav a, .dash-nav-pinned a")
+      .forEach((link) => link.classList.toggle("active", link.dataset.route === ctx.route));
     const title = ctx.$("#dash-title");
     if (title) title.textContent = routeTitle();
     const subtitle = ctx.$("#dash-subtitle");

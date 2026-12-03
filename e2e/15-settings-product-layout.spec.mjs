@@ -13,10 +13,12 @@ test("staff: settings tabs, responsive layout, self-hosted fonts, and backup act
     if (/^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//.test(request.url())) remoteFontRequests.push(request.url());
   });
   await loginDashboard(page);
-  await page.evaluate(() => {
-    location.hash = "#settings";
-  });
+  const pinnedSettings = page.locator('.dash-nav-pinned a[data-route="settings"]');
+  await expect(pinnedSettings).toBeVisible();
+  await pinnedSettings.click();
   await expect(page.locator(".settings-page")).toBeVisible();
+  await expect(pinnedSettings).toHaveClass(/active/);
+  await expect(page.locator(".settings-summary > div")).toHaveCount(4);
 
   const fontCoverage = await page.evaluate(async () => {
     await Promise.all([
@@ -127,6 +129,24 @@ test("staff: settings tabs, responsive layout, self-hosted fonts, and backup act
 
   expect(remoteFontRequests).toEqual([]);
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("shopper: footer social buttons are high-contrast on the storefront", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await demoMode(page);
+  await page.goto("/index.html");
+  const socials = page.locator(".footer .footer-bottom-links .socials a");
+  await expect(socials.first()).toBeVisible();
+  const count = await socials.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i += 1) {
+    const style = await socials.nth(i).evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { color: cs.color, background: cs.backgroundColor };
+    });
+    expect(style.color).toBe("rgb(255, 255, 255)");
+    expect(style.background).toBe("rgb(29, 21, 48)");
+  }
 });
 
 test("shopper: product gallery sticks through product details, releases at section end, and becomes static on mobile", async ({
