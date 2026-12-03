@@ -13,6 +13,7 @@ export function install(ctx) {
     getProductReviews,
     getPendingReviews,
     getAllCustomerReviews,
+    getApprovedCustomerReviews,
     customerReviews,
     submitReview,
     moderateReview,
@@ -138,6 +139,9 @@ export function install(ctx) {
   }
   function getAllCustomerReviews() {
     return ctx.clone(ctx.reviewCache);
+  }
+  function getApprovedCustomerReviews() {
+    return ctx.reviewCache.filter((review) => review.status === "approved");
   }
   function customerReviews() {
     if (!ctx.currentCustomer) return [];

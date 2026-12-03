@@ -150,6 +150,7 @@ if (!RAW) {
     getProductReviews: ctx.getProductReviews,
     getPendingReviews: ctx.getPendingReviews,
     getAllCustomerReviews: ctx.getAllCustomerReviews,
+    getApprovedCustomerReviews: ctx.getApprovedCustomerReviews,
     customerReviews: ctx.customerReviews,
     addReview: ctx.submitReview,
     getApprovedReviews: ctx.getProductReviews,
