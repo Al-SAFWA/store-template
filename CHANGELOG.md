@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.18.60 — 2026-11-21
+
+- Menu and footer links are managed only from Pages: the page editor sets whether a page shows in the menu and which footer column it is in. The "Menu" and "Footer links" tabs are removed from the content screen.
+- Non-page links (collections, account) and footer column titles moved to a card on the Pages screen.
+- A page appears at most once in the menu and once in the footer; existing duplicates are cleaned on save. A custom link cannot point at a page or repeat an existing link.
+- Pages that are switched off are hidden from the menu and footer on the storefront. Deleting a page also removes its menu and footer links.
+- The page editor warns when the menu (5 items shown) is already full.
+- Tests: domain rules, dashboard UI, and an end-to-end flow on phone and desktop. Service worker cache is `restore-shell-v37`.
+
 ## 1.18.59 — 2026-12-03
 
 - Settings is pinned in the dashboard sidebar (it was hidden in the collapsed "متقدم" group).
