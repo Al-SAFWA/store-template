@@ -1,5 +1,6 @@
 // @ts-check
 import { finalizeCouponBuffer } from "./12-marketing.js";
+import { removePagePlacements } from "../../domain/page-links.js";
 /* dashboard.js → `[data-action]` handlers for settings routes (extracted verbatim from 22b-events-settings.js)
    Marketing, payments, cities, team, blog/pages, FAQ, reviews, audit, profile and owner settings.
    The former 107-branch switch is an action → handler map; each handler receives `{ ctx, node, event, index, id }`.
@@ -162,13 +163,60 @@ function teamActions(ctx) {
 
 /* ---------- pages, FAQ, reviews ---------- */
 
+/** Where a custom link is stored, read from its button: menu entry index, or footer column + link index. */
+function linkOrigin(node) {
+  const index = Number(node.dataset.index);
+  if (node.dataset.kind === "menu") return { kind: "menu", index };
+  return { kind: "footer", column: Number(node.dataset.column), index };
+}
+
+/** @param {any} ctx @param {{ kind: string, index: number, column?: number }} origin */
+function removeLink(ctx, origin) {
+  const settings = ctx.model.settings;
+  if (origin.kind === "menu") settings.navigation.splice(origin.index, 1);
+  else settings.footerColumns[origin.column]?.links?.splice(origin.index, 1);
+}
+
 function contentActions(ctx) {
   return {
     "add-page": () => ctx.pageEditor(null),
     "edit-page": ({ index }) => ctx.pageEditor(index),
     "delete-page": ({ index }) => {
-      if (!ask(ctx, "حذف الصفحة؟", "Supprimer la page ?")) return;
+      const page = ctx.model.pages[index];
+      if (!page) return;
+      if (
+        !ask(
+          ctx,
+          "حذف الصفحة؟ سيُزال رابطها من القائمة والتذييل أيضًا.",
+          "Supprimer la page ? Son lien sera aussi retiré du menu et du pied de page."
+        )
+      )
+        return;
       ctx.model.pages.splice(index, 1);
+      removePagePlacements(ctx.model.settings, page.slug);
+      ctx.saveDraftNow();
+      ctx.renderRoute();
+    },
+    "add-link": ({ node }) => ctx.linkEditor(null, node.dataset.target),
+    "edit-link": ({ node }) => ctx.linkEditor(linkOrigin(node)),
+    "delete-link": ({ node }) => {
+      if (!ask(ctx, "حذف هذا الرابط؟", "Supprimer ce lien ?")) return;
+      removeLink(ctx, linkOrigin(node));
+      ctx.saveDraftNow();
+      ctx.renderRoute();
+    },
+    "delete-link-buffer": () => {
+      const origin = ctx.pendingLinkOrigin || null;
+      if (!origin) return;
+      if (!ask(ctx, "حذف هذا الرابط؟", "Supprimer ce lien ?")) return;
+      removeLink(ctx, origin);
+      ctx.saveDraftNow();
+      ctx.closeModal();
+      ctx.renderRoute();
+    },
+    "add-footer-column": () => {
+      ctx.model.settings.footerColumns = ctx.model.settings.footerColumns || [];
+      ctx.model.settings.footerColumns.push({ title: { ar: "روابط", fr: "Liens" }, links: [] });
       ctx.saveDraftNow();
       ctx.renderRoute();
     },

@@ -41,7 +41,7 @@ const TRUST_EDITOR_ITEMS = {
 
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
-  Object.assign(ctx, { isoLocal, directImageEditor, viewContent, navEditor, saveNavEditor });
+  Object.assign(ctx, { isoLocal, directImageEditor, viewContent });
   function isoLocal(value) {
     if (!value) return "";
     const date = new Date(value);
@@ -110,13 +110,8 @@ export function install(ctx) {
     );
     return `
       <div class="dash-view-head">
-        <div><h2>${ctx.dt("القائمة والتذييل", "Menu & pied de page")}</h2><p>${ctx.dt("عدّل مزايا المتجر، روابط القائمة، وما يظهر أسفل الصفحة.", "Modifiez les avantages, le menu et les liens en bas de page.")}</p></div>
+        <div><h2>${ctx.dt("القائمة والتذييل", "Menu & pied de page")}</h2><p>${ctx.dt("عدّل المزايا التي تظهر للزبون. روابط القائمة والتذييل تُدار من قسم الصفحات.", "Modifiez les avantages visibles par les clients. Les liens du menu et du pied de page se gèrent dans Pages.")}</p></div>
         <div class="dash-view-actions"><button class="btn btn-primary" data-action="save-draft">${ctx.icon("check")} ${ctx.dt("حفظ المسودة", "Enregistrer")}</button></div>
-      </div>
-      <div class="dash-tabs">
-        <button class="active" type="button" data-dash-tab="content-trust">${ctx.dt("مزايا المتجر", "Avantages boutique")}</button>
-        <button type="button" data-dash-tab="content-nav">${ctx.dt("قائمة المتجر", "Menu")}</button>
-        <button type="button" data-dash-tab="content-footer">${ctx.dt("روابط أسفل المتجر", "Liens de pied de page")}</button>
       </div>
       <div class="dash-panel active" data-dash-panel="content-trust">
         <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("المزايا التي يراها الزبون", "Avantages visibles par les clients")}</h3><button type="button" data-action="add-trust">${ctx.icon("plus")} ${ctx.dt("إضافة ميزة", "Ajouter un avantage")}</button></div><div class="dash-card-body">
@@ -124,67 +119,6 @@ export function install(ctx) {
           <div class="trust-editor-grid">${trustItems.length ? trustItems.join("") : `<div class="empty-dash">${ctx.dt("لا توجد مزايا معروضة حالياً.", "Aucun avantage configuré pour le moment.")}</div>`}</div>
         </div></article>
       </div>
-      <div class="dash-panel" data-dash-panel="content-nav">
-        <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("قائمة التنقل", "Navigation")}</h3><button data-action="add-nav">${ctx.icon("plus")} ${ctx.dt("إضافة عنصر", "Ajouter")}</button></div><div class="dash-card-body">
-          <div class="list-editor">${(settings.navigation || []).map((item, index) => `<div class="list-row"><div class="grow"><strong>${ctx.esc(ctx.lng(item.label))}</strong><small class="handle">${ctx.esc(item.href)}</small></div>${ctx.directToggle("", `settings.navigation.${index}.visible`, item.visible !== false)}<button class="btn btn-sm btn-soft" data-action="edit-nav" data-index="${index}">${ctx.icon("edit")}</button><button class="btn btn-sm btn-soft" data-action="delete-nav" data-index="${index}">${ctx.icon("trash")}</button></div>`).join("")}</div>
-          <p class="form-note u-mt-10">${ctx.dt("كل عنصر يمكن أن يحتوي على قائمة فرعية. استخدم محرر العنصر لإضافة روابط مثل S24 Series أو iPhone 16.", "Chaque entrée peut contenir un sous-menu. Utilisez l’éditeur pour ajouter des liens comme Galaxy S24.")}</p>
-        </div></article>
-      </div>
-      <div class="dash-panel" data-dash-panel="content-footer">
-        <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("أعمدة التذييل", "Colonnes du pied de page")}</h3></div><div class="dash-card-body dash-form">
-          ${(settings.footerColumns || []).map((column, index) => `<div class="form-section"><h4>${ctx.dt("عمود", "Colonne")} ${index + 1}</h4><div class="form-grid">${["ar", "fr"].map((language) => `<div class="field"><label>${language.toUpperCase()}</label><input data-path="settings.footerColumns.${index}.title.${language}" value="${ctx.esc(column.title?.[language] || "")}" dir="${language === "ar" ? "rtl" : "ltr"}"></div>`).join("")}</div><div class="field u-mt-8"><label>${ctx.dt("روابط (اسم|رابط في كل سطر)", "Liens (nom|URL par ligne)")}</label><textarea rows="4" data-lines-path="settings.footerColumns.${index}.links">${ctx.esc((column.links || []).map((link) => `${link.label?.ar || ""}|${link.label?.fr || ""}|${link.href}`).join("\n"))}</textarea></div></div>`).join("")}
-          <button class="btn btn-soft" data-action="add-footer-column">${ctx.icon("plus")} ${ctx.dt("إضافة عمود", "Ajouter une colonne")}</button>
-        </div></article>
-      </div>`;
-  }
-
-  function navEditor(index) {
-    const isNew = index == null;
-    const buffer = isNew
-      ? {
-          id: `nav-${Date.now().toString(36)}`,
-          label: { ar: "عنصر جديد", fr: "Nouvel élément" },
-          href: "collection.html?handle=all",
-          visible: true,
-          sub: []
-        }
-      : ctx.clone(ctx.model.settings.navigation[index]);
-    ctx.editBuffer = buffer;
-    ctx.openModal(
-      isNew ? ctx.dt("عنصر قائمة", "Élément de navigation") : ctx.lng(buffer.label),
-      `
-      <div class="form-grid">
-        ${ctx.editBi(ctx.dt("الاسم", "Nom"), "label", buffer.label)}
-        ${ctx.editInput(ctx.dt("الرابط", "Lien"), "href", { value: buffer.href })}
-        <div class="field span-2"><label>${ctx.dt("قائمة فرعية (اسم عربي|اسم فرنسي|رابط في كل سطر)", "Sous-menu (nom AR|nom FR|URL par ligne)")}</label><textarea rows="6" data-subnav>${ctx.esc((buffer.sub || []).map((item) => `${item.label?.ar || ""}|${item.label?.fr || ""}|${item.href}`).join("\n"))}</textarea></div>
-        ${ctx.editToggle(ctx.dt("ظاهر", "Visible"), "visible", buffer.visible !== false)}
-      </div>`,
-      {
-        footer: ctx.editorFooter(!isNew, "delete-nav-buffer"),
-        onMount: () => {
-          ctx.pendingNavIndex = isNew ? null : index;
-        }
-      }
-    );
-  }
-  ctx.pendingNavIndex = null;
-
-  function saveNavEditor() {
-    const item = ctx.editBuffer;
-    if (!item) return;
-    const subNode = ctx.$("[data-subnav]");
-    item.sub = (subNode?.value || "")
-      .split("\n")
-      .map((line) => {
-        const [ar, fr, href] = line.split("|").map((part) => part.trim());
-        return ar && href ? { label: { ar, fr: fr || ar }, href } : null;
-      })
-      .filter(Boolean);
-    if (ctx.pendingNavIndex == null) ctx.model.settings.navigation.push(item);
-    else ctx.model.settings.navigation[ctx.pendingNavIndex] = item;
-    ctx.saveDraftNow();
-    ctx.closeModal();
-    ctx.renderRoute();
-    ctx.toast(ctx.dt("تم حفظ عنصر القائمة", "Navigation enregistrée"), "good");
+    `;
   }
 }

@@ -159,7 +159,8 @@ test("no hamburger drawer; category toggles are tappable buttons; payments are f
   assert.match(hydrate, /عروض/);
   assert.match(hydrate, /ملحقات/);
   const headerJs = readFileSync(new URL("../assets/js/ui/storefront/04-header-footer.js", import.meta.url), "utf8");
-  assert.match(headerJs, /\.slice\(0, 5\)/);
+  assert.match(headerJs, /\.slice\(0, MENU_LIMIT\)/);
+  assert.match(readFileSync(new URL("../assets/js/domain/page-links.js", import.meta.url), "utf8"), /MENU_LIMIT = 5\b/);
   assert.match(headerJs, /slimChrome/);
 });
 

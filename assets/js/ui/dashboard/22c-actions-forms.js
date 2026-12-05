@@ -197,7 +197,7 @@ function catalogActions(ctx) {
 const EDITOR_SAVERS = {
   product: "saveProductEditor",
   category: "saveCategoryEditor",
-  nav: "saveNavEditor",
+  link: "saveLinkEditor",
   hero: "saveHeroEditor",
   payment: "viewPaymentSave",
   city: "viewCitySave"
@@ -216,31 +216,6 @@ function contentActions(ctx) {
     },
     "remove-trust": ({ index }) => {
       ctx.model.settings.trustBar.splice(index, 1);
-      ctx.saveDraftNow();
-      ctx.renderRoute();
-    },
-    "add-nav": () => {
-      ctx.editorKind = "nav";
-      ctx.navEditor(null);
-    },
-    "edit-nav": ({ index }) => {
-      ctx.editorKind = "nav";
-      ctx.navEditor(index);
-    },
-    "delete-nav": ({ index }) => {
-      if (!ask(ctx, "حذف عنصر القائمة؟", "Supprimer cet élément ?")) return;
-      ctx.model.settings.navigation.splice(index, 1);
-      ctx.saveDraftNow();
-      ctx.renderRoute();
-    },
-    "delete-nav-buffer": () => {
-      ctx.model.settings.navigation = ctx.model.settings.navigation.filter((item) => item.id !== ctx.editBuffer.id);
-      ctx.saveDraftNow();
-      ctx.closeModal();
-      ctx.renderRoute();
-    },
-    "add-footer-column": () => {
-      ctx.model.settings.footerColumns.push({ title: { ar: "روابط", fr: "Liens" }, links: [] });
       ctx.saveDraftNow();
       ctx.renderRoute();
     },

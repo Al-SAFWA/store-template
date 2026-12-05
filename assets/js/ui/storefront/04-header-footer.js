@@ -3,6 +3,7 @@
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see app.js). */
 
 import { collectionHandleFromHref, isCollectionVisible } from "../../domain/collection-aliases.js";
+import { MENU_LIMIT, pageSlugOf } from "../../domain/page-links.js";
 import { visibleChannel, whatsappDigits } from "../../domain/channels.js";
 import { paymentIcon } from "../../domain/payments.js";
 import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
@@ -12,15 +13,25 @@ import { trustItemText } from "../../domain/store-policies.js";
 export function install(ctx) {
   Object.assign(ctx, { renderHeader, renderCustomerAccount, renderFooter, navItems });
 
+  /** Slugs of pages that are switched off: their menu/footer links are hidden, so no dead link is shown. */
+  function hiddenPageSlugs() {
+    return new Set(
+      (ctx.R.getPages ? ctx.R.getPages() : []).filter((page) => page.visible === false).map((page) => page.slug)
+    );
+  }
+
   function navItems() {
+    const hidden = hiddenPageSlugs();
     return (ctx.SET.navigation || [])
       .filter((item) => {
         if (item.visible === false) return false;
+        const slug = pageSlugOf(item.href);
+        if (slug && hidden.has(slug)) return false;
         const handle = collectionHandleFromHref(item.href);
         if (!handle || handle === "all") return true;
         return isCollectionVisible(ctx.S.collections, handle);
       })
-      .slice(0, 5);
+      .slice(0, MENU_LIMIT);
   }
 
   const currencyLabel = () => {
@@ -247,6 +258,7 @@ export function install(ctx) {
   function renderFooter() {
     const el = document.getElementById("site-footer");
     if (!el) return;
+    const hidden = hiddenPageSlugs();
     const year = new Date().getFullYear();
     const trust = `
       <div class="trust-bar">
@@ -313,7 +325,10 @@ export function install(ctx) {
             <div>
               <h4>${ctx.esc(ctx.L(col.title))}</h4>
               <ul class="footer-links">
-                ${col.links.map((l) => `<li><a href="${ctx.esc(ctx.R.safeHref(l.href))}">${ctx.esc(ctx.L(l.label))}</a></li>`).join("")}
+                ${col.links
+                  .filter((l) => !hidden.has(pageSlugOf(l.href)))
+                  .map((l) => `<li><a href="${ctx.esc(ctx.R.safeHref(l.href))}">${ctx.esc(ctx.L(l.label))}</a></li>`)
+                  .join("")}
               </ul>
             </div>`
             )
