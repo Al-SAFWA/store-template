@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.61 — 2026-12-06
+
+- Free delivery, warranty, return period and the inspection badge each have an on/off switch in the dashboard. A switched-off benefit is hidden on the storefront even when its "show" switch is on. Existing stores stay on by default.
+- The white logo (uploaded in Identity) is shown in dark mode in the header and footer. The primary logo stays in light mode.
+- Tests: on/off switch rules, publish round trip, dashboard binding, and logo rules. Service worker cache is `restore-shell-v38`.
+
 ## 1.18.60 — 2026-11-21
 
 - Menu and footer links are managed only from Pages: the page editor sets whether a page shows in the menu and which footer column it is in. The "Menu" and "Footer links" tabs are removed from the content screen.
