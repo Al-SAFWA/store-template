@@ -5,6 +5,7 @@
 import { productInCollection, resolveCollectionHandle, visibleBarEntries } from "../../domain/collection-aliases.js";
 import { categoryPhoto, FALLBACK_PHOTO, pickCategoryImage } from "../../domain/category-images.js";
 import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
+import { cleanSectionTitle } from "../../domain/section-titles.js";
 import { applyReturnDays, isNoRiskVisible, trustItemText } from "../../domain/store-policies.js";
 
 /** @param {StorefrontCtx} ctx */
@@ -211,7 +212,7 @@ export function install(ctx) {
     const colHref = `collection.html?handle=${encodeURIComponent(colHandle)}`;
     const head = `
       <div class="section-head">
-        <h2>${ctx.esc(ctx.L(section.title))}${section.flame ? '<span class="flame" data-icon="flame" aria-hidden="true"></span>' : ""}</h2>
+        <h2>${ctx.esc(cleanSectionTitle(ctx.L(section.title)))}${section.flame ? '<span class="flame" data-icon="flame" aria-hidden="true"></span>' : ""}</h2>
         <a class="see-all" href="${colHref}">${ctx.esc(ctx.t("seeAll"))}</a>
       </div>`;
     if (section.layout === "plain") {
@@ -222,7 +223,7 @@ export function install(ctx) {
         </div></div></section>`;
     }
     const promo = section.promo
-      ? `<a class="promo" href="${colHref}"><img src="${ctx.esc(section.promo)}" alt="${ctx.esc(ctx.L(section.title))}" width="200" height="150" loading="lazy" decoding="async"></a>`
+      ? `<a class="promo" href="${colHref}"><img src="${ctx.esc(section.promo)}" alt="${ctx.esc(cleanSectionTitle(ctx.L(section.title)))}" width="200" height="150" loading="lazy" decoding="async"></a>`
       : "";
     const panel = `<div class="carousel-wrap"><div class="carousel-panel"><div class="track">${cards}</div></div>
       <button class="carousel-arrow next" type="button" data-scroll="next" aria-label="${ctx.esc(ctx.t("seeAll"))}">${ctx.ICON.chevronRight}</button></div>`;

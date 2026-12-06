@@ -30,6 +30,7 @@ const SHELL = [
   "assets/js/data/repositories/products.repo.js",
   "assets/js/data/supabase-client.js",
   "assets/js/domain/brand-logo.js",
+  "assets/js/domain/section-titles.js",
   "assets/js/domain/catalog-mappers.js",
   "assets/js/domain/page-links.js",
   "assets/js/domain/pricing.js",
