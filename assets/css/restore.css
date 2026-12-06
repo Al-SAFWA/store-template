@@ -678,7 +678,7 @@ body:not([data-page="dashboard"]) .footer .footer-bottom .footer-bottom-links > 
 .search-empty { grid-column: 1 / -1; text-align: center; padding: 34px; color: var(--muted); font-size: 13px; }
 .btn-primary,
 .card-buy {
-  background: linear-gradient(135deg, var(--orange) 0%, var(--purple) 100%);
+  background: linear-gradient(135deg, var(--btn, var(--orange)) 0%, var(--purple) 100%);
   color: #fff;
 }
 .product-actions { flex-direction: column; }
