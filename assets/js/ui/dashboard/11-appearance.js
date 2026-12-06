@@ -7,15 +7,26 @@ import { renderStoreThemes } from "./11b-theme-ui.js";
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
   Object.assign(ctx, { viewAppearance });
+  /** One brand image: preview, label and an upload button. The stored path is set by the upload, not typed. */
+  function logoTile(label, path, value = "") {
+    return `<div class="logo-tile">
+      <span class="logo-tile-label">${ctx.esc(label)}</span>
+      <span class="logo-tile-preview"><img data-preview-for="${ctx.esc(path)}" src="${ctx.esc(value || "assets/img/favicon.svg")}" alt=""></span>
+      <label class="upload-btn logo-tile-upload">${ctx.icon("upload")} ${ctx.dt("رفع صورة", "Téléverser")}<input type="file" accept="image/*" data-upload-path="${ctx.esc(path)}" data-upload-target="direct"></label>
+    </div>`;
+  }
+
   function viewAppearance() {
     const fonts = ["Montserrat", "Tajawal", "Cairo", "Inter", "Poppins", "DM Sans"];
     return `
       <div class="dash-view-head"><div><h2>${ctx.dt("الهوية والألوان", "Identité & couleurs")}</h2><p>${ctx.dt("غيّر الشعار والألوان والخط. تظهر التغييرات في المتجر بعد النشر.", "Changez logo, couleurs et police. Les changements sont publiés sur la boutique.")}</p></div><div class="dash-view-actions"><button class="btn btn-soft" data-action="preview">${ctx.icon("preview")} ${ctx.dt("معاينة مباشرة", "Aperçu")}</button></div></div>
       <div class="dash-grid cols-2">
         <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("الشعار والأيقونات", "Logo & icônes")}</h3></div><div class="dash-card-body dash-form">
-          ${ctx.directImageEditor(ctx.dt("الشعار الأساسي", "Logo principal"), "settings.logo", ctx.model.settings.logo)}
-          ${ctx.directImageEditor(ctx.dt("الشعار الأبيض", "Logo blanc"), "settings.logoWhite", ctx.model.settings.logoWhite)}
-          ${ctx.directImageEditor(ctx.dt("أيقونة الموقع", "Favicon"), "settings.favicon", ctx.model.settings.favicon)}
+          <div class="logo-tiles">
+            ${logoTile(ctx.dt("الشعار الأساسي", "Logo principal"), "settings.logo", ctx.model.settings.logo)}
+            ${logoTile(ctx.dt("الشعار الأبيض", "Logo blanc"), "settings.logoWhite", ctx.model.settings.logoWhite)}
+            ${logoTile(ctx.dt("أيقونة الموقع", "Favicon"), "settings.favicon", ctx.model.settings.favicon)}
+          </div>
           <div class="field"><label>${ctx.dt("خط الواجهة", "Police")}</label><select data-path="settings.font">${fonts.map((font) => `<option value="${font}" ${ctx.model.settings.font === font ? "selected" : ""}>${font}</option>`).join("")}</select></div>
         </div></article>
         <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("ألوان العلامة", "Couleurs de marque")}</h3></div><div class="dash-card-body dash-form">
