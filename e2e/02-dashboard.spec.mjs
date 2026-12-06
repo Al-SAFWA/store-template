@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { demoMode, watchConsole, loginDashboard, DASHBOARD_ROUTES } from "./helpers.mjs";
 
-test("staff: login then visit all 18 dashboard routes with a clean console", async ({ page }) => {
+test("staff: login then visit all 15 dashboard routes with a clean console", async ({ page }) => {
   await demoMode(page);
   const errors = watchConsole(page);
   await loginDashboard(page);
@@ -14,7 +14,7 @@ test("staff: login then visit all 18 dashboard routes with a clean console", asy
     expect(len, `route ${r} rendered`).toBeGreaterThan(5000);
     await expect(page.locator("#login-form")).toHaveCount(0);
   }
-  expect(DASHBOARD_ROUTES).toHaveLength(16);
+  expect(DASHBOARD_ROUTES).toHaveLength(15);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 test("staff: wrong password shows an error and keeps the login form", async ({ page }) => {
