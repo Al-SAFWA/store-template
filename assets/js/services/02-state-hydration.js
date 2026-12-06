@@ -43,6 +43,8 @@ export function install(ctx) {
 
   function applyDashboardColors(html, colors) {
     if (colors.primary) html.style.setProperty("--orange", colors.primary);
+    if (colors.button) html.style.setProperty("--btn", colors.button);
+    else html.style.removeProperty("--btn");
     if (colors.purple) html.style.setProperty("--purple", colors.purple);
     if (colors.ink && ctx.theme !== "dark") html.style.setProperty("--ink", colors.ink);
     else html.style.removeProperty("--ink");

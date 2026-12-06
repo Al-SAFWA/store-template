@@ -152,9 +152,15 @@ html[data-theme="light"] body:not([data-page="dashboard"]) .product-card {
     0 14px 36px rgba(15, 23, 42, .1);
 }
 
+/* Buttons use the store's button colour (settings.colors.button) when one is set, else the theme accent. */
 body:not([data-page="dashboard"]) .btn-primary,
 body:not([data-page="dashboard"]) .card-buy,
-body:not([data-page="dashboard"]) .search-btn,
+body:not([data-page="dashboard"]) .search-btn {
+  background: var(--btn, var(--accent));
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
 body:not([data-page="dashboard"]) .btn-whatsapp {
   background: var(--accent);
   color: var(--on-accent);

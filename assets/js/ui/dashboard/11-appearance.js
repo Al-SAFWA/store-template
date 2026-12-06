@@ -21,6 +21,7 @@ export function install(ctx) {
         <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("ألوان العلامة", "Couleurs de marque")}</h3></div><div class="dash-card-body dash-form">
           <div class="form-grid">
             ${ctx.field(ctx.dt("اللون الأساسي", "Couleur principale"), "settings.colors.primary", { type: "color" })}
+            ${ctx.field(ctx.dt("لون الأزرار", "Couleur des boutons"), "settings.colors.button", { type: "color", value: ctx.model.settings.colors?.button || ctx.model.settings.colors?.primary })}
             ${ctx.field(ctx.dt("اللون الثانوي", "Couleur secondaire"), "settings.colors.purple", { type: "color" })}
             ${ctx.field(ctx.dt("لون النص", "Couleur texte"), "settings.colors.ink", { type: "color" })}
             ${ctx.field(ctx.dt("الخلفية الفاتحة", "Fond clair"), "settings.colors.lavender", { type: "color" })}

@@ -15,7 +15,8 @@ export function install(ctx) {
       "settings.colors.primary": "--orange",
       "settings.colors.purple": "--purple",
       "settings.colors.ink": "--ink",
-      "settings.colors.lavender": "--lav"
+      "settings.colors.lavender": "--lav",
+      "settings.colors.button": "--btn"
     };
     if (map[path] && !ctx.model.settings.themeId) html.style.setProperty(map[path], ctx.getPath(ctx.model, path));
     if (path === "settings.font") {
