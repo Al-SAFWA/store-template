@@ -190,7 +190,6 @@ if (PAGE === "dashboard.html") {
     "products",
     "categories",
     "reviews",
-    "content",
     "homepage",
     "appearance",
     "marketing",

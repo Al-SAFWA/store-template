@@ -34,7 +34,6 @@ export function install(ctx) {
     ["products", "viewProducts"],
     ["categories", "viewCategories"],
     ["reviews", "viewReviews"],
-    ["content", "viewContent"],
     ["homepage", "viewHomepage"],
     ["appearance", "viewAppearance"],
     ["marketing", "viewMarketing"],

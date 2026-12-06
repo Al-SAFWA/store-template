@@ -34,7 +34,6 @@ export function install(ctx) {
         { id: "reviews", icon: "reviews", ar: "التقييمات", fr: "Avis" },
         { id: "homepage", icon: "home", ar: "الصفحة الرئيسية", fr: "Page d’accueil" },
         { id: "appearance", icon: "palette", ar: "الهوية والألوان", fr: "Identité & couleurs" },
-        { id: "content", icon: "content", ar: "القائمة والتذييل", fr: "Menu & pied de page" },
         { id: "pages", icon: "pages", ar: "الصفحات", fr: "Pages" },
         { id: "team", icon: "team", ar: "الفريق", fr: "Équipe" },
         { id: "audit", icon: "audit", ar: "سجل النشاط", fr: "Journal d’activité" }
@@ -42,6 +41,18 @@ export function install(ctx) {
     }
   ];
   const OWNER_ONLY_ROUTES = new Set(["team", "settings", "audit"]);
+  /** Routes that were removed. Old links and bookmarks open the screen that now holds their content. */
+  const LEGACY_ROUTES = { content: { route: "homepage", tab: "home-trust" } };
+  /** @param {string} route @returns {string} the route to show; also selects the tab that holds the old content */
+  function redirectLegacyRoute(route) {
+    const legacy = LEGACY_ROUTES[route];
+    if (!legacy) return route;
+    ctx.dashTabs = ctx.dashTabs || {};
+    ctx.dashTabs[legacy.route] = legacy.tab;
+    if (location.hash !== `#${legacy.route}`) history.replaceState(null, "", `#${legacy.route}`);
+    return legacy.route;
+  }
+  ctx.redirectLegacyRoute = redirectLegacyRoute;
   const ROUTE_TITLES = {
     overview: {
       ar: "نظرة عامة",
@@ -63,11 +74,6 @@ export function install(ctx) {
       ar: "التقييمات",
       fr: "Avis clients",
       sub: { ar: "راجع واعتمد تقييمات العملاء", fr: "Modérez les avis clients" }
-    },
-    content: {
-      ar: "القائمة والتذييل",
-      fr: "Menu & pied de page",
-      sub: { ar: "القائمة العلوية، شريط الثقة والتذييل", fr: "Menu, barre de confiance et pied de page" }
     },
     homepage: {
       ar: "الصفحة الرئيسية",
@@ -251,7 +257,6 @@ export function install(ctx) {
     products: "viewProducts",
     categories: "viewCategories",
     reviews: "viewReviews",
-    content: "viewContent",
     homepage: "viewHomepage",
     appearance: "viewAppearance",
     marketing: "viewMarketing",
@@ -276,6 +281,7 @@ export function install(ctx) {
 
   /** Session/must-change/unknown-route guards. Returns false when the caller must stop. */
   function guardRoute() {
+    ctx.route = redirectLegacyRoute(ctx.route);
     if (!ctx.session) {
       ctx.renderLogin();
       return false;

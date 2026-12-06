@@ -206,7 +206,7 @@ export function install(ctx) {
   });
 
   window.addEventListener("hashchange", () => {
-    const next = (location.hash || "#overview").slice(1);
+    const next = ctx.redirectLegacyRoute((location.hash || "#overview").slice(1));
     if (ctx.ROUTE_TITLES[next] && next !== ctx.route) {
       ctx.route = next;
       if (ctx.session) ctx.renderRoute();

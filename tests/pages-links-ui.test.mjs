@@ -82,7 +82,7 @@ function pagesContext() {
 
 test("the content screen no longer has the menu and footer tabs; trust benefits stay", () => {
   const ctx = pagesContext();
-  const html = ctx.viewContent();
+  const html = ctx.trustTabHTML();
   assert.doesNotMatch(html, /data-dash-tab="content-nav"|data-dash-tab="content-footer"/);
   assert.doesNotMatch(html, /data-action="add-nav"|data-action="add-footer-column"|data-lines-path/);
   assert.match(html, /المزايا التي يراها الزبون/);

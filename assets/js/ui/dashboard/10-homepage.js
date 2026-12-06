@@ -31,7 +31,7 @@ export function install(ctx) {
         <div><h2>${ctx.dt("الصفحة الرئيسية", "Page d’accueil")}</h2><p>${ctx.dt("أعد ترتيب الأقسام، أخفِ أي قسم، وعدّل السلايدر والعروض.", "Réorganisez les sections, masquez-en et modifiez le slider.")}</p></div>
         <div class="dash-view-actions"><button class="btn btn-soft" data-action="preview">${ctx.icon("preview")} ${ctx.dt("معاينة", "Aperçu")}</button></div>
       </div>
-      <div class="dash-tabs"><button class="active" data-dash-tab="home-sections">${ctx.dt("ترتيب الأقسام", "Ordre des sections")}</button><button data-dash-tab="home-hero">${ctx.dt("السلايدر", "Slider")}</button><button data-dash-tab="home-products">${ctx.dt("أقسام المنتجات", "Sections produits")}</button></div>
+      <div class="dash-tabs"><button class="active" data-dash-tab="home-sections">${ctx.dt("ترتيب الأقسام", "Ordre des sections")}</button><button data-dash-tab="home-hero">${ctx.dt("السلايدر", "Slider")}</button><button data-dash-tab="home-products">${ctx.dt("أقسام المنتجات", "Sections produits")}</button><button data-dash-tab="home-trust">${ctx.dt("شريط الثقة", "Barre de confiance")}</button></div>
       <div class="dash-panel active" data-dash-panel="home-sections">
         <div class="dash-grid cols-2">
           <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("أقسام الصفحة", "Sections de la page")}</h3><span class="badge-soft">${sections.filter((section) => section.visible !== false).length}/${sections.length}</span></div><div class="dash-card-body"><div class="list-editor">
@@ -58,6 +58,9 @@ export function install(ctx) {
           <div class="list-editor">${productSections.map((section, index) => `<div class="list-row"><span class="drag">${ctx.icon("arrows")}</span><div class="grow"><strong>${ctx.esc(ctx.lng(section.title))}</strong><small class="handle">${ctx.esc(section.collection || "")} · ${ctx.esc(section.layout)}</small></div><div class="row-actions"><button class="btn btn-sm btn-soft" data-action="home-section-up" data-id="${section.id}" ${index === 0 ? "disabled" : ""}>${ctx.icon("up")}</button><button class="btn btn-sm btn-soft" data-action="home-section-down" data-id="${section.id}" ${index === productSections.length - 1 ? "disabled" : ""}>${ctx.icon("down")}</button><label class="toggle"><input type="checkbox" data-home-section-visible="${section.id}" ${section.visible !== false ? "checked" : ""}><span></span></label><button class="btn btn-sm btn-soft" data-action="edit-home-section" data-id="${section.id}">${ctx.icon("edit")}</button></div></div>`).join("")}</div>
           <button class="btn btn-soft u-mt-10" data-action="add-home-section">${ctx.icon("plus")} ${ctx.dt("إضافة قسم منتجات", "Ajouter une section")}</button>
         </div></article>
+      </div>
+      <div class="dash-panel" data-dash-panel="home-trust">
+        ${ctx.trustTabHTML()}
       </div>`;
   }
 

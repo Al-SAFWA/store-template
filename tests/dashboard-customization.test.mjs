@@ -78,7 +78,7 @@ test("appearance screen removes the confusing corner-radius input", () => {
 test("store benefits editor uses friendly labels and edits the displayed site settings", () => {
   const ctx = dashboardContext();
   installContent(ctx);
-  const html = ctx.viewContent();
+  const html = ctx.trustTabHTML();
   assert.match(html, /المزايا التي يراها الزبون/);
   assert.match(html, /التوصيل المجاني/);
   assert.match(html, /settings\.siteSettings\.free_delivery\.value\.ar/);

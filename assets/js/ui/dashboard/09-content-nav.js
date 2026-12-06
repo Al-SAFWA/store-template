@@ -46,7 +46,7 @@ const TRUST_EDITOR_ITEMS = {
 
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
-  Object.assign(ctx, { isoLocal, directImageEditor, viewContent });
+  Object.assign(ctx, { isoLocal, directImageEditor, trustTabHTML });
   function isoLocal(value) {
     if (!value) return "";
     const date = new Date(value);
@@ -114,23 +114,20 @@ export function install(ctx) {
     </article>`;
   }
 
-  function viewContent() {
+  /** The "شريط الثقة" tab of the homepage: trust-strip items with their switches and AR/FR texts. */
+  function trustTabHTML() {
     const settings = ctx.model.settings;
     settings.siteSettings = mergeSiteSettings(settings.siteSettings, settings);
     const trustItems = (settings.trustBar || []).map((item, index) =>
       trustEditorItem(item, index, settings.siteSettings)
     );
     return `
-      <div class="dash-view-head">
-        <div><h2>${ctx.dt("القائمة والتذييل", "Menu & pied de page")}</h2><p>${ctx.dt("عدّل المزايا التي تظهر للزبون. روابط القائمة والتذييل تُدار من قسم الصفحات.", "Modifiez les avantages visibles par les clients. Les liens du menu et du pied de page se gèrent dans Pages.")}</p></div>
-        <div class="dash-view-actions"><button class="btn btn-primary" data-action="save-draft">${ctx.icon("check")} ${ctx.dt("حفظ المسودة", "Enregistrer")}</button></div>
-      </div>
-      <div class="dash-panel active" data-dash-panel="content-trust">
-        <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("المزايا التي يراها الزبون", "Avantages visibles par les clients")}</h3><button type="button" data-action="add-trust">${ctx.icon("plus")} ${ctx.dt("إضافة ميزة", "Ajouter un avantage")}</button></div><div class="dash-card-body">
-          <div class="trust-editor-intro"><span aria-hidden="true">ℹ</span><p>${ctx.dt("أوقف المفتاح لإخفاء ميزة. اكتب النص بالعربية والفرنسية؛ لا تحتاج إلى تغيير أيقونة أو رمز.", "Désactivez l’interrupteur pour masquer un avantage. Écrivez le texte en arabe et en français ; aucun code d’icône n’est nécessaire.")}</p></div>
-          <div class="trust-editor-grid">${trustItems.length ? trustItems.join("") : `<div class="empty-dash">${ctx.dt("لا توجد مزايا معروضة حالياً.", "Aucun avantage configuré pour le moment.")}</div>`}</div>
-        </div></article>
-      </div>
+      <div class="dash-view-actions u-mb-12"><button class="btn btn-primary" data-action="save-draft">${ctx.icon("check")} ${ctx.dt("حفظ المسودة", "Enregistrer")}</button></div>
+      <p class="form-note u-mb-12">${ctx.dt("عدّل المزايا التي تظهر للزبون. روابط القائمة والتذييل تُدار من قسم الصفحات.", "Modifiez les avantages visibles par les clients. Les liens du menu et du pied de page se gèrent dans Pages.")}</p>
+      <article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("المزايا التي يراها الزبون", "Avantages visibles par les clients")}</h3><button type="button" data-action="add-trust">${ctx.icon("plus")} ${ctx.dt("إضافة ميزة", "Ajouter un avantage")}</button></div><div class="dash-card-body">
+        <div class="trust-editor-intro"><span aria-hidden="true">ℹ</span><p>${ctx.dt("أوقف المفتاح لإخفاء ميزة. اكتب النص بالعربية والفرنسية؛ لا تحتاج إلى تغيير أيقونة أو رمز.", "Désactivez l’interrupteur pour masquer un avantage. Écrivez le texte en arabe et en français ; aucun code d’icône n’est nécessaire.")}</p></div>
+        <div class="trust-editor-grid">${trustItems.length ? trustItems.join("") : `<div class="empty-dash">${ctx.dt("لا توجد مزايا معروضة حالياً.", "Aucun avantage configuré pour le moment.")}</div>`}</div>
+      </div></article>
     `;
   }
 }

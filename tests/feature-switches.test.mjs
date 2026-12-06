@@ -83,7 +83,7 @@ function trustContext(siteSettings) {
 
 test("the dashboard trust card has a feature switch bound to its own row, next to the show switch", () => {
   const ctx = trustContext(settingsWith({ free_delivery_enabled: { value: false, is_visible: true } }).siteSettings);
-  const html = ctx.viewContent();
+  const html = ctx.trustTabHTML();
   assert.match(html, /data-path="settings\.siteSettings\.free_delivery_enabled\.value"/);
   assert.match(html, /data-path="settings\.siteSettings\.free_delivery\.is_visible"/);
   assert.match(html, /الميزة مفعّلة[^<]*off/, "the switch shows the saved off state");

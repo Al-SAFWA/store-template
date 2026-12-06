@@ -46,7 +46,6 @@ export const DASHBOARD_ROUTES = [
   "products",
   "categories",
   "reviews",
-  "content",
   "homepage",
   "appearance",
   "marketing",
