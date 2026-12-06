@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.62 — 2026-12-06
+
+- Homepage has a new last tab, "شريط الثقة" (Barre de confiance). The free delivery, warranty, return period and inspection settings moved there from the old "القائمة والتذييل" screen. The old link opens the new tab. Same fields, same saved values.
+- Identity page: the primary logo, white logo and favicon sit in one row, each with its preview and upload button. The path text fields are removed; uploads work as before.
+- Button colour is a setting (Identity and colours). When it is not set, buttons keep the theme colour.
+- Storefront section titles no longer show the word "مجدد" / "reconditionné" (Arabic and French). Stored titles are unchanged.
+- Tests: section-title rules, button colour, trust-tab redirect, identity row, and publish-to-storefront. Service worker cache is `restore-shell-v40`.
+
 ## 1.18.61 — 2026-12-06
 
 - Free delivery, warranty, return period and the inspection badge each have an on/off switch in the dashboard. A switched-off benefit is hidden on the storefront even when its "show" switch is on. Existing stores stay on by default.
