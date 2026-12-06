@@ -4,6 +4,7 @@
 
 import { collectionHandleFromHref, isCollectionVisible } from "../../domain/collection-aliases.js";
 import { MENU_LIMIT, pageSlugOf } from "../../domain/page-links.js";
+import { logoVariants } from "../../domain/brand-logo.js";
 import { visibleChannel, whatsappDigits } from "../../domain/channels.js";
 import { paymentIcon } from "../../domain/payments.js";
 import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
@@ -57,14 +58,23 @@ export function install(ctx) {
     return ctx.R.theme === "dark" ? ctx.t("light") : ctx.t("dark");
   }
 
+  /**
+   * Header/footer logo. Light mode shows the primary logo. Dark mode shows the white logo when the merchant
+   * uploaded one, because the primary logo may be too dark for a dark background.
+   */
   function logoSVG() {
     const name = ctx.L(ctx.SET.storeName) || "";
+    const { primary, white } = logoVariants(ctx.SET);
+    const light = primary
+      ? `<img src="${ctx.esc(primary)}" alt="${ctx.esc(name)}" width="160" height="48">`
+      : logoMarkSVG();
+    if (!white) return light;
+    return `<span class="logo-on-light">${light}</span><img class="logo-on-dark" src="${ctx.esc(white)}" alt="${ctx.esc(name)}" width="160" height="48">`;
+  }
+
+  function logoMarkSVG() {
+    const name = ctx.L(ctx.SET.storeName) || "";
     const other = ctx.R.lang === "ar" ? ctx.SET.storeName?.fr || "" : ctx.SET.storeName?.ar || "";
-    const custom = String(ctx.SET.logo || "").trim();
-    const isFileLogo = custom && !/brand-logo(\-white)?\.svg$/i.test(custom);
-    if (isFileLogo) {
-      return `<img src="${ctx.esc(custom)}" alt="${ctx.esc(name)}" width="160" height="48">`;
-    }
     // Mark and name are siblings — SVG <text> inherits dir=rtl and draws into the bag.
     return `<svg class="logo-mark" viewBox="0 8 64 64" width="40" height="40" aria-hidden="true">
         <defs>

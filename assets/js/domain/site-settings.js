@@ -6,6 +6,13 @@
 
 export const SITE_SETTINGS_TABLE = "site_settings";
 
+/**
+ * Benefits with an on/off switch in the dashboard. Each switch is its own row, `<key>_enabled`, holding a boolean.
+ * A missing row means "enabled", so stores saved before the switch existed keep their current behaviour.
+ * Off = the benefit is not shown anywhere on the storefront, whatever its show/hide flag says.
+ */
+export const TOGGLEABLE_FEATURES = ["free_delivery", "warranty_label", "return_days", "checked_experts"];
+
 /** @type {Array<{ key: string, kind: "number" | "i18n", defaultValue: any, defaultVisible: boolean, ar: string, fr: string, hintAr?: string, hintFr?: string }>} */
 export const SITE_SETTING_DEFS = [
   {
@@ -127,6 +134,17 @@ export const SITE_SETTING_DEFS = [
 
 const DEF_BY_KEY = Object.fromEntries(SITE_SETTING_DEFS.map((row) => [row.key, row]));
 
+/** Row key of a benefit's on/off switch. @param {string} key */
+export function featureSwitchKey(key) {
+  return `${key}_enabled`;
+}
+
+/** False only when the benefit's switch is turned off. @param {any} settings @param {string} key */
+export function featureEnabled(settings, key) {
+  const row = settings?.siteSettings?.[featureSwitchKey(key)];
+  return !(row && row.value === false);
+}
+
 export function defaultSiteSettings() {
   /** @type {Record<string, { value: any, is_visible: boolean }>} */
   const out = {};
@@ -135,6 +153,9 @@ export function defaultSiteSettings() {
       value: typeof def.defaultValue === "object" ? { ...def.defaultValue } : def.defaultValue,
       is_visible: def.defaultVisible
     };
+  }
+  for (const key of TOGGLEABLE_FEATURES) {
+    out[featureSwitchKey(key)] = { value: true, is_visible: true };
   }
   return out;
 }
@@ -212,7 +233,7 @@ export function siteRow(settings, key) {
 }
 
 export function siteSettingVisible(settings, key) {
-  return siteRow(settings, key).is_visible !== false;
+  return siteRow(settings, key).is_visible !== false && featureEnabled(settings, key);
 }
 
 /** Localised string (or number as string) when visible, else "". */

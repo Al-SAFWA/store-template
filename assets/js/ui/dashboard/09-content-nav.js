@@ -2,7 +2,12 @@
 /* dashboard.js → Storefront content and navigation
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see dashboard.js). */
 
-import { mergeSiteSettings } from "../../domain/site-settings.js";
+import {
+  featureEnabled,
+  featureSwitchKey,
+  mergeSiteSettings,
+  TOGGLEABLE_FEATURES
+} from "../../domain/site-settings.js";
 
 const TRUST_EDITOR_ITEMS = {
   truck: {
@@ -84,6 +89,13 @@ export function install(ctx) {
       `${base}.is_visible`,
       row.is_visible !== false
     );
+    const enabledToggle = TOGGLEABLE_FEATURES.includes(definition.key)
+      ? ctx.directToggle(
+          ctx.dt("الميزة مفعّلة", "Fonction activée"),
+          `settings.siteSettings.${featureSwitchKey(definition.key)}.value`,
+          featureEnabled({ siteSettings }, definition.key)
+        )
+      : "";
     const fields =
       definition.key === "return_days"
         ? `<label class="trust-days-field"><span>${ctx.dt("مدة الإرجاع", "Délai de retour")}</span><span class="trust-days-control"><input type="number" min="1" max="90" step="1" inputmode="numeric" data-path="${base}.value" value="${ctx.esc(row.value ?? 10)}"><span>${ctx.dt("أيام", "jours")}</span></span><small>${ctx.dt("تُكتب العبارة للزبون تلقائياً حسب هذا الرقم.", "Le texte affiché au client est généré automatiquement selon ce nombre.")}</small></label>`
@@ -96,7 +108,7 @@ export function install(ctx) {
       <header class="trust-editor-head">
         <span class="trust-editor-icon" aria-hidden="true">${definition.icon}</span>
         <div class="trust-editor-title"><strong>${ctx.esc(ctx.dt(definition.ar, definition.fr))}</strong><small>${ctx.esc(ctx.dt(definition.descriptionAr, definition.descriptionFr))}</small></div>
-        <div class="trust-editor-toggle">${toggle}</div>
+        <div class="trust-editor-toggle">${enabledToggle}${toggle}</div>
       </header>
       ${fields}
     </article>`;

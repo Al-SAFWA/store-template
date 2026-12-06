@@ -116,6 +116,10 @@ html[data-theme="dark"] .cat-arrow { background: var(--surface); border-color: v
   filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--accent, #f85830) 42%, transparent));
 }
 .logo img { width: auto; max-width: 160px; max-height: 48px; object-fit: contain; object-position: center; background: transparent; display: block; }
+/* Dark mode shows the merchant's white logo when one is uploaded (see logoSVG in 04-header-footer.js). */
+.logo .logo-on-light { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+html[data-theme="dark"] .logo .logo-on-light { display: none; }
+html:not([data-theme="dark"]) .logo .logo-on-dark { display: none; }
 .logo-words { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 1px; }
 .logo-name { color: var(--ink); font-family: var(--font-main, Tahoma, Arial, sans-serif); font-weight: 800; font-size: 15px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(42vw, 220px); }
 .logo-sub { color: var(--muted); font-family: var(--font-main, Arial, Helvetica, sans-serif); font-size: 11px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(42vw, 220px); }
