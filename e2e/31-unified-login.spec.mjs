@@ -32,6 +32,15 @@ test("remote staff session survives navigation without remember-device", async (
   });
   await page.route("https://test.supabase.co/**", async (route) => {
     const url = route.request().url();
+    if (url.includes("/auth/v1/token") && route.request().postDataJSON()?.password === "wrongpassword") {
+      await route.fulfill({
+        status: 400,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify({ error: "invalid_grant" })
+      });
+      return;
+    }
     let body = [];
     if (url.includes("/auth/v1/token"))
       body = {
@@ -61,6 +70,9 @@ test("remote staff session survives navigation without remember-device", async (
   });
   await page.goto("/account.html");
   await page.locator("#login-email").fill("owner@example.com");
+  await page.locator("#login-password").fill("wrongpassword");
+  await page.locator("#login-form button[type=submit]").click();
+  await expect(page.locator("#auth-error")).toContainText("البريد الإلكتروني أو كلمة المرور غير صحيحة");
   await page.locator("#login-password").fill("password123");
   await page.locator("#login-form button[type=submit]").click();
   await expect(page).toHaveURL(/dashboard\.html/);

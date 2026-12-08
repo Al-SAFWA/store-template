@@ -134,7 +134,7 @@ export function install(ctx) {
         try {
           let staffSession = null;
           try {
-            staffSession = await ctx.R.login(email, password);
+            staffSession = await ctx.R.login(email, password, { deferFailure: true });
           } catch {
             // An ordinary customer is not staff; try the customer account instead.
           }

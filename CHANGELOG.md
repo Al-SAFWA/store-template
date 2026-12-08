@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.67
+
+- Count a failed unified login once and show a clear, non-enumerating credential error. Preserve the temporary lock after repeated failures.
+
 ## 1.18.66
 
 - Fix customer account dropdown and logout after account rendering.

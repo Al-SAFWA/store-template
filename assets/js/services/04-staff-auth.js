@@ -263,7 +263,7 @@ export function install(ctx) {
     );
   }
 
-  async function login(identifier, password, { remember = false } = {}) {
+  async function login(identifier, password, { remember = false, deferFailure = false } = {}) {
     const value = String(identifier || "").trim();
     if (!value || !password) throw new Error("أدخل البريد/اسم المستخدم وكلمة المرور");
     assertLoginMode();
@@ -274,7 +274,7 @@ export function install(ctx) {
       clearLoginFailures(value);
       return result;
     } catch (error) {
-      noteLoginFailure(value);
+      if (!deferFailure) noteLoginFailure(value);
       throw error;
     }
   }

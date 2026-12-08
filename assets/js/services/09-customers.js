@@ -259,7 +259,12 @@ export function install(ctx) {
       headers: { apikey: ctx.CFG.supabaseAnonKey, "Content-Type": "application/json" },
       body: JSON.stringify({ email: creds.email, password: creds.secret })
     });
-    if (!res.ok) throw new Error((await ctx.readErrorMessage(res)) || "بيانات الدخول غير صحيحة");
+    if (res.status === 400 || res.status === 401) {
+      ctx.noteLoginFailure(creds.email || creds.phone);
+      throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة / E-mail ou mot de passe incorrect");
+    }
+    if (res.status === 429) throw new Error("محاولات كثيرة، حاول لاحقًا / Trop de tentatives, réessayez plus tard");
+    if (!res.ok) throw new Error("تعذر الاتصال بخدمة الدخول، حاول لاحقًا / Service de connexion indisponible");
     const auth = await res.json();
     setCustomerSession(auth);
     return loadRemoteCustomerProfile(auth.user);
@@ -275,11 +280,11 @@ export function install(ctx) {
     );
     if (!customer) {
       ctx.noteLoginFailure(creds.email || creds.phone);
-      throw new Error("الحساب غير موجود / Compte introuvable");
+      throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة / E-mail ou mot de passe incorrect");
     }
     if (!(await ctx.verifyPassword(creds.secret, customer.passwordHash))) {
       ctx.noteLoginFailure(creds.email || creds.phone);
-      throw new Error("كلمة المرور غير صحيحة / Mot de passe incorrect");
+      throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة / E-mail ou mot de passe incorrect");
     }
     ctx.currentCustomer = publicCustomer(customer);
     saveLocalCustomer();
@@ -293,14 +298,9 @@ export function install(ctx) {
     const creds = loginIdentifiers(identifier, password);
     ctx.checkLoginLock(creds.email || creds.phone);
     if (ctx.REMOTE && creds.email) {
-      try {
-        const profile = await loginRemote(creds);
-        ctx.clearLoginFailures(creds.email || creds.phone);
-        return profile;
-      } catch (error) {
-        // Local demo accounts still work when Supabase is configured.
-        console.warn("Restore: remote customer login failed, trying local demo account", error.message);
-      }
+      const profile = await loginRemote(creds);
+      ctx.clearLoginFailures(creds.email || creds.phone);
+      return profile;
     }
     return loginLocal(creds);
   }
