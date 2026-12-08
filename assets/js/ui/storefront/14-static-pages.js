@@ -132,22 +132,6 @@ export function install(ctx) {
         const email = readInput("login-email");
         const password = readInput("login-password");
         try {
-          // Try admin login first (works with username or email)
-          try {
-            await ctx.R.login(email, password);
-            const session = ctx.R.currentSession();
-            if (session?.role === "owner" || session?.role === "manager") {
-              ctx.toast(
-                ctx.t("signedIn") + " - " + (session.role === "owner" ? ctx.t("owner") : ctx.t("manager")),
-                "good"
-              );
-              setTimeout(() => {
-                window.location.href = "dashboard.html";
-              }, 500);
-              return;
-            }
-          } catch {}
-          // Fallback to customer login
           await ctx.R.customerLogin(email, password);
           ctx.toast(ctx.t("signedIn"), "good");
           ctx.renderCustomerAccount();
