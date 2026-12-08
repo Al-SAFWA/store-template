@@ -21,7 +21,7 @@ test("staff: create a product in the dashboard, publish, and see it on the store
   };
   // No handle field any more: the URL slug comes from the French name ("E2E Produit <stamp>" → "e2e-produit-<stamp>").
   await set("title.ar", "منتج اختبار");
-  await modal.locator('[data-edit-path="type"]').selectOption("Accessories");
+  await modal.locator('[data-edit-path="collections.0"]').selectOption("accessories");
   await modal.locator("[data-pe-has-choices]").uncheck({ force: true });
   await modal.locator(".pe-more > summary").click();
   await set("title.fr", "E2E Produit " + stamp);

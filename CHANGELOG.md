@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.70
+
+- Implement the approved responsive product editor with one category, per-capacity final and optional pre-discount prices, and stock per colour and capacity.
+- Persist per-capacity discounts in catalog metadata, preserving zero discounts through remote reload and product selection; preserve legacy variant prices.
+- Exercise publishing, reload, storefront, cart and local checkout, and remote catalog mapping.
+
 ## 1.18.69
 
 - Product pricing: enter final prices per choice, with an optional shared pre-discount price; require storage for products classified as smartphones. Preserve unchanged existing colour-specific prices.

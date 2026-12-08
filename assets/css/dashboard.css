@@ -1097,3 +1097,19 @@ html[data-motion="off"] .ov-order {
 .settings-summary strong { font-size: 13px; font-weight: 800; color: var(--text); }
 @media (max-width: 900px) { .settings-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .settings-summary { grid-template-columns: 1fr; } }
+
+/* Product editor: approved compact layout and per-capacity prices. */
+.pe-approved-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .85fr); gap: 10px; min-width: 0; }
+.pe-approved-main, .pe-approved-side { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.pe-approved-side .pe-media { grid-template-columns: minmax(0, 1fr) !important; }
+.pe .pe-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr) 30px; }
+.pe-choice-cell { min-width: 0; display: block; }
+.pe-choice-cell span { display: none; }
+@media (max-width: 760px) {
+  .pe-approved-layout { grid-template-columns: minmax(0, 1fr); }
+  .pe-approved-side .pe-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .pe .pe-row-head { display: none; }
+  .pe .pe-row:not(.pe-row-head) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+  .pe-choice-cell span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .pe .pe-row .pe-x { position: absolute; top: 2px; inset-inline-end: 2px; }
+}

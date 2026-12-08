@@ -35,11 +35,13 @@ function pickImage(remote, local) {
   return local;
 }
 
-/**
- * Variants of a remote product row, falling back to the local variants when the RPC returns none.
- * @param {any} row Remote `restore_products` row.
- * @param {any} local Locally hydrated product (may be null).
- */
+function variantCompare(row, variant, axes) {
+  const prices = row.extra?.optionComparePrices;
+  if (prices && Object.hasOwn(prices, variant.storage)) return { compare: Number(prices[variant.storage] || 0) };
+  if (axes.compare != null) return { compare: Number(axes.compare) };
+  return {};
+}
+
 export function mapRepoVariants(row, local) {
   if (!Array.isArray(row.restore_product_variants)) return local?.variants || [];
   const known = new Map((local?.variants || []).map((v) => [String(v.id), v]));
@@ -58,6 +60,7 @@ export function mapRepoVariants(row, local) {
       color: v.color,
       storage: v.storage,
       price: Math.max(0, Number(row.price || 0) + Number(v.price_delta || 0)),
+      ...variantCompare(row, v, axes),
       stock: Number(v.stock || 0),
       available: Number(v.stock || 0) > 0
     };

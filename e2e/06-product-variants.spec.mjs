@@ -27,7 +27,7 @@ test("variants: dashboard simple editor → storefront price, stock, cart line, 
     await el.dispatchEvent("change");
   };
   await set('[data-edit-path="title.ar"]', "تابلت اختبار");
-  await modal.locator('[data-edit-path="type"]').selectOption("Tablets");
+  await modal.locator('[data-edit-path="collections.0"]').selectOption("tablets");
   await modal.locator("[data-pe-has-choices]").uncheck({ force: true });
   await set('[data-edit-path="price"]', 7900);
   await modal.locator(".pe-more > summary").click();
@@ -46,7 +46,6 @@ test("variants: dashboard simple editor → storefront price, stock, cart line, 
     if (i > 0) await modal.locator("[data-pe-add-row]").click();
     await set(`[data-pe-value="${i}"]`, rows[i][0]);
     await set(`[data-pe-price="${i}"]`, rows[i][1]);
-    await set(`[data-pe-stock="${i}"]`, rows[i][2]);
   }
   // Per-colour grid appeared (2 colours × 3 capacities); split the 5 of 64 GB as 3 + 2.
   await expect(modal.locator("[data-pe-grid]")).toHaveCount(6);

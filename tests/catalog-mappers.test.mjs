@@ -278,3 +278,64 @@ test("rowToProduct: positional axes do not depend on the order PostgREST returns
     ]
   );
 });
+
+test("per-capacity discount and stock survive relational round-trip, including no discount", () => {
+  const p = {
+    ...product,
+    price: 90000,
+    compare: 120000,
+    optionComparePrices: { "128 GB": 120000, "256 GB": 0 },
+    colors: [
+      { name: "Black", hex: "#000" },
+      { name: "White", hex: "#fff" }
+    ],
+    options: [
+      { name: "Color", values: ["Black", "White"] },
+      { name: "Storage", values: ["128 GB", "256 GB"] }
+    ],
+    variants: [
+      { id: "b128", color: "Black", storage: "128 GB", price: 90000, stock: 3 },
+      { id: "w128", color: "White", storage: "128 GB", price: 90000, stock: 1 },
+      { id: "b256", color: "Black", storage: "256 GB", price: 110000, stock: 1 },
+      { id: "w256", color: "White", storage: "256 GB", price: 110000, stock: 2 }
+    ]
+  };
+  const saved = productToRow(p);
+  const back = rowToProduct(saved.row, saved.variants, saved.collectionHandles);
+  assert.deepEqual(Object.fromEntries(back.variants.map((v) => [v.id, [v.price, v.compare, v.stock]])), {
+    b128: [90000, 120000, 3],
+    w128: [90000, 120000, 1],
+    b256: [110000, 0, 1],
+    w256: [110000, 0, 2]
+  });
+  assert.deepEqual(productToRow(back).row.extra.optionComparePrices, p.optionComparePrices);
+});
+
+test("remote product page uses fresh per-capacity discounts rather than stale local discounts", async () => {
+  const { mapRepoProduct } = await import("../assets/js/ui/storefront/11a-product-mappers.js");
+  const row = {
+    handle: "phone",
+    price: 90000,
+    compare_at: 120000,
+    stock: 4,
+    extra: { optionComparePrices: { "128 GB": 120000, "256 GB": 0 } },
+    restore_product_variants: [
+      { id: "v1", color: "Black", storage: "128 GB", price_delta: 0, stock: 3 },
+      { id: "v2", color: "White", storage: "256 GB", price_delta: 20000, stock: 1 }
+    ]
+  };
+  const local = {
+    variants: [
+      { id: "v1", compare: 130000 },
+      { id: "v2", compare: 140000 }
+    ]
+  };
+  const mapped = mapRepoProduct(row, local);
+  assert.deepEqual(
+    mapped.variants.map((v) => [v.price, v.compare, v.stock]),
+    [
+      [90000, 120000, 3],
+      [110000, 0, 1]
+    ]
+  );
+});
