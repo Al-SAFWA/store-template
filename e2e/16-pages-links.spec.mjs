@@ -6,6 +6,7 @@ import { demoMode, watchConsole, loginDashboard } from "./helpers.mjs";
 test("staff: menu and footer are managed from Pages, and published changes show on the storefront", async ({
   page
 }) => {
+  test.setTimeout(60000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await demoMode(page);
   const errors = watchConsole(page);

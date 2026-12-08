@@ -20,6 +20,7 @@ test("customer sign-in uses customer authentication and stays on account page", 
       customerReviews: () => [],
       login: async () => {
         staffCalls++;
+        throw new Error("not staff");
       },
       customerLogin: async (email) => {
         customer = { name: "Customer", email, wishlist: [] };
@@ -39,7 +40,7 @@ test("customer sign-in uses customer authentication and stays on account page", 
       .querySelector("#login-form")
       .dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.equal(staffCalls, 0);
+    assert.equal(staffCalls, 1);
     assert.equal(dom.window.location.pathname, "/account.html");
     assert.equal(document.querySelector(".account-profile h1").textContent, "Customer");
   } finally {

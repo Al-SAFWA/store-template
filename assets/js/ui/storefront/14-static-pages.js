@@ -132,6 +132,27 @@ export function install(ctx) {
         const email = readInput("login-email");
         const password = readInput("login-password");
         try {
+          let staffSession = null;
+          try {
+            staffSession = await ctx.R.login(email, password);
+          } catch {
+            // An ordinary customer is not staff; try the customer account instead.
+          }
+          if (staffSession?.role === "owner" || staffSession?.role === "manager") {
+            if (staffSession.mode === "supabase") {
+              // One-time, tab-scoped transfer: tokens are consumed as the dashboard initializes.
+              sessionStorage.setItem(
+                "restore_staff_handoff_v1",
+                JSON.stringify({
+                  accessToken: staffSession.accessToken,
+                  refreshToken: staffSession.refreshToken,
+                  createdAt: Date.now()
+                })
+              );
+            }
+            window.location.href = "dashboard.html";
+            return;
+          }
           await ctx.R.customerLogin(email, password);
           ctx.toast(ctx.t("signedIn"), "good");
           ctx.renderCustomerAccount();

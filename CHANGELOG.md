@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.65
+
+- Allow staff and customers to sign in from the same account form. Transfer staff sessions once to the dashboard without requiring another sign-in.
+
 ## 1.18.64
 
 - Release customer sign-in and account icon fixes to client stores.
