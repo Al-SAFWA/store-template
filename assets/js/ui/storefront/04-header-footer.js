@@ -198,14 +198,16 @@ export function install(ctx) {
       const label = el.querySelector(".currency-label");
       if (label) label.textContent = currencyLabel();
     });
-    // Account dropdown
-    el.querySelector("[data-account-toggle]")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      el.querySelector(".account-dropdown")?.classList.toggle("open");
-    });
-    el.querySelector("[data-customer-logout]")?.addEventListener("click", () => {
-      ctx.R.customerLogout();
-      location.reload();
+    // The account contents can be rendered again after the header is wired.
+    el.addEventListener("click", (ev) => {
+      const target = /** @type {Element | null} */ (ev.target instanceof Element ? ev.target : null);
+      if (target?.closest("[data-account-toggle]")) {
+        ev.stopPropagation();
+        el.querySelector(".account-dropdown")?.classList.toggle("open");
+      } else if (target?.closest("[data-customer-logout]")) {
+        ctx.R.customerLogout();
+        location.reload();
+      }
     });
     // Close dropdowns on outside click
     document.addEventListener("click", () => {
