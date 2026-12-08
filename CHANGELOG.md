@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.68
+
+- Preserve merchant-selected store and legal names through saving and publishing, including names previously mistaken for demo content.
+- Refresh storefront state references after a remote update so a fresh visitor sees the published name.
+
 ## 1.18.67
 
 - Count a failed unified login once and show a clear, non-enumerating credential error. Preserve the temporary lock after repeated failures.

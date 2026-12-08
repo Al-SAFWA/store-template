@@ -164,12 +164,12 @@ test("no hamburger drawer; category toggles are tappable buttons; payments are f
   assert.match(headerJs, /slimChrome/);
 });
 
-test("stale demo name and مجددة copy are scrubbed; apply-brand keeps the bag mark", () => {
+test("merchant names are preserved; apply-brand keeps the bag mark", () => {
   const hydrate = readFileSync(new URL("../assets/js/services/01-default-content.js", import.meta.url), "utf8");
   assert.match(hydrate, /withoutRenewedWord/);
   assert.match(hydrate, /المتجر/);
-  assert.match(hydrate, /STALE_NAME/);
-  assert.match(hydrate, /STALE_NAME = \/\^\(/, "only exact leftover demo names are wiped");
+  assert.doesNotMatch(hydrate, /STALE_NAME/);
+  assert.match(hydrate, /key !== "storeName" && key !== "legalName"/);
   const brand = readFileSync(new URL("../scripts/apply-brand.mjs", import.meta.url), "utf8");
   assert.match(brand, /never rewrite those files/);
   assert.equal(brand.includes('writeFileSync(P("assets/img/brand-logo'), false);

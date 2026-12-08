@@ -20,6 +20,9 @@ test("customer account menu works after registration, on reload and on logout", 
   await page.locator("main").click({ position: { x: 10, y: 10 } });
   await expect(dropdown).not.toHaveClass(/\bopen\b/);
   await page.reload();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("restore:changed", { detail: { source: "remote" } })));
+  await expect(page.locator("[data-account-toggle]")).toBeVisible();
+  await page.waitForTimeout(500);
   await toggle.click();
   await expect(dropdown).toHaveClass(/\bopen\b/);
   await page.locator("[data-customer-logout]").click();

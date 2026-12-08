@@ -198,17 +198,20 @@ export function install(ctx) {
       const label = el.querySelector(".currency-label");
       if (label) label.textContent = currencyLabel();
     });
-    // The account contents can be rendered again after the header is wired.
-    el.addEventListener("click", (ev) => {
-      const target = /** @type {Element | null} */ (ev.target instanceof Element ? ev.target : null);
-      if (target?.closest("[data-account-toggle]")) {
-        ev.stopPropagation();
-        el.querySelector(".account-dropdown")?.classList.toggle("open");
-      } else if (target?.closest("[data-customer-logout]")) {
-        ctx.R.customerLogout();
-        location.reload();
-      }
-    });
+    // Bind once: renderHeader can repaint this same container after a remote update.
+    if (!el.dataset.accountHandlerBound) {
+      el.dataset.accountHandlerBound = "true";
+      el.addEventListener("click", (ev) => {
+        const target = /** @type {Element | null} */ (ev.target instanceof Element ? ev.target : null);
+        if (target?.closest("[data-account-toggle]")) {
+          ev.stopPropagation();
+          el.querySelector(".account-dropdown")?.classList.toggle("open");
+        } else if (target?.closest("[data-customer-logout]")) {
+          ctx.R.customerLogout();
+          location.reload();
+        }
+      });
+    }
     // Close dropdowns on outside click
     document.addEventListener("click", () => {
       el.querySelector(".lang-switch")?.classList.remove("open");

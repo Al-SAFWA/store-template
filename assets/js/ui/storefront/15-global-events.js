@@ -47,7 +47,9 @@ export function install(ctx) {
     repaintTimer = window.setTimeout(() => {
       console.info(`Restore: content updated in place (source=${source})`);
       try {
+        ctx.SET = ctx.R.store.settings;
         ctx.renderHeader();
+        ctx.renderCustomerAccount();
         ctx.renderFooter();
         ctx.renderPageContent();
       } catch (error) {
