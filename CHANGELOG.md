@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.64
+
+- Release customer sign-in and account icon fixes to client stores.
+
 ## 1.18.63
 
 - Remove the duplicate account icon and separate customer sign-in from dashboard sign-in.
