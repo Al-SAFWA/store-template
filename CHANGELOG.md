@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.63
+
+- Remove the duplicate account icon and separate customer sign-in from dashboard sign-in.
+
 ## 1.18.62 — 2026-12-06
 
 - Homepage has a new last tab, "شريط الثقة" (Barre de confiance). The free delivery, warranty, return period and inspection settings moved there from the old "القائمة والتذييل" screen. The old link opens the new tab. Same fields, same saved values.
