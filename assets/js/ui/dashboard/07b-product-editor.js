@@ -52,12 +52,18 @@ export function install(ctx) {
     const rows = values.map((value) => {
       const own = variants.filter((v) => (v.storage || v.o2 || v.o1) === value);
       const first = own[0];
-      const delta = first
-        ? first.price_delta != null
-          ? Number(first.price_delta)
-          : Number(first.price || base) - base
-        : 0;
-      return { value, delta: Math.round(delta) || 0, stock: own.reduce((n, v) => n + Number(v.stock || 0), 0) };
+      const price = first ? (first.price != null ? Number(first.price) : base + Number(first.price_delta || 0)) : base;
+      const prices = Object.fromEntries(
+        own.map((v) => [v.color || "", v.price != null ? Number(v.price) : base + Number(v.price_delta || 0)])
+      );
+      return {
+        value,
+        price: Math.round(price) || 0,
+        originalValue: value,
+        originalPrice: Math.round(price) || 0,
+        colorPrices: prices,
+        stock: own.reduce((n, v) => n + Number(v.stock || 0), 0)
+      };
     });
     const grid = {};
     for (const v of variants)
@@ -69,7 +75,9 @@ export function install(ctx) {
     const colors = (p.colors || []).map((c) => ({ name: c.name, hex: c.hex || "#999999" }));
     const { axis, rows, grid } = choicesOf(p);
     const images = [p.image, ...(p.images || [])].filter((src, i, all) => src && all.indexOf(src) === i);
-    return { colors, axis, rows, grid, images, hasChoices: rows.length > 0 };
+    const phone = p.type === "Smartphone";
+    if (phone && !rows.length) rows.push({ value: "", price: Number(p.price) || null, stock: Number(p.stock ?? 1) });
+    return { colors, axis, rows, grid, images, hasChoices: phone || rows.length > 0 };
   }
   let ui = uiFrom({});
 
@@ -119,7 +127,7 @@ export function install(ctx) {
       .map(
         (r, i) => `<div class="pe-row" data-pe-row="${i}">
         <input data-pe-value="${i}" value="${ctx.esc(r.value)}" placeholder="${ctx.dt("مثل 128 GB", "ex. 128 GB")}" dir="auto">
-        <input type="number" data-pe-delta="${i}" value="${r.delta}" placeholder="0" inputmode="numeric" title="${ctx.dt("زيادة السعر", "Supplément")}">
+        <input type="number" min="0" data-pe-price="${i}" value="${r.price ?? ""}" placeholder="${ctx.dt("السعر", "Prix")}" inputmode="numeric" title="${ctx.dt("السعر النهائي للسعة", "Prix final du choix")}">
         <input type="number" data-pe-stock="${i}" value="${r.stock}" min="0" inputmode="numeric" title="${ctx.dt("المخزون", "Stock")}">
         <button type="button" class="pe-x" data-pe-remove-row="${i}" aria-label="×">×</button>
       </div>`
@@ -153,8 +161,9 @@ export function install(ctx) {
     const body = ui.hasChoices
       ? `<div class="pe-choices">
           <div class="pe-field"><label>${ctx.dt("نوع الخيار", "Type de choix")}</label><select data-pe-axis>${axes}</select></div>
-          <div class="pe-row pe-row-head"><span>${ctx.dt("القيمة", "Valeur")}</span><span>${ctx.dt("+ سعر", "+ prix")}</span><span>${ctx.dt("المخزون", "Stock")}</span><span></span></div>
+          <div class="pe-row pe-row-head"><span>${ctx.dt("القيمة", "Valeur")}</span><span>${ctx.dt("السعر النهائي", "Prix final")}</span><span>${ctx.dt("المخزون", "Stock")}</span><span></span></div>
           <div data-pe-rows>${choiceRowsHTML()}</div>
+          ${ui.rows.some((r) => new Set(Object.values(r.colorPrices || {})).size > 1) ? `<p class="form-note">${ctx.dt("تختلف الأسعار بين الألوان لبعض السعات؛ تبقى الأسعار القديمة ما لم تغيّر سعر السعة.", "Certains coloris ont des prix différents ; ils restent inchangés sauf modification du prix du choix.")}</p>` : ""}
           <button type="button" class="btn btn-soft btn-sm" data-pe-add-row>+ ${ctx.dt("أضف خياراً", "Ajouter un choix")}</button>
           <div data-pe-grid-wrap>${gridHTML()}</div>
         </div>`
@@ -164,8 +173,8 @@ export function install(ctx) {
         );
     return `<div class="pe-step pe-section">
       <div class="pe-section-head"><h4>${ctx.dt("الخيارات والمخزون", "Choix et stock")}</h4>
-        <label class="toggle"><input type="checkbox" data-pe-has-choices ${ui.hasChoices ? "checked" : ""}><span></span></label>
-        <span class="pe-toggle-label">${ctx.dt("له سعات أو مقاسات مختلفة", "Plusieurs tailles / capacités")}</span></div>
+        <label class="toggle"><input type="checkbox" data-pe-has-choices ${ui.hasChoices ? "checked" : ""} ${buffer.type === "Smartphone" ? "disabled" : ""}><span></span></label>
+        <span class="pe-toggle-label">${buffer.type === "Smartphone" ? ctx.dt("سعة الهاتف مطلوبة", "Capacité du téléphone requise") : ctx.dt("له سعات أو مقاسات مختلفة", "Plusieurs tailles / capacités")}</span></div>
       ${body}</div>`;
   }
 
@@ -177,7 +186,6 @@ export function install(ctx) {
         ${field(ctx.dt("الوصف", "Description"), `<textarea data-edit-path="description.ar" rows="3">${ctx.esc(buffer.description?.ar || "")}</textarea>`)}
         ${field(ctx.dt("الوصف بالفرنسية", "Description en français"), `<textarea data-edit-path="description.fr" rows="3" dir="ltr">${ctx.esc(buffer.description?.fr || "")}</textarea>`)}
         <div class="pe-two">
-          ${field(ctx.dt("النوع", "Type"), `<select data-edit-path="type">${opt(PRODUCT_TYPES, buffer.type)}</select>`)}
           ${field(ctx.dt("الحالة", "État"), `<select data-edit-path="condition">${opt(PRODUCT_CONDITIONS, buffer.condition)}</select>`)}
           ${field(ctx.dt("صحة البطارية %", "Batterie %"), `<input type="number" data-edit-path="battery" value="${ctx.esc(buffer.battery ?? "")}" inputmode="numeric">`)}
           ${field(ctx.dt("الضمان (أشهر)", "Garantie (mois)"), `<input type="number" data-edit-path="warrantyMonths" value="${ctx.esc(buffer.warrantyMonths || 12)}" inputmode="numeric">`)}
@@ -214,14 +222,15 @@ export function install(ctx) {
         )}</div>`
       )}
       ${step(`<div class="pe-two">
-        ${field(ctx.dt("السعر (أوقية)", "Prix (MRU)"), `<input type="number" min="0" inputmode="numeric" data-edit-path="price" value="${ctx.esc(buffer.price || "")}">`)}
-        ${field(ctx.dt("السعر قبل الخصم", "Prix barré"), `<input type="number" min="0" inputmode="numeric" data-edit-path="compare" value="${ctx.esc(buffer.compare || "")}" placeholder="${ctx.dt("اختياري", "facultatif")}">`)}
+        ${field(ctx.dt("نوع المنتج", "Type de produit"), `<select data-edit-path="type">${PRODUCT_TYPES.map((v) => `<option ${v === buffer.type ? "selected" : ""}>${v}</option>`).join("")}</select>`)}
+        <div data-pe-base-field ${ui.hasChoices ? "hidden" : ""}>${field(ctx.dt("السعر النهائي (أوقية)", "Prix final (MRU)"), `<input type="number" min="0" inputmode="numeric" data-edit-path="price" value="${ctx.esc(buffer.price || "")}">`)}</div>
+        ${field(ctx.dt("السعر قبل الخصم (اختياري، لجميع السعات)", "Prix avant réduction (facultatif, tous les choix)"), `<input type="number" min="0" inputmode="numeric" data-edit-path="compare" value="${ctx.esc(buffer.compare || "")}" placeholder="${ctx.dt("اختياري", "facultatif")}">`)}
       </div>`)}
+      ${choicesHTML(buffer)}
       ${step(`<div class="pe-media">
         <div><h4>${ctx.dt("الصور", "Photos")}</h4><div data-pe-images>${imagesHTML()}</div></div>
         <div><h4>${ctx.dt("الألوان", "Couleurs")}</h4><div data-pe-colors>${colorsHTML()}</div></div>
       </div>`)}
-      ${choicesHTML(buffer)}
       ${step(ctx.editToggle(ctx.dt("ظاهر للزبائن في المتجر", "Visible dans la boutique"), "active", buffer.active !== false))}
       ${moreHTML(buffer)}
     </div>`;
@@ -294,7 +303,7 @@ export function install(ctx) {
       sel: "[data-pe-add-row]",
       run: (root) => {
         syncRows(root);
-        ui.rows.push({ value: "", delta: 0, stock: 1 });
+        ui.rows.push({ value: "", price: null, stock: 1 });
         repaint(root, "rows");
         refreshGrid(root);
         /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-pe-value="${ui.rows.length - 1}"]`))?.focus();
@@ -319,16 +328,32 @@ export function install(ctx) {
   function syncRows(root) {
     ui.rows.forEach((r, i) => {
       const v = /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-pe-value="${i}"]`));
-      const d = /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-pe-delta="${i}"]`));
+      const d = /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-pe-price="${i}"]`));
       const s = /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-pe-stock="${i}"]`));
       if (v) r.value = v.value.trim();
-      if (d) r.delta = Number(d.value) || 0;
+      if (d) r.price = d.value.trim() === "" ? null : Number(d.value);
       if (s) r.stock = Math.max(0, Number(s.value) || 0);
     });
     root.querySelectorAll("[data-pe-grid]").forEach((node) => {
       const cell = /** @type {HTMLInputElement} */ (node);
       ui.grid[cell.dataset.peGrid] = Math.max(0, Number(cell.value) || 0);
     });
+  }
+
+  function updateTypeChoice(root, type) {
+    if (type === "Smartphone") {
+      ui.hasChoices = true;
+      if (!ui.rows.length)
+        ui.rows.push({
+          value: "",
+          price: Number(ctx.editBuffer?.price) || null,
+          stock: Number(ctx.editBuffer?.stock ?? 1)
+        });
+    }
+    const section = root.querySelector(".pe-section");
+    if (section) section.outerHTML = choicesHTML({ ...ctx.editBuffer, type });
+    const baseField = /** @type {HTMLElement | null} */ (root.querySelector("[data-pe-base-field]"));
+    if (baseField) baseField.hidden = ui.hasChoices;
   }
 
   /** @param {HTMLElement} root */
@@ -346,14 +371,21 @@ export function install(ctx) {
     });
     root.addEventListener("change", (event) => {
       const el = /** @type {HTMLInputElement} */ (event.target);
+      if (el.matches('[data-edit-path="type"]')) return updateTypeChoice(root, el.value);
       if (el.matches("[data-pe-upload]")) return void uploadImages(root, el);
       if (el.matches("[data-pe-custom-color]")) return addCustomColor(root, el.value);
       if (el.matches("[data-pe-has-choices]")) {
         ui.hasChoices = el.checked;
         if (ui.hasChoices && !ui.rows.length)
-          ui.rows.push({ value: "", delta: 0, stock: Number(ctx.editBuffer?.stock || 1) });
+          ui.rows.push({
+            value: "",
+            price: Number(ctx.editBuffer?.price) || null,
+            stock: Number(ctx.editBuffer?.stock ?? 1)
+          });
         const section = el.closest(".pe-section");
         if (section) section.outerHTML = choicesHTML(ctx.editBuffer || {});
+        const baseField = /** @type {HTMLElement | null} */ (root.querySelector("[data-pe-base-field]"));
+        if (baseField) baseField.hidden = ui.hasChoices;
         return;
       }
       if (el.matches("[data-pe-axis]")) ui.axis = el.value;
@@ -381,6 +413,34 @@ export function install(ctx) {
 
   /* ---------- read back into the product ---------- */
 
+  function finalChoicePrice(row, color) {
+    if (
+      row.value === row.originalValue &&
+      row.price === row.originalPrice &&
+      Object.hasOwn(row.colorPrices || {}, color)
+    )
+      return row.colorPrices[color];
+    return row.price;
+  }
+
+  function validatePhoneCapacity(item) {
+    if (item.type === "Smartphone" && (!ui.hasChoices || ui.axis !== "Storage")) {
+      throw new Error(ctx.dt("يجب تحديد سعة الهاتف وسعرها", "La capacité et son prix sont requis pour un téléphone"));
+    }
+  }
+
+  function validateChoiceRows(rows) {
+    if (
+      !rows.length ||
+      rows.length !== ui.rows.length ||
+      rows.some((r) => r.price == null || !Number.isSafeInteger(r.price) || r.price < 0)
+    ) {
+      throw new Error(
+        ctx.dt("أدخل قيمة وسعرًا نهائيًا لكل خيار", "Saisissez une valeur et un prix final pour chaque choix")
+      );
+    }
+  }
+
   /** @param {any} item product being saved (ctx.editBuffer) @param {HTMLElement} root */
   function readProductEditor(item, root) {
     syncRows(root);
@@ -389,16 +449,21 @@ export function install(ctx) {
     item.image = item.images[0];
     item.colors = ui.colors.map((c) => ({ name: c.name, hex: c.hex }));
     const rows = ui.hasChoices ? ui.rows.filter((r) => r.value) : [];
-    if (!rows.length) {
+    validatePhoneCapacity(item);
+    if (!ui.hasChoices) {
       item.options = [];
       item.variants = [];
       return;
     }
+    validateChoiceRows(rows);
     const colors = item.colors.map((c) => c.name);
-    const base = Number(item.price || 0);
+    const variantsColors = colors.length ? colors : [""];
+    const base = Math.min(...rows.flatMap((r) => variantsColors.map((color) => finalChoicePrice(r, color))));
+    item.price = base;
     const variants = [];
     for (const r of rows) {
-      for (const color of colors.length ? colors : [""]) {
+      for (const color of variantsColors) {
+        const price = finalChoicePrice(r, color);
         const stock = colors.length ? (ui.grid[`${color}|${r.value}`] ?? Math.floor(r.stock / colors.length)) : r.stock;
         variants.push({
           id: `${item.handle}_${[color, r.value].filter(Boolean).join("_")}`.replace(/\s+/g, "-").toLowerCase(),
@@ -407,8 +472,8 @@ export function install(ctx) {
           o2: colors.length ? r.value : null,
           color: color || null,
           storage: r.value,
-          price_delta: r.delta,
-          price: base + r.delta,
+          price_delta: price - base,
+          price,
           stock,
           available: stock > 0
         });

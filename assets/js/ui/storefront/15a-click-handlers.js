@@ -209,6 +209,10 @@ function addCardToCart(ctx, e, el) {
   const handle = el.dataset.cardAdd;
   const product = ctx.BY_HANDLE?.get(handle);
   if (!product || Number(product.stock) <= 0) return;
+  if ((product.options || []).length) {
+    location.href = `product.html?handle=${encodeURIComponent(handle)}`;
+    return;
+  }
   const variant = product.variants?.[0];
   ctx.addToCart(handle, variant ? variant.id : handle, 1, {});
   ctx.openCart();

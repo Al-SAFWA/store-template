@@ -48,7 +48,8 @@ test("new-product modal fits phone widths without horizontal scroll", async ({ p
     await expect(modal.locator(".dash-modal-head h3")).toBeVisible();
     await expect(modal.locator('[data-edit-path="title.ar"]')).toBeVisible();
     await expect(modal.locator('[data-edit-path="collections.0"]')).toBeVisible();
-    await expect(modal.locator('[data-edit-path="price"]')).toBeVisible();
+    await expect(modal.locator('[data-pe-price="0"]')).toBeVisible();
+    await expect(modal.locator('[data-pe-value="0"]')).toBeVisible();
     await expect(modal.locator(".pe-add-img")).toBeVisible();
     await expect(modal.locator(".pe-chip").first()).toBeVisible();
     await expect(page.locator('[data-action="save-editor"]')).toBeVisible();

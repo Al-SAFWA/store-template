@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.69
+
+- Product pricing: enter final prices per choice, with an optional shared pre-discount price; require storage for products classified as smartphones. Preserve unchanged existing colour-specific prices.
+- Make product cards show a starting price for variants, avoid stale discount labels, and send shoppers to choose their variant before adding to cart.
+
 ## 1.18.68
 
 - Preserve merchant-selected store and legal names through saving and publishing, including names previously mistaken for demo content.

@@ -27,23 +27,25 @@ test("variants: dashboard simple editor → storefront price, stock, cart line, 
     await el.dispatchEvent("change");
   };
   await set('[data-edit-path="title.ar"]', "تابلت اختبار");
+  await modal.locator('[data-edit-path="type"]').selectOption("Tablets");
+  await modal.locator("[data-pe-has-choices]").uncheck({ force: true });
   await set('[data-edit-path="price"]', 7900);
   await modal.locator(".pe-more > summary").click();
   await set('[data-edit-path="title.fr"]', "E2E Tablette " + stamp);
   // Colours are tapped, not typed.
   await modal.locator('[data-pe-color="Silver"]').click();
   await modal.locator('[data-pe-color="Black"]').click();
-  // Choices: switch on, then one row per capacity [value][+price][stock].
+  // Choices: switch on, then one row per capacity [value][final price][stock].
   await modal.locator("[data-pe-has-choices]").check({ force: true });
   const rows = [
-    ["64 GB", 0, 5],
-    ["256 GB", 5000, 4],
-    ["512 GB", 9000, 0]
+    ["64 GB", 7900, 5],
+    ["256 GB", 12900, 4],
+    ["512 GB", 16900, 0]
   ];
   for (let i = 0; i < rows.length; i += 1) {
     if (i > 0) await modal.locator("[data-pe-add-row]").click();
     await set(`[data-pe-value="${i}"]`, rows[i][0]);
-    await set(`[data-pe-delta="${i}"]`, rows[i][1]);
+    await set(`[data-pe-price="${i}"]`, rows[i][1]);
     await set(`[data-pe-stock="${i}"]`, rows[i][2]);
   }
   // Per-colour grid appeared (2 colours × 3 capacities); split the 5 of 64 GB as 3 + 2.

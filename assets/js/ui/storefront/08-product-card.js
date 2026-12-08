@@ -17,8 +17,16 @@ export function install(ctx) {
   };
   const conditionLabel = (value) => CONDITION_LABELS[value]?.[ctx.R.lang] || value || "";
 
+  function cardBadge(p) {
+    const discount = ctx.discountFor(Number(p.price), Number(p.compare));
+    return discount > 0 ? `<span class="badge">-${discount}%</span>` : "";
+  }
+  function cardPrice(p) {
+    const prefix = (p.variants || []).length > 1 ? `${ctx.R.lang === "ar" ? "من" : "Dès"} ` : "";
+    return `${prefix}${ctx.money(p.price)} ${p.compare > p.price ? `<s>${ctx.money(p.compare)}</s>` : ""}`;
+  }
   function cardHTML(p) {
-    const badge = p.discount > 0 ? `<span class="badge">-${p.discount}%</span>` : "";
+    const badge = cardBadge(p);
     const colors = (p.colors || []).slice(0, 4);
     const firstColor = p.colors?.[0];
     const initialImage = (firstColor && p.colorImages?.[firstColor.name]) || displayImage(p);
@@ -45,7 +53,7 @@ export function install(ctx) {
           <span class="card-condition">${ctx.esc(conditionLabel(p.condition))}</span>
         </div>
         <div class="swatches">${swatches}${more}</div>
-        <div class="card-price">${ctx.money(p.price)} ${p.compare > p.price ? `<s>${ctx.money(p.compare)}</s>` : ""}</div>
+        <div class="card-price">${cardPrice(p)}</div>
         <button class="btn btn-primary btn-block card-buy" type="button" data-card-add="${ctx.esc(p.handle)}" ${Number(p.stock) <= 0 ? "disabled" : ""}>${ctx.esc(Number(p.stock) <= 0 ? ctx.t("soldOut") : ctx.t("addToCart"))}</button>
       </article>`;
   }
