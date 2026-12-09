@@ -84,3 +84,22 @@ test("new-product modal fits phone widths without horizontal scroll", async ({ p
   await assertNoHorizontalOverflow(page);
   expect(errors, errors.join("\n")).toEqual([]);
 });
+
+test("empty price step is hidden for variants and returns for simple products", async ({ page }) => {
+  await demoMode(page);
+  await loginDashboard(page);
+  const modal = await openNewProduct(page);
+  const priceStep = modal.locator("[data-pe-base-field]").locator("xpath=../..");
+  await expect(priceStep).toBeHidden();
+  await expect(modal.locator(".pe-section")).toBeVisible();
+  await modal.locator('[data-edit-path="collections.0"]').selectOption("accessories");
+  await modal.locator("[data-pe-has-choices]").uncheck({ force: true });
+  await expect(priceStep).toBeVisible();
+  await expect(modal.locator('[data-edit-path="price"]')).toBeVisible();
+  await expect(modal.locator('[data-edit-path="compare"]')).toBeVisible();
+  await modal.locator("[data-pe-has-choices]").check({ force: true });
+  await expect(priceStep).toBeHidden();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(priceStep).toBeHidden();
+  await assertNoHorizontalOverflow(page);
+});

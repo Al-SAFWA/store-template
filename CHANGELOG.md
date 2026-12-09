@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.72
+
+- Hide the empty price step when a product has per-choice prices, keeping step numbering continuous; show it again for simple products.
+
 ## 1.18.71
 
 - Make local checkout browser tests independent of the current clock so the store closing minute cannot block CI. Production opening hours are unchanged.

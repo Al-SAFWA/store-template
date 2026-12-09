@@ -403,6 +403,8 @@ html[data-theme="dark"] .ov-quick .btn-soft {
 .pe-media .pe-chip { flex: none; width: 100%; max-width: 40px; min-width: 0; height: auto; aspect-ratio: 1; }
 .pe-media .pe-chip .u-tint { width: 72%; height: 72%; min-width: 0; }
 .pe-step { position: relative; display: grid; gap: 6px; padding: 8px; padding-inline-start: 36px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: 0 2px 10px rgba(0, 0, 0, .06); min-width: 0; max-width: 100%; }
+/* Hide the whole price step when choices carry their own prices; a hidden step does not advance numbering. */
+.pe-step:has(> .pe-two > [data-pe-base-field][hidden]) { display: none; }
 .pe-step::before { counter-increment: step; content: counter(step); position: absolute; inset-inline-start: 8px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; }
 .pe-step h4 { font-size: 15px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .pe-section-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
