@@ -1,5 +1,5 @@
 /* Restore storefront service worker: fast repeat visits without stale prices. */
-const CACHE = "restore-shell-v47";
+const CACHE = "restore-shell-v48";
 const SHELL = [
   "./",
   "index.html",

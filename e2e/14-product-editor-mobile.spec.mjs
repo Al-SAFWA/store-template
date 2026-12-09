@@ -103,3 +103,22 @@ test("empty price step is hidden for variants and returns for simple products", 
   await expect(priceStep).toBeHidden();
   await assertNoHorizontalOverflow(page);
 });
+
+test("reopening the editor never multiplies actions", async ({ page }) => {
+  await demoMode(page);
+  const errors = watchConsole(page);
+  await loginDashboard(page);
+  for (let i = 0; i < 3; i += 1) {
+    const modal = await openNewProduct(page);
+    await expect(modal.locator("[data-pe-value]")).toHaveCount(1);
+    await modal.locator("[data-pe-add-row]").click();
+    await expect(modal.locator("[data-pe-value]")).toHaveCount(2);
+    await modal.locator("[data-pe-remove-row]").last().click();
+    await expect(modal.locator("[data-pe-value]")).toHaveCount(1);
+    await modal.locator('[data-pe-color="Black"]').click();
+    await expect(modal.locator('[data-pe-color="Black"]')).toHaveClass(/\bon\b/);
+    await page.locator('[data-action="close-modal"]').first().click();
+    await expect(modal).toHaveCount(0);
+  }
+  expect(errors, errors.join("\n")).toEqual([]);
+});

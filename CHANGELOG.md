@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.73
+
+- Prevent duplicate product editor actions after reopening the modal by attaching listeners to each editor instance.
+
 ## 1.18.72
 
 - Hide the empty price step when a product has per-choice prices, keeping step numbering continuous; show it again for simple products.

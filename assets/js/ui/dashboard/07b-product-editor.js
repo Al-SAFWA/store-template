@@ -406,6 +406,10 @@ export function install(ctx) {
 
   /** @param {HTMLElement} root */
   function mountProductEditor(root) {
+    // The modal root is reused; bind to this editor instance so closing it also removes its listeners.
+    const editor = root.querySelector(".pe");
+    if (!(editor instanceof HTMLElement)) return;
+    root = editor;
     root.addEventListener("click", (event) => {
       const target = /** @type {HTMLElement} */ (event.target);
       for (const { sel, run } of CLICKS) {
