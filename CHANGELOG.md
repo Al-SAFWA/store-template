@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.71
+
+- Make local checkout browser tests independent of the current clock so the store closing minute cannot block CI. Production opening hours are unchanged.
+
 ## 1.18.70
 
 - Implement the approved responsive product editor with one category, per-capacity final and optional pre-discount prices, and stock per colour and capacity.

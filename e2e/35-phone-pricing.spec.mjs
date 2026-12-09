@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { demoMode, loginDashboard } from "./helpers.mjs";
+
+// Keep checkout tests independent of the real time and store closing minute.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-08T12:00:00Z"));
+});
 const money = (text) => Number(String(text).replace(/[^\d]/g, ""));
 
 test("phone capacity prices, optional discounts and colour stock survive publish and order", async ({ page }) => {
