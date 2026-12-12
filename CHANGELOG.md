@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.77
+
+- Storefront videos play inside the site: tap a video in the Trust bar to open a full-screen viewer. Swipe, scroll or use the arrow keys to move to the next video; the full-screen button and Escape work as expected. Links that cannot be played show an "Open video" link.
+- Content Security Policy: frame-src now allows youtube-nocookie.com, and media-src allows https: so uploaded videos can play. Applied to _headers, vercel.json and the ten HTML pages.
+
 ## 1.18.76
 
 - Storefront videos: uploads accept any video format (video/*), up to 50 MB. Migration 0011_video_uploads.sql now allows video/* in the media bucket; run it again on the live project if the earlier version was run.

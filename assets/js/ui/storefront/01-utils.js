@@ -49,6 +49,7 @@ export function install(ctx) {
     arrowLeft: svg('<path d="M19.5 12h-15M10.5 6l-6 6 6 6"/>'),
     chevronLeft: svg('<path d="M15 5.5L8.5 12 15 18.5"/>'),
     close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    expand: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
     menu: svg('<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>'),
     flame: svg(
       '<path d="M12.4 2.2c.5 3.6-3.2 5.1-3.2 8.8a2.8 2.8 0 0 0 5.6 0c0-1.1-.4-2-1-2.7 2 1.2 3.2 3 3.2 5.2a5.9 5.9 0 1 1-11.8 0c0-4.4 3.6-6.6 6.2-11.3z"/>',

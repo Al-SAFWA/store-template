@@ -4,6 +4,8 @@
    Invalid links return null and are not shown on the storefront. */
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
+/** A path ending in a video file extension: played by the browser's own player. */
+const FILE_PATH = /\.(mp4|m4v|webm|mov|ogv|avi|mkv|3gp)$/i;
 
 /** @param {string} host */
 function normalizeHost(host) {
@@ -22,7 +24,7 @@ function youtubeIdFrom(url) {
 
 /**
  * @param {unknown} raw
- * @returns {{ href: string, thumb: string } | null}
+ * @returns {{ href: string, thumb: string, kind: "youtube" | "file" | "link", embed: string } | null}
  */
 export function parseVideoLink(raw) {
   const text = String(raw ?? "").trim();
@@ -38,10 +40,20 @@ export function parseVideoLink(raw) {
   if (id && YOUTUBE_ID.test(id)) {
     return {
       href: `https://www.youtube.com/watch?v=${id}`,
-      thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+      thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      kind: "youtube",
+      embed: `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`
     };
   }
-  return { href: url.href, thumb: "" };
+  const kind = FILE_PATH.test(url.pathname) ? "file" : "link";
+  return { href: url.href, thumb: "", kind, embed: "" };
+}
+
+/** Videos the storefront shows, in the owner's order: invalid links are dropped. */
+export function visibleVideos(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((video) => ({ ...video, info: parseVideoLink(video?.url) }))
+    .filter((video) => video.info);
 }
 
 export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;

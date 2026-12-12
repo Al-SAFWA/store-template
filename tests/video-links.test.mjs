@@ -84,3 +84,37 @@ test("a video with no browser MIME type is still accepted when its extension is 
   assert.notEqual(videoFileError({ name: "notes.txt", type: "", size: 1024 }), null);
   assert.equal(videoMimeFor({ name: "trip.mp4", type: "video/mp4" }), "video/mp4");
 });
+
+import { visibleVideos } from "../assets/js/domain/video-links.js";
+
+test("YouTube links carry an embed URL built only from the video id", () => {
+  const info = parseVideoLink("https://youtu.be/dQw4w9WgXcQ");
+  assert.equal(info.kind, "youtube");
+  assert.equal(info.embed, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&playsinline=1");
+});
+
+test("uploaded or direct video files are played in the page; other links open out", () => {
+  assert.equal(
+    parseVideoLink("https://abc.supabase.co/storage/v1/object/public/restore-media/videos/2026-11-21/x.mp4").kind,
+    "file"
+  );
+  assert.equal(parseVideoLink("https://cdn.example.com/Clip.WEBM").kind, "file");
+  assert.equal(parseVideoLink("https://vimeo.com/123456789").kind, "link");
+  assert.equal(parseVideoLink("https://vimeo.com/123456789").embed, "");
+});
+
+test("visibleVideos keeps the owner's order and drops invalid links", () => {
+  const list = [
+    { url: "https://youtu.be/dQw4w9WgXcQ", title: "A" },
+    { url: "http://insecure.example.com/x.mp4", title: "B" },
+    { url: "https://vimeo.com/1", title: "C" },
+    { url: "", title: "D" }
+  ];
+  const shown = visibleVideos(list);
+  assert.deepEqual(
+    shown.map((v) => v.title),
+    ["A", "C"]
+  );
+  assert.equal(shown[0].info.kind, "youtube");
+  assert.deepEqual(visibleVideos(undefined), []);
+});

@@ -342,6 +342,7 @@ export function buildClickHandlers(ctx) {
     { match: (e) => pick(e, "[data-theme-toggle]"), run: (e) => toggleTheme(ctx, e) },
     { match: (e) => pick(e, "[data-country]"), run: () => showCountry(ctx) },
     { match: (e) => (pick(e, ".lang-switch") ? null : e.target), run: () => closeLangSwitch(), passthrough: true },
+    { match: (e) => pick(e, "[data-video-open]"), run: (e, el) => ctx.openVideoViewer(Number(el.dataset.videoOpen)) },
     { match: (e) => pick(e, "[data-cart-inc]"), run: (e, el) => cartIncrement(ctx, e, el) },
     { match: (e) => pick(e, "[data-cart-dec]"), run: (e, el) => cartDecrement(ctx, e, el) },
     { match: (e) => pick(e, "[data-cart-remove]"), run: (e, el) => cartRemove(ctx, e, el) },

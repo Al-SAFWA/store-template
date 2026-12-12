@@ -6,7 +6,7 @@ import { productInCollection, resolveCollectionHandle, visibleBarEntries } from 
 import { categoryPhoto, FALLBACK_PHOTO, pickCategoryImage } from "../../domain/category-images.js";
 import { siteSettingVisible, siteText } from "../../domain/site-settings.js";
 import { cleanSectionTitle } from "../../domain/section-titles.js";
-import { parseVideoLink } from "../../domain/video-links.js";
+import { visibleVideos } from "../../domain/video-links.js";
 import { applyReturnDays, isNoRiskVisible, trustItemText } from "../../domain/store-policies.js";
 
 /** @param {StorefrontCtx} ctx */
@@ -322,13 +322,13 @@ export function install(ctx) {
     </div>`;
   }
 
-  function videoCardHTML(video, lang) {
+  function videoCardHTML(video, index, lang) {
     const label = video.title || (lang === "ar" ? "فيديو" : "Vidéo");
     const media = video.info.thumb
       ? `<img src="${ctx.esc(video.info.thumb)}" alt="" width="300" height="533" loading="lazy" decoding="async">`
       : "";
     const caption = video.title ? `<span class="video-card-title">${ctx.esc(video.title)}</span>` : "";
-    return `<a class="video-card${video.info.thumb ? "" : " video-card-plain"}" href="${ctx.esc(video.info.href)}" target="_blank" rel="noopener noreferrer" aria-label="${ctx.esc(label)}">${media}<span class="play" data-icon="play" aria-hidden="true"></span>${caption}</a>`;
+    return `<button class="video-card${video.info.thumb ? "" : " video-card-plain"}" type="button" data-video-open="${index}" aria-label="${ctx.esc(label)}">${media}<span class="play" data-icon="play" aria-hidden="true"></span>${caption}</button>`;
   }
 
   function videoHTML() {
@@ -339,10 +339,8 @@ export function install(ctx) {
           `<a href="${ctx.esc(ctx.R.safeHref(s.href, ""))}" target="_blank" rel="noopener noreferrer" aria-label="${ctx.esc(s.id)}">${ctx.ICON[s.icon] || ctx.ICON.instagram}</a>`
       )
       .join("");
-    const videos = (ctx.SET.videos || [])
-      .map((video) => ({ ...video, info: parseVideoLink(video.url) }))
-      .filter((video) => video.info);
-    const cards = videos.map((video) => videoCardHTML(video, ctx.R.lang)).join("");
+    const videos = visibleVideos(ctx.SET.videos || []);
+    const cards = videos.map((video, index) => videoCardHTML(video, index, ctx.R.lang)).join("");
     return `<section class="video-section reveal" aria-labelledby="video-heading">
       <div class="container">
         ${siteSettingVisible(ctx.SET, "trusted_by") ? `<h2 id="video-heading">${ctx.esc(siteText(ctx.SET, "trusted_by", ctx.R.lang) || ctx.L(ctx.SET.trustTitle))}</h2>` : ""}
