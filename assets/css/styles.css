@@ -611,6 +611,7 @@ html[data-theme="dark"] .logo-sub { color: #cbd5e1; }
   background: #ddd;
 }
 .video-card img { width: 100%; height: 100%; object-fit: cover; }
+.video-card video.video-card-media { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .video-card .play {
   position: absolute; inset: 0; margin: auto;
   width: 68px; height: 68px; border-radius: 50%;
@@ -666,10 +667,18 @@ body.vv-open { overflow: hidden; }
   scroll-snap-align: start; scroll-snap-stop: always;
 }
 .vv-media { position: absolute; inset: 0; display: grid; place-items: center; }
-.vv-media video,
-.vv-media iframe { width: 100%; height: 100%; border: 0; background: #000; object-fit: contain; }
+.vv-media iframe { border: 0; background: #000; }
 .vv-slide.is-active .vv-media video,
 .vv-slide.is-active .vv-media iframe { animation: vv-zoom-in .5s ease both; }
+/* Frame keeps the video's own shape: 9:16 on phones, 16:9 on desktop; uploads use their real shape */
+.vv-frame { width: min(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; position: relative; background: #000; }
+@media (min-width: 700px) and (orientation: landscape) {
+  .vv-frame { width: min(100%, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; }
+}
+.vv-frame--wide { width: min(100%, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; }
+.vv-frame--tall { width: min(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; }
+.vv-frame iframe, .vv-frame video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vv-frame video { object-fit: contain; }
 .vv-fallback { text-align: center; padding: 24px; }
 .vv .vv-fallback p { margin: 0 0 12px; font-size: 15px; color: #fff; }
 .vv-meta {

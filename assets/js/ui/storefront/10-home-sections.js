@@ -324,11 +324,14 @@ export function install(ctx) {
 
   function videoCardHTML(video, index, lang) {
     const label = video.title || (lang === "ar" ? "فيديو" : "Vidéo");
-    const media = video.info.thumb
-      ? `<img src="${ctx.esc(video.info.thumb)}" alt="" width="300" height="533" loading="lazy" decoding="async">`
-      : "";
+    let media = "";
+    if (video.info.thumb) {
+      media = `<img src="${ctx.esc(video.info.thumb)}" alt="" width="300" height="533" loading="lazy" decoding="async">`;
+    } else if (video.info.kind === "file") {
+      media = `<video class="video-card-media" src="${ctx.esc(video.info.href)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`;
+    }
     const caption = video.title ? `<span class="video-card-title">${ctx.esc(video.title)}</span>` : "";
-    return `<button class="video-card${video.info.thumb ? "" : " video-card-plain"}" type="button" data-video-open="${index}" aria-label="${ctx.esc(label)}">${media}<span class="play" data-icon="play" aria-hidden="true"></span>${caption}</button>`;
+    return `<button class="video-card${media ? "" : " video-card-plain"}" type="button" data-video-open="${index}" aria-label="${ctx.esc(label)}">${media}<span class="play" data-icon="play" aria-hidden="true"></span>${caption}</button>`;
   }
 
   function videoHTML() {

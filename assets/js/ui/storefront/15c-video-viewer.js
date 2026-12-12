@@ -102,24 +102,37 @@ export function install(ctx) {
     const media = /** @type {HTMLElement} */ (slide.querySelector(".vv-media"));
     if (media.childElementCount) return;
     if (item.info.kind === "youtube") {
-      const frame = document.createElement("iframe");
-      frame.src = `${item.info.embed}&autoplay=1`;
-      frame.title = item.title || tr("فيديو", "Vidéo");
-      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      frame.setAttribute("allowfullscreen", "");
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      const frame = document.createElement("div");
+      frame.className = "vv-frame";
+      const player = document.createElement("iframe");
+      player.src = `${item.info.embed}&autoplay=1&mute=1`;
+      player.title = item.title || tr("فيديو", "Vidéo");
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.setAttribute("allowfullscreen", "");
+      player.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.appendChild(player);
       media.appendChild(frame);
       return;
     }
     if (item.info.kind === "file") {
+      const frame = document.createElement("div");
+      frame.className = "vv-frame";
       const video = document.createElement("video");
       video.src = item.info.href;
       video.controls = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.muted = true;
+      video.defaultMuted = true;
+      video.autoplay = true;
+      video.preload = "auto";
       video.setAttribute("playsinline", "");
+      video.setAttribute("muted", "");
+      video.addEventListener("loadedmetadata", () => {
+        frame.classList.add(video.videoWidth > video.videoHeight ? "vv-frame--wide" : "vv-frame--tall");
+      });
       video.addEventListener("error", () => showFallback(media, item));
-      media.appendChild(video);
+      frame.appendChild(video);
+      media.appendChild(frame);
       video.play?.().catch(() => {});
       return;
     }

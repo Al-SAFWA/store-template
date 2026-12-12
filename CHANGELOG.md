@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.78
+
+- Storefront videos start playing by themselves, muted, when opened in the viewer. Sound stays off until the viewer's own controls turn it on.
+- Uploaded videos show their first frame as the card thumbnail instead of an empty box.
+- Video size fixed in the viewer: phones show 9:16, desktops show 16:9, and uploaded videos keep their real shape, so they are no longer stretched on PC.
+
 ## 1.18.77
 
 - Storefront videos play inside the site: tap a video in the Trust bar to open a full-screen viewer. Swipe, scroll or use the arrow keys to move to the next video; the full-screen button and Escape work as expected. Links that cannot be played show an "Open video" link.
