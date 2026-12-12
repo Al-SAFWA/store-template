@@ -44,22 +44,61 @@ export function parseVideoLink(raw) {
   return { href: url.href, thumb: "" };
 }
 
-/** Video formats the storage bucket accepts, with the file extension used in storage. */
-export const VIDEO_FILE_TYPES = {
-  "video/mp4": "mp4",
-  "video/webm": "webm",
-  "video/quicktime": "mov"
-};
 export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+
+/** Any video/* MIME type (mp4, webm, mov, avi, mkv, 3gp, ...). */
+export function isVideoType(type) {
+  return /^video\/[a-z0-9.+-]+$/i.test(String(type || ""));
+}
+
+const VIDEO_EXTENSION_TYPES = {
+  mp4: "video/mp4",
+  m4v: "video/x-m4v",
+  webm: "video/webm",
+  mov: "video/quicktime",
+  avi: "video/x-msvideo",
+  mkv: "video/x-matroska",
+  "3gp": "video/3gpp",
+  mpeg: "video/mpeg",
+  mpg: "video/mpeg",
+  ogv: "video/ogg",
+  wmv: "video/x-ms-wmv",
+  flv: "video/x-flv"
+};
+
+/** Lower-case extension of a file name, or "" when it has none. */
+function fileExtension(name) {
+  const text = String(name || "");
+  return text.includes(".") ? text.split(".").pop().toLowerCase() : "";
+}
+
+/** The video MIME type to send: the browser's type, or one inferred from the extension when the browser gives none. */
+export function videoMimeFor(file) {
+  if (isVideoType(file?.type)) return file.type;
+  return VIDEO_EXTENSION_TYPES[fileExtension(file?.name)] || "";
+}
+
+/** File extension used in storage: from the file name when it is sensible, else from the MIME subtype. */
+export function videoExtensionFor(file) {
+  const fromName = fileExtension(file?.name);
+  if (/^[a-z0-9]{1,5}$/.test(fromName)) return fromName;
+  const subtype = String(file?.type || "").split("/")[1] || "";
+  return (
+    subtype
+      .replace(/[^a-z0-9]/gi, "")
+      .slice(0, 5)
+      .toLowerCase() || "bin"
+  );
+}
 
 /**
  * Checks a picked video file before upload.
- * @param {{ type?: string, size?: number } | null | undefined} file
+ * @param {{ name?: string, type?: string, size?: number } | null | undefined} file
  * @returns {string | null} an error message, or null when the file is acceptable
  */
 export function videoFileError(file) {
   if (!file) return "لم يتم اختيار ملف";
-  if (!VIDEO_FILE_TYPES[file.type || ""]) return "صيغة الفيديو غير مدعومة. استخدم MP4 أو WebM أو MOV.";
+  if (!videoMimeFor(file)) return "الملف ليس فيديو. اختر ملف فيديو.";
   if (!(Number(file.size) > 0)) return "الملف فارغ";
   if (Number(file.size) > VIDEO_MAX_BYTES) return "الفيديو أكبر من 50MB";
   return null;

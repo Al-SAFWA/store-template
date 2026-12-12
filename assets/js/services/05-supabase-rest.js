@@ -2,7 +2,7 @@
 /* state.js → Supabase REST helpers
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see state.js). */
 
-import { VIDEO_FILE_TYPES, videoFileError } from "../domain/video-links.js";
+import { videoExtensionFor, videoFileError, videoMimeFor } from "../domain/video-links.js";
 
 export function install(ctx) {
   Object.assign(ctx, {
@@ -257,13 +257,13 @@ export function install(ctx) {
     if (error) throw new Error(error);
     if (!ctx.REMOTE) throw new Error("رفع الفيديو يحتاج الاتصال بالمتجر الحي");
     if (!(await remoteSessionValid())) throw new Error(sessionLostMessage());
-    const objectPath = objectPathFor(folder, VIDEO_FILE_TYPES[file.type]);
+    const objectPath = objectPathFor(folder, videoExtensionFor(file));
     const res = await fetch(storageUrl("", objectPath), {
       method: "POST",
       headers: {
         apikey: ctx.CFG.supabaseAnonKey,
         Authorization: `Bearer ${ctx.session.accessToken}`,
-        "Content-Type": file.type,
+        "Content-Type": videoMimeFor(file),
         "x-upsert": "false"
       },
       body: file

@@ -1,6 +1,6 @@
--- Restore store 1.18.74 — complete database setup.
+-- Restore store 1.18.76 — complete database setup.
 -- Paste the WHOLE file into Supabase → SQL Editor → Run (once, on an empty project).
--- Generated 2026-12-12T17:08:00.480Z from supabase/schema.sql, supabase/migrations/0002_relational.sql, supabase/migrations/0003_catalog_source_of_truth.sql, supabase/migrations/0004_catalog_atomic.sql, supabase/migrations/0005_fix_create_order_v2.sql, supabase/migrations/0006_stock_bumps_catalog.sql, supabase/migrations/0007_security_hardening.sql, supabase/migrations/0008_restock_on_cancel.sql, supabase/migrations/0009_site_settings.sql, supabase/migrations/0010_store_theme.sql, supabase/migrations/0011_video_uploads.sql, supabase/migrations/round2_all.sql, seed
+-- Generated 2026-12-12T17:34:33.724Z from supabase/schema.sql, supabase/migrations/0002_relational.sql, supabase/migrations/0003_catalog_source_of_truth.sql, supabase/migrations/0004_catalog_atomic.sql, supabase/migrations/0005_fix_create_order_v2.sql, supabase/migrations/0006_stock_bumps_catalog.sql, supabase/migrations/0007_security_hardening.sql, supabase/migrations/0008_restock_on_cancel.sql, supabase/migrations/0009_site_settings.sql, supabase/migrations/0010_store_theme.sql, supabase/migrations/0011_video_uploads.sql, supabase/migrations/round2_all.sql, seed
 -- Safe to re-run: migrations are idempotent and the seed does not duplicate rows or reset sold stock.
 
 -- ===== supabase/schema.sql =====
@@ -1557,13 +1557,10 @@ on conflict (key) do nothing;
 
 
 -- ===== supabase/migrations/0011_video_uploads.sql =====
--- Storefront videos can be uploaded from the owner's device (MP4, WebM, MOV, up to 50 MB).
+-- Storefront videos can be uploaded from the owner's device: any video/* format, up to 50 MB.
 -- Only the media bucket's allowed types and size change. No table or policy changes.
 update storage.buckets
-  set allowed_mime_types = array[
-        'image/jpeg', 'image/png', 'image/webp', 'image/gif',
-        'video/mp4', 'video/webm', 'video/quicktime'
-      ],
+  set allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/*'],
       file_size_limit = 52428800
   where id = 'restore-media';
 

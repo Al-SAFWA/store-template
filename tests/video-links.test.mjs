@@ -41,19 +41,46 @@ test("a YouTube-looking host with a bad id falls back to a plain link", () => {
   assert.equal(info.thumb, "");
 });
 
-import { videoFileError, VIDEO_FILE_TYPES } from "../assets/js/domain/video-links.js";
+import { videoFileError, videoExtensionFor, isVideoType, videoMimeFor } from "../assets/js/domain/video-links.js";
 
-test("video files: MP4, WebM and MOV up to 50 MB are accepted", () => {
-  for (const type of Object.keys(VIDEO_FILE_TYPES)) {
+test("video files: any video/* format up to 50 MB is accepted", () => {
+  for (const type of [
+    "video/mp4",
+    "video/webm",
+    "video/quicktime",
+    "video/x-msvideo",
+    "video/x-matroska",
+    "video/3gpp"
+  ]) {
     assert.equal(videoFileError({ type, size: 1024 }), null, type);
   }
   assert.equal(videoFileError({ type: "video/mp4", size: 50 * 1024 * 1024 }), null);
 });
 
-test("video files: other types, empty files and files over 50 MB are refused", () => {
+test("video files: non-video types, empty files and files over 50 MB are refused", () => {
   assert.notEqual(videoFileError({ type: "image/png", size: 1024 }), null);
-  assert.notEqual(videoFileError({ type: "video/x-msvideo", size: 1024 }), null);
+  assert.notEqual(videoFileError({ type: "application/pdf", size: 1024 }), null);
   assert.notEqual(videoFileError({ type: "video/mp4", size: 0 }), null);
   assert.notEqual(videoFileError({ type: "video/mp4", size: 50 * 1024 * 1024 + 1 }), null);
   assert.notEqual(videoFileError(null), null);
+});
+
+test("video extension comes from the file name, else from the MIME subtype", () => {
+  assert.equal(videoExtensionFor({ name: "Holiday.MOV", type: "video/quicktime" }), "mov");
+  assert.equal(
+    videoExtensionFor({ name: "clip", type: "video/x-matroska" }),
+    "x-matroska".replace(/[^a-z0-9]/g, "").slice(0, 5)
+  );
+  assert.equal(videoExtensionFor({ name: "a.b.webm", type: "video/webm" }), "webm");
+  assert.equal(isVideoType("video/mp4"), true);
+  assert.equal(isVideoType("video/"), false);
+  assert.equal(isVideoType("image/png"), false);
+});
+
+test("a video with no browser MIME type is still accepted when its extension is a video format", () => {
+  assert.equal(videoFileError({ name: "trip.avi", type: "", size: 1024 }), null);
+  assert.equal(videoMimeFor({ name: "trip.avi", type: "" }), "video/x-msvideo");
+  assert.equal(videoMimeFor({ name: "trip.mkv", type: "" }), "video/x-matroska");
+  assert.notEqual(videoFileError({ name: "notes.txt", type: "", size: 1024 }), null);
+  assert.equal(videoMimeFor({ name: "trip.mp4", type: "video/mp4" }), "video/mp4");
 });

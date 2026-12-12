@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.76
+
+- Storefront videos: uploads accept any video format (video/*), up to 50 MB. Migration 0011_video_uploads.sql now allows video/* in the media bucket; run it again on the live project if the earlier version was run.
+
 ## 1.18.75
 
 - Storefront videos can be uploaded from the owner's device (MP4, WebM or MOV, up to 50 MB) in Homepage > Trust bar > Videos. Uploads go to the media bucket.
