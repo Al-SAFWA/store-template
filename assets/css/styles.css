@@ -622,6 +622,13 @@ html[data-theme="dark"] .logo-sub { color: #cbd5e1; }
 }
 .video-card:hover .play { background: rgba(0, 0, 0, .5); transform: scale(1.05); }
 .video-card .play svg { width: 26px; height: 26px; margin-left: 3px; }
+.video-card-plain { background: linear-gradient(160deg, #3a3a3a, #111); }
+.video-card-title {
+  position: absolute; right: 12px; bottom: 12px; left: 12px;
+  color: #fff; font-size: 14px; font-weight: 700; line-height: 1.35;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 
 /* --------------------------------------------------------------------------
    Customer reviews (Trustpilot-style widget)

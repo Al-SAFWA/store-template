@@ -1,5 +1,5 @@
 /* Restore storefront service worker: fast repeat visits without stale prices. */
-const CACHE = "restore-shell-v40";
+const CACHE = "restore-shell-v41";
 const SHELL = [
   "./",
   "index.html",
@@ -31,6 +31,7 @@ const SHELL = [
   "assets/js/data/supabase-client.js",
   "assets/js/domain/brand-logo.js",
   "assets/js/domain/section-titles.js",
+  "assets/js/domain/video-links.js",
   "assets/js/domain/catalog-mappers.js",
   "assets/js/domain/page-links.js",
   "assets/js/domain/pricing.js",

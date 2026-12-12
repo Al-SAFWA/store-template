@@ -219,6 +219,18 @@ function contentActions(ctx) {
       ctx.saveDraftNow();
       ctx.renderRoute();
     },
+    "add-video": () => {
+      const settings = ctx.model.settings;
+      if (!Array.isArray(settings.videos)) settings.videos = [];
+      settings.videos.push({ url: "", title: "" });
+      ctx.saveDraftNow();
+      ctx.renderRoute();
+    },
+    "remove-video": ({ index }) => {
+      ctx.model.settings.videos.splice(index, 1);
+      ctx.saveDraftNow();
+      ctx.renderRoute();
+    },
     "add-hero": () => {
       ctx.editorKind = "hero";
       ctx.heroEditor(null);

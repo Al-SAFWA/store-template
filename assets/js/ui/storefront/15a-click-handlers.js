@@ -69,10 +69,6 @@ function closeLangSwitch() {
   document.querySelector(".lang-switch")?.classList.remove("open");
 }
 
-function videoSoon(ctx) {
-  ctx.toast(ctx.R.lang === "ar" ? "فيديوهات المجتمع ستُضاف قريبًا" : "Les vidéos de la communauté arrivent bientôt");
-}
-
 /* ---------- reviews ---------- */
 
 function reviewError(ctx) {
@@ -342,7 +338,6 @@ export function buildClickHandlers(ctx) {
     { match: (e) => pick(e, "[data-theme-toggle]"), run: (e) => toggleTheme(ctx, e) },
     { match: (e) => pick(e, "[data-country]"), run: () => showCountry(ctx) },
     { match: (e) => (pick(e, ".lang-switch") ? null : e.target), run: () => closeLangSwitch(), passthrough: true },
-    { match: (e) => pick(e, "[data-video]"), run: () => videoSoon(ctx) },
     { match: (e) => pick(e, "[data-cart-inc]"), run: (e, el) => cartIncrement(ctx, e, el) },
     { match: (e) => pick(e, "[data-cart-dec]"), run: (e, el) => cartDecrement(ctx, e, el) },
     { match: (e) => pick(e, "[data-cart-remove]"), run: (e, el) => cartRemove(ctx, e, el) },
