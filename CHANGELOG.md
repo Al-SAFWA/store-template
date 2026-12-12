@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.75
+
+- Storefront videos can be uploaded from the owner's device (MP4, WebM or MOV, up to 50 MB) in Homepage > Trust bar > Videos. Uploads go to the media bucket.
+- Migration 0011_video_uploads.sql must be run once on the live project (Supabase SQL editor) before uploads work. It only widens the media bucket's allowed types and size.
+
 ## 1.18.74
 
 - Storefront videos: the owner adds video links in Homepage > Trust bar > Videos. YouTube links show a thumbnail; a click opens the video in a new tab. Invalid or non-https links are not shown. The five placeholder cards and the "coming soon" message are removed. No database change.

@@ -43,3 +43,24 @@ export function parseVideoLink(raw) {
   }
   return { href: url.href, thumb: "" };
 }
+
+/** Video formats the storage bucket accepts, with the file extension used in storage. */
+export const VIDEO_FILE_TYPES = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov"
+};
+export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+
+/**
+ * Checks a picked video file before upload.
+ * @param {{ type?: string, size?: number } | null | undefined} file
+ * @returns {string | null} an error message, or null when the file is acceptable
+ */
+export function videoFileError(file) {
+  if (!file) return "لم يتم اختيار ملف";
+  if (!VIDEO_FILE_TYPES[file.type || ""]) return "صيغة الفيديو غير مدعومة. استخدم MP4 أو WebM أو MOV.";
+  if (!(Number(file.size) > 0)) return "الملف فارغ";
+  if (Number(file.size) > VIDEO_MAX_BYTES) return "الفيديو أكبر من 50MB";
+  return null;
+}

@@ -108,6 +108,7 @@ if (!RAW) {
     clone: ctx.clone,
     uid: ctx.uid,
     uploadMedia: ctx.uploadMedia,
+    uploadVideo: ctx.uploadVideo,
     resizeImage: ctx.resizeImage,
     effectivePrice: ctx.effectivePrice,
     bestCardImage: ctx.bestCardImage,

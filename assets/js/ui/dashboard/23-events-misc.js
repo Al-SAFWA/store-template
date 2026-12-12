@@ -135,6 +135,7 @@ export function install(ctx) {
 
   const CHANGE_HANDLERS = [
     { match: (node) => node.matches("[data-upload-path]"), run: (node) => ctx.handleUpload(node) },
+    { match: (node) => node.matches("[data-video-upload]"), run: (node) => ctx.handleVideoUpload(node) },
     { match: (node) => node.id === "profile-avatar-upload", run: (node) => updateAvatar(node) },
     { match: (node) => node.matches("[data-lines-path]"), run: (node) => ctx.handleLines(node) },
     {

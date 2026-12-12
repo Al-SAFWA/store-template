@@ -2,6 +2,8 @@
 /* state.js → Supabase REST helpers
    Extracted mechanically from the former monolith; shared state lives on `ctx` (see state.js). */
 
+import { VIDEO_FILE_TYPES, videoFileError } from "../domain/video-links.js";
+
 export function install(ctx) {
   Object.assign(ctx, {
     remoteUrl,
@@ -13,6 +15,7 @@ export function install(ctx) {
     refreshCustomerToken,
     supaCustomer,
     uploadMedia,
+    uploadVideo,
     resizeImage
   });
   function remoteUrl(path) {
@@ -243,6 +246,27 @@ export function install(ctx) {
         "x-upsert": "false"
       },
       body: blob
+    });
+    if (!res.ok) throw new Error((await readErrorMessage(res)) || `Storage ${res.status}`);
+    return storageUrl("public/", objectPath);
+  }
+
+  /** Uploads a picked video file (MP4, WebM or MOV) to the public media bucket and returns its public URL. */
+  async function uploadVideo(file, folder = "videos") {
+    const error = videoFileError(file);
+    if (error) throw new Error(error);
+    if (!ctx.REMOTE) throw new Error("رفع الفيديو يحتاج الاتصال بالمتجر الحي");
+    if (!(await remoteSessionValid())) throw new Error(sessionLostMessage());
+    const objectPath = objectPathFor(folder, VIDEO_FILE_TYPES[file.type]);
+    const res = await fetch(storageUrl("", objectPath), {
+      method: "POST",
+      headers: {
+        apikey: ctx.CFG.supabaseAnonKey,
+        Authorization: `Bearer ${ctx.session.accessToken}`,
+        "Content-Type": file.type,
+        "x-upsert": "false"
+      },
+      body: file
     });
     if (!res.ok) throw new Error((await readErrorMessage(res)) || `Storage ${res.status}`);
     return storageUrl("public/", objectPath);

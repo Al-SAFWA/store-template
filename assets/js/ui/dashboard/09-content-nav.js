@@ -137,6 +137,7 @@ export function install(ctx) {
     return `<div class="video-editor-row u-flex u-gap-8 u-items-center u-mb-8 u-wrap">
       <input class="u-grow-2 u-min-200" type="url" data-path="settings.videos.${index}.url" value="${ctx.esc(video.url || "")}" placeholder="https://www.youtube.com/..." dir="ltr" aria-label="${ctx.dt("رابط الفيديو", "Lien de la vidéo")}">
       <input class="u-grow u-min-130" type="text" data-path="settings.videos.${index}.title" value="${ctx.esc(video.title || "")}" placeholder="${ctx.dt("عنوان (اختياري)", "Titre (facultatif)")}" aria-label="${ctx.dt("عنوان الفيديو", "Titre de la vidéo")}">
+      <label class="upload-btn video-upload-btn">${ctx.icon("upload")} ${ctx.dt("رفع فيديو", "Téléverser")}<input type="file" accept="video/mp4,video/webm,video/quicktime" data-video-upload="${index}" hidden></label>
       <button type="button" class="btn btn-sm btn-danger" data-action="remove-video" data-index="${index}" aria-label="${ctx.dt("حذف الفيديو", "Supprimer la vidéo")}" title="${ctx.dt("حذف", "Supprimer")}">${ctx.icon("trash")}</button>
     </div>`;
   }
@@ -144,7 +145,7 @@ export function install(ctx) {
   function videosCardHTML(settings) {
     const videos = settings.videos || [];
     return `<article class="dash-card"><div class="dash-card-head"><h3>${ctx.dt("الفيديوهات", "Vidéos")}</h3><button type="button" class="btn btn-sm btn-soft" data-action="add-video">${ctx.icon("plus")} ${ctx.dt("إضافة فيديو", "Ajouter une vidéo")}</button></div>
-      <p class="form-note u-mb-12">${ctx.dt("ألصق رابط الفيديو من YouTube أو أي رابط https. عند الضغط على الفيديو في المتجر يُفتح في نافذة جديدة. الروابط غير الصالحة لا تظهر للزبون.", "Collez le lien d’une vidéo YouTube ou tout lien https. Au clic, la vidéo s’ouvre dans un nouvel onglet. Les liens non valides ne sont pas affichés.")}</p>
+      <p class="form-note u-mb-12">${ctx.dt("ألصق رابط الفيديو من YouTube أو أي رابط https، أو ارفع ملف فيديو من جهازك (MP4 أو WebM أو MOV حتى 50MB). عند الضغط على الفيديو في المتجر يُفتح في نافذة جديدة. الروابط غير الصالحة لا تظهر للزبون.", "Collez le lien d’une vidéo YouTube ou tout lien https, ou téléversez un fichier vidéo (MP4, WebM ou MOV, 50 Mo max). Au clic, la vidéo s’ouvre dans un nouvel onglet. Les liens non valides ne sont pas affichés.")}</p>
       ${videos.length ? videos.map(videoRowHTML).join("") : `<div class="empty-dash">${ctx.dt("لا توجد فيديوهات بعد.", "Aucune vidéo pour le moment.")}</div>`}
     </article>`;
   }

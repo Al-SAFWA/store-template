@@ -40,3 +40,20 @@ test("a YouTube-looking host with a bad id falls back to a plain link", () => {
   const info = parseVideoLink("https://www.youtube.com/watch?v=a");
   assert.equal(info.thumb, "");
 });
+
+import { videoFileError, VIDEO_FILE_TYPES } from "../assets/js/domain/video-links.js";
+
+test("video files: MP4, WebM and MOV up to 50 MB are accepted", () => {
+  for (const type of Object.keys(VIDEO_FILE_TYPES)) {
+    assert.equal(videoFileError({ type, size: 1024 }), null, type);
+  }
+  assert.equal(videoFileError({ type: "video/mp4", size: 50 * 1024 * 1024 }), null);
+});
+
+test("video files: other types, empty files and files over 50 MB are refused", () => {
+  assert.notEqual(videoFileError({ type: "image/png", size: 1024 }), null);
+  assert.notEqual(videoFileError({ type: "video/x-msvideo", size: 1024 }), null);
+  assert.notEqual(videoFileError({ type: "video/mp4", size: 0 }), null);
+  assert.notEqual(videoFileError({ type: "video/mp4", size: 50 * 1024 * 1024 + 1 }), null);
+  assert.notEqual(videoFileError(null), null);
+});

@@ -4,7 +4,15 @@
 
 /** @param {DashboardCtx} ctx */
 export function install(ctx) {
-  Object.assign(ctx, { applyLiveColor, handleField, handleDirectToggle, handleLines, resizeImage, handleUpload });
+  Object.assign(ctx, {
+    applyLiveColor,
+    handleField,
+    handleDirectToggle,
+    handleLines,
+    resizeImage,
+    handleUpload,
+    handleVideoUpload
+  });
   ctx.editorKind = null;
   ctx.lastOrderCount = ctx.newOrdersCount();
   ctx.searchTimer = undefined;
@@ -195,6 +203,25 @@ export function install(ctx) {
     if (inputNode) inputNode.value = data;
     const preview = field?.querySelector("img");
     if (preview) preview.src = data;
+  }
+
+  /** Uploads a video picked from the owner's device into the matching settings.videos row. */
+  async function handleVideoUpload(input) {
+    const file = input.files?.[0];
+    const index = Number(input.dataset.videoUpload);
+    const videos = ctx.model?.settings?.videos;
+    input.value = "";
+    if (!file || !videos?.[index]) return;
+    ctx.toast(ctx.dt("جاري رفع الفيديو…", "Téléversement de la vidéo…"));
+    try {
+      videos[index].url = await ctx.R.uploadVideo(file);
+      if (!videos[index].title) videos[index].title = file.name.replace(/\.[^.]+$/, "").slice(0, 80);
+      ctx.saveDraftNow();
+      ctx.renderRoute();
+      ctx.toast(ctx.dt("تم رفع الفيديو", "Vidéo importée"), "good");
+    } catch (error) {
+      ctx.toast(error.message, "error");
+    }
   }
 
   async function handleUpload(input) {
