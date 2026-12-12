@@ -60,13 +60,36 @@ export function install(ctx) {
     }
   });
 
+  function consumeHandoff() {
+    let handoff = null;
+    try {
+      const raw = sessionStorage.getItem("restore_staff_handoff_v1");
+      sessionStorage.removeItem("restore_staff_handoff_v1");
+      if (raw) handoff = JSON.parse(raw);
+    } catch {}
+    if (
+      ctx.session?.mode === "supabase" &&
+      handoff?.accessToken &&
+      handoff?.refreshToken &&
+      Number(handoff.createdAt) <= Date.now() &&
+      Date.now() - Number(handoff.createdAt) < 30000
+    ) {
+      ctx.tokenVault.accessToken = handoff.accessToken;
+      ctx.tokenVault.refreshToken = handoff.refreshToken;
+      ctx.session = { ...ctx.session, accessToken: handoff.accessToken, refreshToken: handoff.refreshToken };
+      return true;
+    }
+    return false;
+  }
+
   function restoreRememberedSession() {
     ctx.session = ctx.readSessionMeta();
     ctx.rememberDevice = false;
-    // Supabase tokens are never kept in sessionStorage; after a reload a remote session must re-authenticate —
+    // Except for the single-use handoff, remote sessions require re-authentication after reload —
     // unless the merchant opted in to "remember this device" (1.13): then the refresh token lives in localStorage
     // and the first remote call exchanges it for a fresh access token.
     if (ctx.session?.mode === "supabase" || (!ctx.session && ctx.REMOTE)) {
+      if (consumeHandoff()) return;
       const remembered = ctx.readRemembered();
       if (remembered) {
         ctx.rememberDevice = true;

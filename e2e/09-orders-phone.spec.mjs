@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { demoMode, loginDashboard, watchConsole } from "./helpers.mjs";
 
+// Keep checkout tests independent of the real time and store closing minute.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-08T12:00:00Z"));
+});
+
 /** Phone-sized dashboard: an order walks new → confirmed → preparing → shipped → delivered with one button per step. */
 // serviceWorkers blocked: after a storefront visit the SW would serve the cached (non-demo) config.js around our route().
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });

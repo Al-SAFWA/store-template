@@ -222,7 +222,12 @@ export function rowToProduct(row, variants = [], collectionHandles = null) {
   // product.stock, so expose the live total here (demo1: 3 phones sold, list still showed 13).
   product.stock = liveStock(product);
   product.options = optionsFor(product);
-  product.variants.forEach((v, i, all) => Object.assign(v, variantAxes(v, product.options, i, all.length)));
+  product.variants.forEach((v, i, all) => {
+    Object.assign(v, variantAxes(v, product.options, i, all.length));
+    if (product.optionComparePrices && Object.hasOwn(product.optionComparePrices, v.storage)) {
+      v.compare = num(product.optionComparePrices[v.storage], 0);
+    }
+  });
   return product;
 }
 

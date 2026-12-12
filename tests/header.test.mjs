@@ -11,7 +11,7 @@ const tpl = src.slice(
   src.indexOf("`;", src.indexOf("el.innerHTML = `", start))
 );
 
-test("renderHeader: .header-actions keeps its 6 children (no stray </div>)", () => {
+test("renderHeader: .header-actions keeps its 5 children (no stray </div>)", () => {
   const open = tpl.indexOf('<div class="header-actions">');
   assert.ok(open > -1);
   // walk divs to find the matching close of header-actions
@@ -33,12 +33,12 @@ test("renderHeader: .header-actions keeps its 6 children (no stray </div>)", () 
     'id="customer-account"',
     'class="lang-current"',
     "theme-btn",
-    'href="account.html"',
     'href="wishlist.html"',
     "data-open-cart"
   ]) {
     assert.ok(inner.includes(marker), `${marker} must be inside .header-actions`);
   }
+  assert.ok(!inner.includes('href="account.html"'), "avoid duplicate account icon");
   assert.ok(!inner.includes("<nav"), "nav must not be inside header-actions");
 });
 

@@ -272,7 +272,12 @@ export function install(ctx) {
     }
     // New product: the URL slug comes from the name (variant ids embed it, so this runs before the read-back).
     if (ctx.pendingProductIndex == null) item.handle = ctx.handleFromTitle(item.title, ctx.model.products);
-    readStructuredFields(item);
+    try {
+      readStructuredFields(item);
+    } catch (error) {
+      ctx.toast(error.message || String(error), "error");
+      return;
+    }
     normalizeNumericFields(item);
     const cleaned = normalizeHandle(item.handle);
     if (cleaned !== item.handle) {

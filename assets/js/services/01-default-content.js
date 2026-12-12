@@ -19,13 +19,12 @@ export function install(ctx) {
     setTheme
   });
   // Default state builders live in 01a-default-state.js; hydrate merges saved data over them.
-  const STALE_NAME = /^(تجربة|تجريبي|المرابطون|Demo Store|Demo One)$/i;
   const FRESH_NAME = { ar: "المتجر", fr: "Boutique" };
   if (typeof window !== "undefined" && window.BRAND?.name) {
     const ar = String(window.BRAND.name.ar || "");
     const fr = String(window.BRAND.name.fr || "");
-    if (!ar || STALE_NAME.test(ar)) window.BRAND.name.ar = FRESH_NAME.ar;
-    if (!fr || STALE_NAME.test(fr)) window.BRAND.name.fr = FRESH_NAME.fr;
+    if (!ar) window.BRAND.name.ar = FRESH_NAME.ar;
+    if (!fr) window.BRAND.name.fr = FRESH_NAME.fr;
   }
   const defaultState = createDefaultState(ctx);
 
@@ -50,8 +49,8 @@ export function install(ctx) {
     const ar = String(value?.ar || "").trim();
     const fr = String(value?.fr || "").trim();
     return {
-      ar: !ar || STALE_NAME.test(ar) ? FRESH_NAME.ar : value.ar,
-      fr: !fr || STALE_NAME.test(fr) ? FRESH_NAME.fr : value.fr
+      ar: !ar ? FRESH_NAME.ar : value.ar,
+      fr: !fr ? FRESH_NAME.fr : value.fr
     };
   }
 
@@ -84,7 +83,9 @@ export function install(ctx) {
       return value;
     }
     if (value && typeof value === "object") {
-      for (const key of Object.keys(value)) value[key] = scrubRenewedTree(value[key]);
+      for (const key of Object.keys(value)) {
+        if (key !== "storeName" && key !== "legalName") value[key] = scrubRenewedTree(value[key]);
+      }
     }
     return value;
   }
@@ -147,15 +148,7 @@ export function install(ctx) {
 
   function scrubLogo(settings) {
     const logo = String(settings.logo || "");
-    const staleBrand =
-      STALE_NAME.test(String(settings.storeName?.ar || "")) || STALE_NAME.test(String(settings.storeName?.fr || ""));
-    if (
-      staleBrand ||
-      !logo ||
-      /\.(png|jpe?g|webp)$/i.test(logo) ||
-      /hero|phones|cats\//i.test(logo) ||
-      /brand-logo/i.test(logo)
-    ) {
+    if (!logo || /\.(png|jpe?g|webp)$/i.test(logo) || /hero|phones|cats\//i.test(logo) || /brand-logo/i.test(logo)) {
       settings.logo = "assets/img/brand-logo.svg";
       settings.logoWhite = "assets/img/brand-logo-white.svg";
     }

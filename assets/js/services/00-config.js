@@ -80,7 +80,7 @@ export function install(ctx) {
     "whatsapp"
   ]);
 
-  // Tokens are kept in memory only; never persisted to localStorage/sessionStorage.
+  // Tokens normally stay in memory; a single-use tab-scoped handoff supports storefront-to-dashboard navigation.
   const tokenVault = { accessToken: "", refreshToken: "" };
   ctx.refreshTimer = null;
   ctx.idleTimer = null;

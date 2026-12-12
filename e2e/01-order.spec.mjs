@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { demoMode, watchConsole } from "./helpers.mjs";
 
+// Keep checkout tests independent of the real time and store closing minute.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-08T12:00:00Z"));
+});
+
 test("shopper: product → add to cart → checkout → order confirmation (local demo)", async ({ page }) => {
   await demoMode(page);
   const errors = watchConsole(page);

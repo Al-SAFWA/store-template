@@ -132,22 +132,27 @@ export function install(ctx) {
         const email = readInput("login-email");
         const password = readInput("login-password");
         try {
-          // Try admin login first (works with username or email)
+          let staffSession = null;
           try {
-            await ctx.R.login(email, password);
-            const session = ctx.R.currentSession();
-            if (session?.role === "owner" || session?.role === "manager") {
-              ctx.toast(
-                ctx.t("signedIn") + " - " + (session.role === "owner" ? ctx.t("owner") : ctx.t("manager")),
-                "good"
+            staffSession = await ctx.R.login(email, password, { deferFailure: true });
+          } catch {
+            // An ordinary customer is not staff; try the customer account instead.
+          }
+          if (staffSession?.role === "owner" || staffSession?.role === "manager") {
+            if (staffSession.mode === "supabase") {
+              // One-time, tab-scoped transfer: tokens are consumed as the dashboard initializes.
+              sessionStorage.setItem(
+                "restore_staff_handoff_v1",
+                JSON.stringify({
+                  accessToken: staffSession.accessToken,
+                  refreshToken: staffSession.refreshToken,
+                  createdAt: Date.now()
+                })
               );
-              setTimeout(() => {
-                window.location.href = "dashboard.html";
-              }, 500);
-              return;
             }
-          } catch {}
-          // Fallback to customer login
+            window.location.href = "dashboard.html";
+            return;
+          }
           await ctx.R.customerLogin(email, password);
           ctx.toast(ctx.t("signedIn"), "good");
           ctx.renderCustomerAccount();

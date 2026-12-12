@@ -148,7 +148,6 @@ export function install(ctx) {
           <button class="lang-current" type="button" data-set-lang="${lang === "ar" ? "fr" : "ar"}" aria-label="${ctx.esc(ctx.t("language"))}" title="${lang === "ar" ? "Français" : "العربية"}">
             <img src="${currentFlag}" alt="" width="20" height="14"><span>${lang === "ar" ? "AR" : "FR"}</span>
           </button><button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="${ctx.esc(themeButtonLabel())}">${themeButtonIcon()}</button>
-          <a class="icon-btn" href="account.html" aria-label="${ctx.esc(ctx.t("account"))}">${ctx.ICON.user}</a>
           <a class="icon-btn" href="wishlist.html" aria-label="${ctx.esc(ctx.t("wishlist"))}">${ctx.ICON.heart}<span class="cart-count wish-count" hidden>0</span></a>
           <button class="icon-btn" type="button" data-open-cart aria-label="${ctx.esc(ctx.t("cart"))}">${ctx.ICON.bag}<span class="cart-count cart-count-n" hidden>0</span></button>
         </div>
@@ -199,15 +198,20 @@ export function install(ctx) {
       const label = el.querySelector(".currency-label");
       if (label) label.textContent = currencyLabel();
     });
-    // Account dropdown
-    el.querySelector("[data-account-toggle]")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      el.querySelector(".account-dropdown")?.classList.toggle("open");
-    });
-    el.querySelector("[data-customer-logout]")?.addEventListener("click", () => {
-      ctx.R.customerLogout();
-      location.reload();
-    });
+    // Bind once: renderHeader can repaint this same container after a remote update.
+    if (!el.dataset.accountHandlerBound) {
+      el.dataset.accountHandlerBound = "true";
+      el.addEventListener("click", (ev) => {
+        const target = /** @type {Element | null} */ (ev.target instanceof Element ? ev.target : null);
+        if (target?.closest("[data-account-toggle]")) {
+          ev.stopPropagation();
+          el.querySelector(".account-dropdown")?.classList.toggle("open");
+        } else if (target?.closest("[data-customer-logout]")) {
+          ctx.R.customerLogout();
+          location.reload();
+        }
+      });
+    }
     // Close dropdowns on outside click
     document.addEventListener("click", () => {
       el.querySelector(".lang-switch")?.classList.remove("open");

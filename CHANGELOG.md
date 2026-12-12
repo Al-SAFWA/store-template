@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.18.74
+
+- Storefront videos: the owner adds video links in Homepage > Trust bar > Videos. YouTube links show a thumbnail; a click opens the video in a new tab. Invalid or non-https links are not shown. The five placeholder cards and the "coming soon" message are removed. No database change.
+
+## 1.18.73
+
+- Prevent duplicate product editor actions after reopening the modal by attaching listeners to each editor instance.
+
+## 1.18.72
+
+- Hide the empty price step when a product has per-choice prices, keeping step numbering continuous; show it again for simple products.
+
+## 1.18.71
+
+- Make local checkout browser tests independent of the current clock so the store closing minute cannot block CI. Production opening hours are unchanged.
+
+## 1.18.70
+
+- Implement the approved responsive product editor with one category, per-capacity final and optional pre-discount prices, and stock per colour and capacity.
+- Persist per-capacity discounts in catalog metadata, preserving zero discounts through remote reload and product selection; preserve legacy variant prices.
+- Exercise publishing, reload, storefront, cart and local checkout, and remote catalog mapping.
+
+## 1.18.69
+
+- Product pricing: enter final prices per choice, with an optional shared pre-discount price; require storage for products classified as smartphones. Preserve unchanged existing colour-specific prices.
+- Make product cards show a starting price for variants, avoid stale discount labels, and send shoppers to choose their variant before adding to cart.
+
+## 1.18.68
+
+- Preserve merchant-selected store and legal names through saving and publishing, including names previously mistaken for demo content.
+- Refresh storefront state references after a remote update so a fresh visitor sees the published name.
+
+## 1.18.67
+
+- Count a failed unified login once and show a clear, non-enumerating credential error. Preserve the temporary lock after repeated failures.
+
+## 1.18.66
+
+- Fix customer account dropdown and logout after account rendering.
+
+## 1.18.65
+
+- Allow staff and customers to sign in from the same account form. Transfer staff sessions once to the dashboard without requiring another sign-in.
+
+## 1.18.64
+
+- Release customer sign-in and account icon fixes to client stores.
+
+## 1.18.63
+
+- Remove the duplicate account icon and separate customer sign-in from dashboard sign-in.
+
 ## 1.18.62 — 2026-12-06
 
 - Homepage has a new last tab, "شريط الثقة" (Barre de confiance). The free delivery, warranty, return period and inspection settings moved there from the old "القائمة والتذييل" screen. The old link opens the new tab. Same fields, same saved values.
